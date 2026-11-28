@@ -1,17 +1,17 @@
-// core/validate.js: scenario normalization + validation, and validation of live-AI reaction payloads.
+// core/validate.js: scenario normalization + validation.
 // normalizeScenario(raw) fills documented defaults and returns { scenario, errors, warnings }.
 // Errors make a scenario unplayable; warnings are shown but the game still runs.
 
-import { CONDITION_KEYS } from './engine.js';
-import { ACTOR_TYPES, METER_ROLES } from './templates.js';
+import { CONDITION_KEYS } from './base.js';
+import { CATEGORIES, AGENT_IDS, HOLD_LEVER, KIND_TEXT } from './agents.js';
 import { LIMITS } from './limits.js';
 
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const ID = /^[A-Za-z0-9_.:-]+$/;
+export const METER_ROLES = ['customer', 'market', 'finance', 'cash', 'operations', 'people', 'growth'];
 
 export const DEFAULT_ICONS = {
   meter: { customer: 'heart', market: 'target', finance: 'percent', cash: 'wallet', operations: 'gear', people: 'people', growth: 'trend' },
-  actor: { competitor: 'swords', customer: 'cart', regulator: 'scale', partner: 'handshake', employees: 'people', sales: 'megaphone', operations: 'gear', finance: 'wallet', other: 'dot' },
 };
 
 export function normalizeScenario(raw) {
@@ -20,16 +20,19 @@ export function normalizeScenario(raw) {
   const err = (path, msg) => errors.push({ path, msg });
   const warn = (path, msg) => warnings.push({ path, msg });
   if (!raw || typeof raw !== 'object') return { scenario: null, errors: [{ path: '', msg: 'Not a JSON object.' }], warnings };
+  if ((raw.moves || raw.actors) && !raw.agents) {
+    return { scenario: null, warnings, errors: [{ path: '', msg: 'This file uses the old format (moves and actors). The game now runs on six agents: see game/README.md and schema/scenario.schema.json, or rebuild it in the setup wizard.' }] };
+  }
   const s = JSON.parse(JSON.stringify(raw));
-  s.schemaVersion ??= 1;
+  s.schemaVersion = 2;
   s.id ||= (s.company?.name || 'scenario').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scenario';
-  s.settings ||= {};
   s.facts ||= [];
   s.signals ||= [];
   s.events ||= [];
   s.assumptions ||= [];
   s.insights ||= [];
   s.decisionPoints ||= [];
+  s.worldRules ||= [];
   s.initialFlags ||= {};
   s.scoring ||= {};
   s.scoring.weights ||= {};
@@ -39,21 +42,19 @@ export function normalizeScenario(raw) {
   s.company ||= { name: 'Company' };
   s.company.markets = Array.isArray(s.company.markets) ? s.company.markets : String(s.company.markets || '').split(',').map((x) => x.trim()).filter(Boolean);
 
-  // decision
+  // decision frame
   const d = (s.decision ||= {});
+  s.decisions ||= [];
+  if (!d.question) d.question = (s.decisions.find((x) => x.round === 1) || {}).question || '';
   if (!d.question) err('decision.question', 'Write the decision as a question.');
-  d.alternatives ||= [];
-  d.turns = isNum(d.turns) ? Math.round(d.turns) : 3;
-  if (d.turns < 1 || d.turns > 8) err('decision.turns', 'Use between 1 and 8 turns.');
-  d.turnLabels = Array.from({ length: d.turns }, (_, i) => (d.turnLabels || [])[i] || `Round ${i + 1}`);
-  d.movesPerTurn = isNum(d.movesPerTurn) ? d.movesPerTurn : 2;
-  d.chooseInTurn = isNum(d.chooseInTurn) ? d.chooseInTurn : 1;
-  if (d.alternatives.length && (d.alternatives.length < 2 || d.alternatives.length > 4)) warn('decision.alternatives', 'Two to four alternatives work best.');
+  d.rounds = isNum(d.rounds) ? Math.round(d.rounds) : 3;
+  if (d.rounds < 2 || d.rounds > 6) err('decision.rounds', 'Use between 2 and 6 rounds (3 or 4 work best).');
+  d.roundLabels = Array.from({ length: Math.max(d.rounds, 1) }, (_, i) => (d.roundLabels || [])[i] || `Round ${i + 1}`);
 
   // meters
   s.meters ||= [];
-  if (s.meters.length < 1) err('meters', 'Add at least one meter (three to six work best).');
-  else if (s.meters.length < 3 || s.meters.length > 6) warn('meters', 'Three to six meters work best.');
+  if (s.meters.length < 1) err('meters', 'Add at least one meter (three to seven work best).');
+  else if (s.meters.length < 3 || s.meters.length > 7) warn('meters', 'Three to seven meters work best.');
   const meterIds = new Set();
   s.meters.forEach((m, i) => {
     const p = `meters[${i}]`;
@@ -67,7 +68,7 @@ export function normalizeScenario(raw) {
     if (isNum(m.start) && isNum(m.min) && isNum(m.max) && (m.start < m.min || m.start > m.max)) err(p + '.start', `${m.name}: start must be between min and max.`);
     if (m.red !== undefined && m.red !== null && !isNum(m.red)) err(p + '.red', `${m.name}: red threshold must be a number.`);
     m.decimals = isNum(m.decimals) ? m.decimals : (Number.isInteger(m.start) && Number.isInteger(m.min) && Number.isInteger(m.max) ? 0 : 1);
-    if (m.role && !METER_ROLES.includes(m.role)) warn(p + '.role', `${m.name}: unknown role "${m.role}"; generic reactions may not find it.`);
+    if (m.role && !METER_ROLES.includes(m.role)) warn(p + '.role', `${m.name}: unknown role "${m.role}"; generic agent behaviour may not find it.`);
     m.icon ||= DEFAULT_ICONS.meter[m.role] || 'gauge';
     m.unit ??= '';
     m.explanation ||= '';
@@ -75,52 +76,99 @@ export function normalizeScenario(raw) {
   });
   const signalIds = new Set(s.signals.map((x) => x.id));
   s.signals.forEach((x) => { x.name ||= x.id; x.unit ??= ''; x.facts ||= []; x.decimals ??= 1; });
+  const factIds = new Set(s.facts.map((f) => f.id));
+  const checkFacts = (ids, p) => (ids || []).forEach((id) => { if (!factIds.has(id)) warn(p, `Unknown fact id "${id}".`); });
 
-  // actors
-  s.actors ||= [];
-  if (s.actors.length < 1) err('actors', 'Add at least one actor who will react.');
-  const actorIds = new Set();
-  s.actors.forEach((a, i) => {
-    const p = `actors[${i}]`;
-    if (!a.id || !ID.test(a.id)) err(p + '.id', 'Actor id must be letters, digits, - or _.');
-    if (actorIds.has(a.id)) err(p + '.id', `Duplicate actor id "${a.id}".`);
-    actorIds.add(a.id);
-    a.name ||= a.id;
-    if (!ACTOR_TYPES.includes(a.type)) { warn(p + '.type', `${a.name}: unknown type "${a.type}", treated as "other".`); a.type = 'other'; }
-    a.side = a.side === 'inside' || a.side === 'outside' ? a.side : (['employees', 'sales', 'operations', 'finance'].includes(a.type) ? 'inside' : 'outside');
-    a.icon ||= DEFAULT_ICONS.actor[a.type];
+  // agents: exactly six, one per category, in the fixed order
+  s.agents ||= [];
+  const byCat = new Map();
+  s.agents.forEach((a, i) => {
+    const p = `agents[${i}]`;
+    a.category ||= a.id;
+    if (!AGENT_IDS.includes(a.category)) { err(p + '.category', `Agent category must be one of: ${AGENT_IDS.join(', ')}.`); return; }
+    a.id = a.category; // fixed slots: the id is the category
+    if (byCat.has(a.id)) { err(p, `Two agents for ${a.id}: the game has exactly one per category.`); return; }
+    byCat.set(a.id, a);
+  });
+  const missing = AGENT_IDS.filter((id) => !byCat.has(id));
+  if (missing.length) err('agents', `The game needs exactly six agents. Missing: ${missing.join(', ')}.`);
+  s.agents = AGENT_IDS.map((id) => byCat.get(id)).filter(Boolean);
+  const agentIds = new Set(s.agents.map((a) => a.id));
+  s.agents.forEach((a) => {
+    const cat = CATEGORIES.find((c) => c.id === a.id);
+    const p = `agents.${a.id}`;
+    a.side = cat.side;
+    a.icon ||= cat.icon;
+    a.name ||= cat.label;
+    a.objective ||= cat.objective;
+    a.private ||= {};
+    a.private.facts ||= [];
+    a.private.notes ||= [];
+    checkFacts(a.private.facts, p + '.private.facts');
+    a.cares ||= [];
+    a.cares.forEach((c, j) => {
+      if (!meterIds.has(c.meter)) err(`${p}.cares[${j}]`, `${a.name} cares about unknown meter "${c.meter}".`);
+      c.weight = isNum(c.weight) && c.weight >= 0 ? c.weight : 1;
+      c.wants = c.wants === 'down' ? 'down' : 'up';
+    });
+    if (!a.cares.length) warn(p + '.cares', `${a.name} cares about nothing yet, so its mood will stay at 50.`);
     a.levers ||= [];
-    a.reactions ||= [];
-    a.facts ||= [];
-    if (a.watches && !meterIds.has(a.watches)) warn(p + '.watches', `${a.name} watches unknown meter "${a.watches}".`);
+    const leverIds = new Set();
+    a.levers.forEach((l, j) => {
+      const lp = `${p}.levers[${j}]`;
+      if (!l.id || !ID.test(l.id)) err(lp + '.id', 'Lever id must be letters, digits, - or _.');
+      if (leverIds.has(l.id)) err(lp + '.id', `Duplicate lever "${l.id}" for ${a.name}.`);
+      leverIds.add(l.id);
+      l.kind ||= cat.kinds.includes(l.id) ? l.id : 'hold';
+      if (l.kind !== 'hold' && !KIND_TEXT[l.kind]) warn(lp + '.kind', `Unknown lever kind "${l.kind}"; generic wording will use "watch and wait".`);
+      l.name ||= l.id;
+      l.summary ||= '';
+      l.effects ||= [];
+      l.effects.forEach((e, k) => {
+        if (!meterIds.has(e.meter)) err(`${lp}.effects[${k}]`, `Lever "${l.name}" touches unknown meter "${e.meter}".`);
+        e.min = isNum(e.min) ? e.min : Math.min(0, e.max ?? 0);
+        e.max = isNum(e.max) ? e.max : 0;
+        if (e.min > e.max) err(`${lp}.effects[${k}]`, `Lever "${l.name}": min must not exceed max.`);
+        if (isNum(e.delta)) e.delta = Math.max(e.min, Math.min(e.max, e.delta));
+      });
+      for (const sg of l.signals || []) if (!signalIds.has(sg.signal)) err(lp + '.signals', `Lever "${l.name}" sets unknown signal "${sg.signal}".`);
+    });
+    if (!leverIds.has('hold')) a.levers.push({ ...HOLD_LEVER });
+    if (a.levers.filter((l) => l.kind !== 'hold').length < 1) warn(p + '.levers', `${a.name} has no levers: it will only watch.`);
+    a.rules ||= [];
   });
 
-  // moves
-  s.moves ||= [];
-  if (s.moves.length < 1) err('moves', 'Add at least one move.');
-  const moveIds = new Set();
-  s.moves.forEach((m, i) => {
-    const p = `moves[${i}]`;
-    if (!m.id || !ID.test(m.id)) err(p + '.id', 'Move id must be letters, digits, - or _.');
-    if (moveIds.has(m.id)) err(p + '.id', `Duplicate move id "${m.id}".`);
-    moveIds.add(m.id);
-    m.name ||= m.id;
-    m.category ||= 'other';
-    m.effects ||= [];
-    m.ongoing ||= [];
-    m.facts ||= [];
-    m.cost ??= '';
-    m.summary ||= (m.description || '').split(/(?<=\.)\s/)[0].slice(0, 90);
+  // options and decisions
+  const optionIds = new Set();
+  s.decisions.forEach((dc, i) => {
+    const p = `decisions[${i}]`;
+    dc.id ||= `decision${i + 1}`;
+    dc.options ||= [];
+    if (!dc.question) err(p + '.question', 'Write the decision as a question.');
+    if (dc.round === 1 && (dc.options.length < LIMITS.minOptions || dc.options.length > LIMITS.maxOptions)) err(p + '.options', 'The first decision needs two to four options.');
+    dc.options.forEach((o, j) => {
+      const op = `${p}.options[${j}]`;
+      if (!o.id || !ID.test(o.id)) err(op + '.id', 'Option id must be letters, digits, - or _.');
+      if (optionIds.has(o.id)) err(op + '.id', `Duplicate option id "${o.id}".`);
+      optionIds.add(o.id);
+      o.name ||= o.id;
+      o.category ||= 'other';
+      o.cost ??= '';
+      o.effects ||= [];
+      o.ongoing ||= [];
+      o.pushback ||= [];
+      o.facts ||= [];
+      o.summary ||= (o.description || '').split(/(?<=\.)\s/)[0].slice(0, 90);
+      for (const x of o.pushback) if (!agentIds.has(x)) err(op + '.pushback', `Pushback names unknown agent "${x}".`);
+      checkFacts(o.facts, op + '.facts');
+    });
   });
-  // alternatives ↔ moves
-  d.alternatives.forEach((a, i) => {
-    a.id ||= `alt${i + 1}`;
-    a.name ||= a.id;
-    const mv = s.moves.find((m) => m.id === a.moveId) || s.moves.find((m) => m.alternative === a.id);
-    if (!mv) err(`decision.alternatives[${i}]`, `Alternative "${a.name}" needs a move (moveId).`);
-    else { mv.alternative = a.id; a.moveId = mv.id; mv.turns ||= [d.chooseInTurn]; mv.category ||= 'decision'; }
-  });
-  for (const m of s.moves) if (m.alternative && !d.alternatives.some((a) => a.id === m.alternative)) err(`moves.${m.id}`, `Move "${m.name}" points at unknown alternative "${m.alternative}".`);
+  if (!s.decisions.some((x) => x.round === 1)) err('decisions', 'Add the first decision (round: 1) with two to four options.');
+  const first = s.decisions.find((x) => x.round === 1);
+  if (first) {
+    d.question = first.question;
+    d.context ||= first.context || '';
+  }
 
   // assumptions
   s.assumptions.forEach((a, i) => {
@@ -138,7 +186,6 @@ export function normalizeScenario(raw) {
     a.owner ||= '';
     a.facts ||= [];
   });
-  // amber line: the meter's own amber, else the tightest linked assumption threshold
   for (const m of s.meters) {
     if (m.amber === undefined || m.amber === null) {
       const ths = s.assumptions.filter((a) => a.meter === m.id).map((a) => a.threshold);
@@ -147,95 +194,69 @@ export function normalizeScenario(raw) {
     if (m.good === undefined || m.good === null) m.good = m.higherIsBetter ? m.max : m.min;
   }
 
-  // events
+  // events (news before the agents act, or surprises after)
   s.events.forEach((e, i) => {
     const p = `events[${i}]`;
     e.id ||= `event${i + 1}`;
     e.name ||= e.id;
     e.effects ||= [];
     e.facts ||= [];
-    if (e.turn !== 'random' && (!isNum(e.turn) || e.turn < 1 || e.turn > d.turns)) err(p + '.turn', `Event "${e.name}": turn must be 1–${d.turns} or "random".`);
+    if (e.turn !== undefined && e.round === undefined) { e.round = e.turn; delete e.turn; }
+    if (e.round !== 'random' && (!isNum(e.round) || e.round < 1 || e.round > d.rounds)) err(p + '.round', `Event "${e.name}": round must be 1–${d.rounds} or "random".`);
   });
 
   // references inside effects and conditions
-  const factIds = new Set(s.facts.map((f) => f.id));
   const checkCond = (c, p) => {
     if (!c) return;
     for (const k of Object.keys(c)) if (!CONDITION_KEYS.includes(k)) err(p, `Unknown condition key "${k}".`);
     if (c.all) c.all.forEach((x, j) => checkCond(x, `${p}.all[${j}]`));
     if (c.any) c.any.forEach((x, j) => checkCond(x, `${p}.any[${j}]`));
     if (c.not) checkCond(c.not, `${p}.not`);
-    for (const k of ['played', 'playedNow', 'playedBefore', 'notPlayed']) if (c[k] && !moveIds.has(c[k])) err(p, `Condition refers to unknown move "${c[k]}".`);
+    for (const k of ['played', 'playedNow', 'playedBefore', 'notPlayed']) if (c[k] && !optionIds.has(c[k]) && !['hold', 'review'].includes(c[k])) err(p, `Condition refers to unknown option "${c[k]}".`);
+    for (const k of ['agent', 'agentLast', 'agentEver']) if (c[k] && !agentIds.has(c[k])) err(p, `Condition refers to unknown agent "${c[k]}".`);
     if (c.meter && !meterIds.has(c.meter)) err(p, `Condition refers to unknown meter "${c.meter}".`);
     if (c.signal && !signalIds.has(c.signal)) err(p, `Condition refers to unknown signal "${c.signal}".`);
   };
-  const checkEff = (e, p) => {
+  const checkEff = (e, p, { allowSet = true } = {}) => {
     if (e.meter && !meterIds.has(e.meter)) err(p, `Effect on unknown meter "${e.meter}".`);
     if (e.signal && !signalIds.has(e.signal)) err(p, `Effect on unknown signal "${e.signal}".`);
     if (!e.meter && !e.signal) err(p, 'Effect needs a meter (or signal).');
-    if (!isNum(e.delta) && !isNum(e.set)) err(p, 'Effect needs a numeric delta or set.');
-    if (e.actor && !actorIds.has(e.actor)) err(p, `Effect attributed to unknown actor "${e.actor}".`);
+    if (!isNum(e.delta) && !(allowSet && isNum(e.set))) err(p, allowSet ? 'Effect needs a numeric delta or set.' : 'Effect needs a numeric delta.');
     checkCond(e.when, p + '.when');
   };
-  const checkFacts = (ids, p) => (ids || []).forEach((id) => { if (!factIds.has(id)) warn(p, `Unknown fact id "${id}".`); });
-  s.moves.forEach((m) => { m.effects.forEach((e, j) => checkEff(e, `moves.${m.id}.effects[${j}]`)); m.ongoing.forEach((e, j) => checkEff(e, `moves.${m.id}.ongoing[${j}]`)); checkCond(m.requires, `moves.${m.id}.requires`); checkFacts(m.facts, `moves.${m.id}.facts`); (m.excludes || []).forEach((x) => { if (!moveIds.has(x)) err(`moves.${m.id}.excludes`, `Unknown move "${x}".`); }); });
-  s.actors.forEach((a) => a.reactions.forEach((r, j) => { checkCond(r.when, `actors.${a.id}.reactions[${j}].when`); (r.effects || []).forEach((e, k) => checkEff(e, `actors.${a.id}.reactions[${j}].effects[${k}]`)); checkFacts(r.facts, `actors.${a.id}.reactions[${j}].facts`); }));
+  s.decisions.forEach((dc) => {
+    checkCond(dc.when, `decisions.${dc.id}.when`);
+    dc.options.forEach((o) => {
+      o.effects.forEach((e, j) => checkEff(e, `options.${o.id}.effects[${j}]`));
+      o.ongoing.forEach((e, j) => checkEff(e, `options.${o.id}.ongoing[${j}]`));
+      checkCond(o.requires, `options.${o.id}.requires`);
+      (o.boost || []).forEach((b, j) => checkCond(b.when, `options.${o.id}.boost[${j}]`));
+    });
+  });
+  s.agents.forEach((a) => a.rules.forEach((r, j) => {
+    const p = `agents.${a.id}.rules[${j}]`;
+    checkCond(r.when, p + '.when');
+    const lever = a.levers.find((l) => l.id === r.lever);
+    if (!lever) { err(p, `Rule uses unknown lever "${r.lever}" of ${a.name}.`); return; }
+    (r.effects || []).forEach((e, k) => {
+      const lim = lever.effects.find((x) => x.meter === e.meter);
+      if (!lim) err(`${p}.effects[${k}]`, `Rule effect on "${e.meter}" is not a meter of lever "${lever.name}".`);
+      else if (!isNum(e.delta)) err(`${p}.effects[${k}]`, 'Rule effect needs a numeric delta.');
+      else if (e.delta < lim.min - 1e-9 || e.delta > lim.max + 1e-9) warn(`${p}.effects[${k}]`, `${a.name}: ${e.meter} ${e.delta} is outside the lever's limits (${lim.min}…${lim.max}) and will be clamped.`);
+    });
+    for (const x of r.reactsTo || []) if (x !== 'player' && !agentIds.has(x)) err(p + '.reactsTo', `reactsTo names unknown agent "${x}".`);
+    checkFacts(r.facts, p + '.facts');
+  }));
+  s.worldRules.forEach((wr, j) => {
+    const p = `worldRules[${j}]`;
+    wr.id ||= `world${j + 1}`;
+    checkCond(wr.when, p + '.when');
+    (wr.effects || []).forEach((e, k) => checkEff({ ...e, signal: undefined }, `${p}.effects[${k}]`));
+  });
   s.events.forEach((e) => { checkCond(e.when, `events.${e.id}.when`); e.effects.forEach((x, j) => checkEff(x, `events.${e.id}.effects[${j}]`)); checkFacts(e.facts, `events.${e.id}.facts`); });
   s.insights.forEach((x, j) => { checkCond(x.when, `insights[${j}].when`); checkFacts(x.facts, `insights[${j}].facts`); });
   for (const [k, v] of Object.entries(s.scoring.weights)) { if (!meterIds.has(k)) warn('scoring.weights', `Weight for unknown meter "${k}".`); if (!isNum(v) || v < 0) err('scoring.weights', `Weight for "${k}" must be a non-negative number.`); }
-  if (s.proposedPath) s.proposedPath.forEach((turn, t) => (turn || []).forEach((id) => { if (!moveIds.has(id)) err('proposedPath', `Proposed path turn ${t + 1}: unknown move "${id}".`); }));
+  if (s.proposedPath) s.proposedPath.forEach((id, t) => { if (id && !optionIds.has(id) && !['hold', 'review'].includes(id)) err('proposedPath', `Proposed path round ${t + 1}: unknown option "${id}".`); });
 
   return { scenario: errors.length ? null : s, draft: s, errors, warnings };
 }
-
-// ------------------------------------------------------------------ live AI reactions
-// Expected payload: { reactions: [{ actorId, quote, detail, effects: [{ meter, delta, reason }], facts: [ids] }] }
-// Unknown actors/meters are dropped, deltas clamped to LIMITS, text trimmed, unknown fact ids removed.
-export function validateAiReactions(scn, payload) {
-  const problems = [];
-  if (!payload || !Array.isArray(payload.reactions)) return { cards: null, problems: ['Response has no "reactions" array.'] };
-  const seen = new Set();
-  const facts = new Set((scn.facts || []).map((f) => f.id));
-  const cards = [];
-  for (const r of payload.reactions.slice(0, LIMITS.aiMaxCards)) {
-    const actor = scn.actors.find((a) => a.id === r.actorId);
-    if (!actor) { problems.push(`Unknown actor "${r.actorId}" dropped.`); continue; }
-    if (seen.has(actor.id)) { problems.push(`Second card for ${actor.id} dropped.`); continue; }
-    seen.add(actor.id);
-    if (typeof r.quote !== 'string' || !r.quote.trim()) { problems.push(`Card for ${actor.id} has no quote; dropped.`); continue; }
-    const effects = [];
-    for (const e of (Array.isArray(r.effects) ? r.effects : []).slice(0, LIMITS.aiMaxEffectsPerCard)) {
-      const m = scn.meters.find((x) => x.id === e.meter);
-      if (!m || !isNum(e.delta)) { problems.push(`Invalid effect for ${actor.id} dropped.`); continue; }
-      const lim = LIMITS.reactionMaxDeltaPct * (m.max - m.min);
-      const delta = Math.max(-lim, Math.min(lim, e.delta));
-      if (delta !== e.delta) problems.push(`${actor.id}: ${m.id} ${e.delta} clamped to ${Math.round(delta * 100) / 100}.`);
-      effects.push({ meter: m.id, delta, label: String(e.reason || '').slice(0, 120) });
-    }
-    const cited = (Array.isArray(r.facts) ? r.facts : []).filter((id) => facts.has(id));
-    cards.push({
-      actor: actor.id, quote: r.quote.trim().slice(0, LIMITS.aiMaxQuoteChars), detail: String(r.detail || '').slice(0, LIMITS.aiMaxDetailChars),
-      effects, facts: cited, source: 'ai',
-    });
-  }
-  if (!cards.length) return { cards: null, problems: [...problems, 'No valid reactions.'] };
-  return { cards, problems };
-}
-
-// JSON schema the live-AI server asks the model to follow (structured outputs).
-export const AI_REACTION_SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['reactions'],
-  properties: {
-    reactions: {
-      type: 'array',
-      items: {
-        type: 'object', additionalProperties: false, required: ['actorId', 'quote', 'detail', 'effects', 'facts'],
-        properties: {
-          actorId: { type: 'string' }, quote: { type: 'string' }, detail: { type: 'string' },
-          effects: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['meter', 'delta', 'reason'], properties: { meter: { type: 'string' }, delta: { type: 'number' }, reason: { type: 'string' } } } },
-          facts: { type: 'array', items: { type: 'string' } },
-        },
-      },
-    },
-  },
-};

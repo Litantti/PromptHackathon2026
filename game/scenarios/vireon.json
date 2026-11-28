@@ -1,5 +1,5 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "id": "vireon",
  "preset": true,
  "company": {
@@ -18,44 +18,19 @@
  "decision": {
   "question": "Where should the EUR 6M 2027 spearhead budget go?",
   "move": "Make Southeast Asia the 2027 spearhead market (sales director's proposal)",
-  "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open.",
-  "alternatives": [
-   {
-    "id": "sea",
-    "name": "Southeast Asia",
-    "summary": "The proposal: all EUR 6M to SEA.",
-    "moveId": "budget_sea"
-   },
-   {
-    "id": "us",
-    "name": "United States",
-    "summary": "Back the bigger market despite the tariff.",
-    "moveId": "budget_us"
-   },
-   {
-    "id": "split",
-    "name": "Split 3M / 3M",
-    "summary": "Half each; tests 'one market grows faster'.",
-    "moveId": "budget_split"
-   }
-  ],
+  "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open. After your decision, six agents act in their own interest, and what they do decides the next decision.",
   "horizon": "Q1–Q3 2027",
-  "turns": 3,
-  "turnLabels": [
+  "rounds": 3,
+  "roundLabels": [
    "Q1 2027",
    "Q2 2027",
    "Q3 2027"
   ],
-  "turnNotes": [
+  "roundNotes": [
    "Decisions in Dec 2026; covers Dec 2026 – Mar 2027",
    "Apr – Jun 2027",
    "Jul – Sep 2027"
-  ],
-  "movesPerTurn": 2,
-  "chooseInTurn": 1
- },
- "settings": {
-  "genericReactions": false
+  ]
  },
  "initialFlags": {
   "pricing": "hold",
@@ -153,6 +128,66 @@
    "note": "Alignment lost when sales chases the reopening US while pay still points there"
   },
   {
+   "id": "SEA_SPEND_MOMENTUM",
+   "value": 12,
+   "note": "SEA traction points added by putting the whole budget behind Southeast Asia (half the budget = half the points)"
+  },
+  {
+   "id": "US_SPEND_WINRATE",
+   "value": 3,
+   "note": "US win-rate points added by putting the whole budget behind the US (half the budget = half the points)"
+  },
+  {
+   "id": "SEA_MATURES",
+   "value": 2,
+   "note": "SEA traction points added each later round by a full SEA budget (pipeline matures)"
+  },
+  {
+   "id": "US_MATURES",
+   "value": 1,
+   "note": "US win-rate points added each later round by a full US budget"
+  },
+  {
+   "id": "FINANCE_DRAG",
+   "value": 2,
+   "note": "Win-rate points lost when finance tightens approvals after discounting"
+  },
+  {
+   "id": "SERVICE_DRAW",
+   "value": 0.3,
+   "note": "EUR M of growth budget lost when service coverage is cut or renewals fall below the red line"
+  },
+  {
+   "id": "WIN_RED",
+   "value": 33,
+   "note": "US win rate red line (12-month actual: 40.6%)"
+  },
+  {
+   "id": "WIN_AMBER",
+   "value": 38,
+   "note": "US win rate amber line"
+  },
+  {
+   "id": "WIN_GOOD",
+   "value": 48,
+   "note": "US win rate healthy value"
+  },
+  {
+   "id": "SEA_RED",
+   "value": 35,
+   "note": "SEA traction red line (today = 50)"
+  },
+  {
+   "id": "SEA_AMBER",
+   "value": 45,
+   "note": "SEA traction amber line"
+  },
+  {
+   "id": "SEA_GOOD",
+   "value": 75,
+   "note": "SEA traction healthy value"
+  },
+  {
    "id": "ALIGN_AMBER",
    "value": 60,
    "note": "Team alignment amber line"
@@ -178,7 +213,7 @@
    "amber": 24.5,
    "good": 31.0,
    "higherIsBetter": true,
-   "explanation": "Margin on US separator shipments this quarter.",
+   "explanation": "Margin on US separator shipments.",
    "why": "The US tariff decides whether the US is worth the spearhead money; margin is where it shows first.",
    "formula": "(net − cost of goods − duty) ÷ net; net = list × (1 − 23% commission) × (1 + surcharge). Reproduces 31% at 5% duty and 18% at 15%.",
    "facts": [
@@ -202,9 +237,9 @@
    "amber": 90.0,
    "good": 95.0,
    "higherIsBetter": true,
-   "explanation": "Share of US service contracts due this quarter that renew.",
+   "explanation": "Share of US service contracts due this quarter that renew. Each quarter starts from the contracts due; agents move it from there.",
    "why": "Service is the recurring US revenue the price decisions put at risk.",
-   "formula": "Renewed ÷ due in the quarter. Lapses = round(contracts × lapse rate) + named cases; rate 15.8% at list price, 5.4% with discounts.",
+   "formula": "Renewed ÷ due in the quarter. Baseline lapses = round(contracts × lapse rate) + named cases; rate 15.8% at list price, 5.4% with discounts. Agents add or remove points on top.",
    "facts": [
     "ren.latest_rate",
     "ren.threshold",
@@ -226,13 +261,14 @@
    "amber": 400.0,
    "good": 480.0,
    "higherIsBetter": true,
-   "explanation": "Assembly hours a week Brno gives to US orders. Starts at the decision record's 410.",
-   "why": "The open US orders need 462 h/week to ship on time; late orders go to Tallgrass.",
-   "formula": "Fitters on US orders × 40 h − absence (+ temps, + overtime). Q1 uses the latest actual week.",
+   "explanation": "Assembly hours a week Brno gives to US orders. Starts at the decision record's 410; the weekly sheet says 368.",
+   "why": "The 11 open US orders need 8120 hours (462 h/week) to ship on time; late orders go to Tallgrass.",
+   "formula": "Fitters on US orders × 40 h − absence (+ temps, + overtime, + hours moved to a US partner). Q1 starts from the latest actual week.",
    "facts": [
     "brno.recorded_reading",
     "brno.latest_actual_hours",
     "brno.required_per_week",
+    "brno.hours_needed_total",
     "brno.hours_per_fitter"
    ]
   },
@@ -252,7 +288,7 @@
    "higherIsBetter": true,
    "explanation": "EUR M of the spearhead budget still free after unplanned draws.",
    "why": "Unbudgeted fixes come out of the same pot as the spearhead plan.",
-   "formula": "6 − draws (Brno fix, partner set-up, renewal discounts). Amber when the smallest plan line (0.8) is gone; red when the two smallest (2) are.",
+   "formula": "6 − draws (Brno fix, partner set-up, renewal discounts, service shortfalls). Amber when the smallest plan line (0.8) is gone; red when the two smallest (2) are.",
    "facts": [
     "budget.total",
     "budget.smallest_line",
@@ -282,6 +318,53 @@
     "inc.sea_new_hires",
     "inc.lti",
     "inc.review"
+   ]
+  },
+  {
+   "id": "winrate",
+   "name": "US win rate",
+   "icon": "target",
+   "role": "market",
+   "unit": "%",
+   "decimals": 1,
+   "start": 40.6,
+   "min": 20,
+   "max": 60,
+   "red": 33,
+   "amber": 38,
+   "good": 48,
+   "higherIsBetter": true,
+   "explanation": "Share of closed US deals Vireon wins (last 12 months: 88 of 217).",
+   "why": "Rivals win share when Vireon is expensive or late; this is where it shows.",
+   "formula": "Won ÷ closed deals in the Harbor Ridge pipeline. Agents move it by points; red/amber/healthy lines are game assumptions (see rules).",
+   "facts": [
+    "pipe.win_rate_12m",
+    "pipe.top_competitors",
+    "lop.t12_latest"
+   ]
+  },
+  {
+   "id": "sea",
+   "name": "SEA traction",
+   "icon": "trend",
+   "role": "growth",
+   "unit": "/100",
+   "decimals": 0,
+   "start": 50,
+   "min": 0,
+   "max": 100,
+   "red": 35,
+   "amber": 45,
+   "good": 75,
+   "higherIsBetter": true,
+   "explanation": "Momentum of the Southeast Asia push: pipeline, hiring and distributor activity. 50 = today.",
+   "why": "The spearhead only pays if the market it backs actually gains traction.",
+   "formula": "Spearhead spend adds points; slow hiring, local-content rules, regional rivals and a sales team pulled to the US take them away. Lines are game assumptions.",
+   "facts": [
+    "mkt.sea_growth_pct",
+    "mkt.sea_abs_growth",
+    "hc.singapore_latest",
+    "evt.sea_competitor"
    ]
   }
  ],
@@ -324,1283 +407,817 @@
    ]
   }
  ],
- "moves": [
+ "decisions": [
   {
-   "id": "budget_sea",
-   "name": "SEA spearhead (EUR 6M)",
-   "category": "decision",
-   "icon": "flag",
-   "alternative": "sea",
-   "turns": [
-    1
-   ],
-   "cost": "EUR 6M to Southeast Asia",
-   "summary": "Fund the sales director's Southeast Asia plan.",
-   "description": "Sales expansion in Singapore, Jakarta and Ho Chi Minh City; distributors; fairs; application engineering. Southeast Asia grows 10.4% a year.",
-   "facts": [
-    "budget.line1",
-    "budget.line2",
-    "mkt.sea_growth_pct",
-    "mkt.sea_abs_growth"
-   ],
-   "effects": [
+   "id": "budget",
+   "round": 1,
+   "question": "Where should the EUR 6M 2027 spearhead budget go?",
+   "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open. After your decision, six agents act in their own interest, and what they do decides the next decision.",
+   "options": [
     {
-     "meter": "alignment",
-     "set": 8,
-     "when": {
-      "not": {
-       "playedNow": "incentives"
+     "id": "budget_sea",
+     "name": "SEA spearhead (EUR 6M)",
+     "category": "decision",
+     "cost": "EUR 6M to Southeast Asia",
+     "summary": "Fund the sales director's Southeast Asia plan.",
+     "description": "Sales expansion in Singapore, Jakarta and Ho Chi Minh City; distributors; fairs; application engineering. Southeast Asia grows 10.4% a year.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "set": 8,
+       "label": "Incentive plan vs this budget",
+       "facts": [
+        "inc.sales_bonus",
+        "inc.accelerator"
+       ]
+      },
+      {
+       "meter": "sea",
+       "delta": 12,
+       "label": "Spearhead spend behind Southeast Asia"
       }
+     ],
+     "ongoing": [
+      {
+       "meter": "sea",
+       "delta": 2.0,
+       "label": "The spearhead pipeline matures"
+      }
+     ],
+     "alternative": "sea",
+     "facts": [
+      "budget.line1",
+      "budget.line2",
+      "mkt.sea_growth_pct",
+      "mkt.sea_abs_growth"
+     ],
+     "pushback": [
+      "sales",
+      "employees",
+      "legislation"
+     ],
+     "pushbackWhy": {
+      "sales": "Their bonus pays 60% on US bookings.",
+      "employees": "New Singapore hires get no commission for 6 months.",
+      "legislation": "Indonesia and Thailand are drafting local-content rules."
      },
-     "actor": "sales_director",
-     "label": "Incentive plan vs this budget"
+     "icon": "flag"
     },
     {
-     "meter": "alignment",
-     "set": 83,
-     "when": {
-      "playedNow": "incentives"
+     "id": "budget_us",
+     "name": "US spearhead (EUR 6M)",
+     "category": "decision",
+     "cost": "EUR 6M to the US",
+     "summary": "Back the market that adds 2.2x more euros a year.",
+     "description": "The US dosing-pump market adds EUR 92.9M a year vs 43.1M in Southeast Asia, but a 15% tariff applies.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "set": 83,
+       "label": "Incentive plan vs this budget",
+       "facts": [
+        "inc.sales_bonus",
+        "inc.accelerator"
+       ]
+      },
+      {
+       "meter": "winrate",
+       "delta": 3,
+       "label": "Spearhead spend behind the US"
+      }
+     ],
+     "ongoing": [
+      {
+       "meter": "winrate",
+       "delta": 1.0,
+       "label": "The US push matures"
+      }
+     ],
+     "alternative": "us",
+     "facts": [
+      "mkt.abs_growth_ratio",
+      "mkt.us_share_trend",
+      "tariff.sep_current"
+     ],
+     "pushback": [
+      "competitors",
+      "legislation"
+     ],
+     "pushbackWhy": {
+      "competitors": "Tallgrass, Keelson and Bramwell defend a market they already dominate.",
+      "legislation": "The 15% tariff stays while talks drag on."
      },
-     "actor": "sales_director",
-     "label": "Rewritten plan vs this budget"
+     "icon": "flag"
+    },
+    {
+     "id": "budget_split",
+     "name": "Split 3M / 3M",
+     "category": "decision",
+     "cost": "EUR 3M each",
+     "summary": "Half to each market.",
+     "description": "Tests the proposal's third assumption: one market grows revenue faster than two.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "set": 42,
+       "label": "Incentive plan vs this budget",
+       "facts": [
+        "inc.sales_bonus",
+        "inc.accelerator"
+       ]
+      },
+      {
+       "meter": "sea",
+       "delta": 6.0,
+       "label": "Spearhead spend behind Southeast Asia"
+      },
+      {
+       "meter": "winrate",
+       "delta": 1.5,
+       "label": "Spearhead spend behind the US"
+      }
+     ],
+     "ongoing": [
+      {
+       "meter": "sea",
+       "delta": 1.0,
+       "label": "The spearhead pipeline matures"
+      },
+      {
+       "meter": "winrate",
+       "delta": 0.5,
+       "label": "The US push matures"
+      }
+     ],
+     "alternative": "split",
+     "facts": [
+      "asm.one-market-focus"
+     ],
+     "pushback": [
+      "sales",
+      "operations"
+     ],
+     "pushbackWhy": {
+      "sales": "The Singapore half gets whatever time the bonus leaves.",
+      "operations": "Two growth stories, one stretched Brno plant."
+     },
+     "icon": "flag"
     }
    ]
   },
   {
-   "id": "budget_us",
-   "name": "US spearhead (EUR 6M)",
-   "category": "decision",
-   "icon": "flag",
-   "alternative": "us",
-   "turns": [
-    1
+   "id": "bigmove",
+   "round": [
+    2,
+    3
    ],
-   "cost": "EUR 6M to the US",
-   "summary": "Back the market that adds 2.2x more euros a year.",
-   "description": "The US dosing-pump market adds EUR 92.9M a year vs 43.1M in Southeast Asia, but a 15% tariff applies.",
-   "facts": [
-    "mkt.abs_growth_ratio",
-    "mkt.us_share_trend",
-    "tariff.sep_current"
-   ],
-   "effects": [
+   "once": false,
+   "priority": 1,
+   "question": "{round}: what is the big move?",
+   "context": "The cards on the table are the problems the six agents just created. Pick one; the rest wait.",
+   "options": [
     {
-     "meter": "alignment",
-     "set": 83,
-     "when": {
-      "not": {
-       "playedNow": "incentives"
+     "id": "brno_fix",
+     "name": "Add Brno temp fitters + overtime",
+     "category": "operations",
+     "cost": "EUR 0.25M a quarter",
+     "summary": "2 temp fitters + 30 h/week overtime.",
+     "description": "2 temp fitters (productive after 4 weeks) and 30 h/week overtime this quarter. Paid from the growth budget.",
+     "effects": [
+      {
+       "meter": "brno",
+       "delta": 85.38,
+       "label": "Temps (part quarter) + overtime"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.25,
+       "label": "Brno fix from the growth budget"
+      },
+      {
+       "meter": "brno",
+       "delta": -5.38,
+       "delay": 1,
+       "label": "Temps fully productive; overtime ends"
       }
-     },
-     "actor": "sales_director",
-     "label": "Incentive plan vs this budget"
-    },
-    {
-     "meter": "alignment",
-     "set": 100,
-     "when": {
-      "playedNow": "incentives"
-     },
-     "actor": "sales_director",
-     "label": "Rewritten plan vs this budget"
-    }
-   ]
-  },
-  {
-   "id": "budget_split",
-   "name": "Split 3M / 3M",
-   "category": "decision",
-   "icon": "flag",
-   "alternative": "split",
-   "turns": [
-    1
-   ],
-   "cost": "EUR 3M each",
-   "summary": "Half to each market.",
-   "description": "Tests the proposal's third assumption: one market grows revenue faster than two.",
-   "facts": [
-    "asm.one-market-focus"
-   ],
-   "effects": [
-    {
-     "meter": "alignment",
-     "set": 42,
-     "when": {
-      "not": {
-       "playedNow": "incentives"
+     ],
+     "ongoing": [
+      {
+       "meter": "budget",
+       "delta": -0.25,
+       "label": "Temp fitters kept on"
       }
+     ],
+     "once": true,
+     "icon": "wrench",
+     "facts": [
+      "brno.hours_per_fitter",
+      "brno.max_overtime",
+      "brno.required_per_week"
+     ],
+     "pushback": [
+      "employees"
+     ],
+     "pushbackWhy": {
+      "employees": "Fitters may resent temps and capped overtime."
      },
-     "actor": "sales_director",
-     "label": "Incentive plan vs this budget"
-    },
-    {
-     "meter": "alignment",
-     "set": 92,
-     "when": {
-      "playedNow": "incentives"
-     },
-     "actor": "sales_director",
-     "label": "Rewritten plan vs this budget"
-    }
-   ]
-  },
-  {
-   "id": "us_hold",
-   "name": "Hold US list prices",
-   "category": "pricing",
-   "icon": "lock",
-   "excludes": [
-    "us_surcharge"
-   ],
-   "sets": {
-    "pricing": "hold"
-   },
-   "cost": "Margin absorbs the duty",
-   "summary": "Keep list price; absorb the 15% duty.",
-   "description": "The July 2026 decision. At 15% duty the separator margin is 18%.",
-   "facts": [
-    "dec.hold-us-prices",
-    "orders.margin_15"
-   ],
-   "effects": [
-    {
-     "meter": "margin",
-     "delta": -8.78,
-     "when": {
+     "priority": 50,
+     "requires": {
       "all": [
        {
+        "meter": "brno",
+        "below": 440
+       }
+      ]
+     },
+     "boost": [
+      {
+       "when": {
+        "agentLast": "operations",
+        "lever": "delay_shipments"
+       },
+       "add": 60
+      }
+     ]
+    },
+    {
+     "id": "incentives",
+     "name": "Rewrite the 2027 incentive plan",
+     "category": "people",
+     "cost": "Board approval; one quarter of friction",
+     "summary": "Point pay at the chosen spearhead.",
+     "description": "Bonus, accelerator, quotas and new-hire commission follow the chosen market. The executive LTI needs the board.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "set": 83,
+       "when": {
+        "alternative": "sea"
+       },
+       "label": "Pay now follows the spearhead"
+      },
+      {
+       "meter": "alignment",
+       "set": 92,
+       "when": {
+        "alternative": "split"
+       },
+       "label": "Pay now follows the spearhead"
+      },
+      {
+       "meter": "alignment",
+       "set": 100,
+       "when": {
+        "alternative": "us"
+       },
+       "label": "Pay now follows the spearhead"
+      }
+     ],
+     "once": true,
+     "icon": "pen",
+     "facts": [
+      "inc.review",
+      "inc.sales_bonus",
+      "inc.lti"
+     ],
+     "pushback": [
+      "sales",
+      "employees"
+     ],
+     "pushbackWhy": {
+      "sales": "The sales director's bonus is rewritten.",
+      "employees": "Quotas reset; some will fear a reorganisation."
+     },
+     "priority": 45,
+     "requires": {
+      "all": [
+       {
+        "meter": "alignment",
+        "below": 60
+       }
+      ]
+     },
+     "boost": [
+      {
+       "when": {
+        "agentLast": "sales",
+        "lever": "chase_market"
+       },
+       "add": 30
+      },
+      {
+       "when": {
+        "agentLast": "employees",
+        "lever": "rumours"
+       },
+       "add": 10
+      }
+     ]
+    },
+    {
+     "id": "pp_grant",
+     "name": "Grant price protection to the 4",
+     "category": "service",
+     "cost": "No surcharge on EUR 2.25M of orders",
+     "summary": "The 4 who asked keep list price.",
+     "description": "The four customers who asked keep list price even if others pay a surcharge. Their service renewals come up in Dec, Jun and Sep.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -2.96,
+       "when": {
         "flag": "pricing",
         "is": "surcharge"
        },
-       {
-        "not": {
-         "flag": "pp"
-        }
-       }
-      ]
+       "label": "Surcharge waived for the four"
+      }
+     ],
+     "sets": {
+      "pp": true
      },
-     "actor": "harbor_ridge",
-     "label": "Surcharge removed"
-    },
-    {
-     "meter": "margin",
-     "delta": -5.82,
-     "when": {
-      "all": [
-       {
+     "once": true,
+     "icon": "shield",
+     "facts": [
+      "orders.pp_value",
+      "pp.service_value_total",
+      "evt.pp_request"
+     ],
+     "pushback": [
+      "sales",
+      "customers"
+     ],
+     "pushbackWhy": {
+      "sales": "Other customers will ask for the same.",
+      "customers": "The other seven customers will notice."
+     },
+     "priority": 40,
+     "boost": [
+      {
+       "when": {
+        "agentLast": "customers",
+        "lever": [
+         "price_protection",
+         "switch"
+        ]
+       },
+       "add": 35
+      },
+      {
+       "when": {
         "flag": "pricing",
         "is": "surcharge"
        },
-       {
-        "flag": "pp"
-       }
-      ]
-     },
-     "actor": "harbor_ridge",
-     "label": "Surcharge removed"
-    }
-   ]
-  },
-  {
-   "id": "us_surcharge",
-   "name": "Add tariff surcharge",
-   "category": "pricing",
-   "icon": "tag",
-   "excludes": [
-    "us_hold"
-   ],
-   "sets": {
-    "pricing": "surcharge"
-   },
-   "cost": "12% on separator invoices",
-   "summary": "Pass the tariff on with a 12% surcharge.",
-   "description": "Same surcharge the pump list already carries. Restores margin; 4 customers asked for price protection.",
-   "facts": [
-    "us.pump_surcharge_pct",
-    "orders.pp_count",
-    "evt.pp_request"
-   ],
-   "effects": [
-    {
-     "meter": "margin",
-     "delta": 8.78,
-     "when": {
-      "all": [
-       {
-        "not": {
-         "flag": "pricing",
-         "is": "surcharge"
-        }
-       },
-       {
-        "not": {
-         "flag": "pp"
-        }
-       }
-      ]
-     },
-     "actor": "harbor_ridge",
-     "label": "Surcharge on all separator invoices"
-    },
-    {
-     "meter": "margin",
-     "delta": 5.82,
-     "when": {
-      "all": [
-       {
-        "not": {
-         "flag": "pricing",
-         "is": "surcharge"
-        }
-       },
-       {
-        "flag": "pp"
-       }
-      ]
-     },
-     "actor": "harbor_ridge",
-     "label": "Surcharge except the protected four"
-    }
-   ]
-  },
-  {
-   "id": "pp_grant",
-   "name": "Grant price protection to the 4",
-   "category": "service",
-   "icon": "shield",
-   "once": true,
-   "sets": {
-    "pp": true
-   },
-   "cost": "No surcharge on EUR 2.25M of orders",
-   "summary": "The 4 who asked keep list price.",
-   "description": "The four customers who asked keep list price even if others pay a surcharge. Their service renewals come up in Dec, Jun and Sep.",
-   "facts": [
-    "orders.pp_value",
-    "pp.service_value_total"
-   ],
-   "effects": [
-    {
-     "meter": "margin",
-     "delta": -2.96,
-     "when": {
-      "flag": "pricing",
-      "is": "surcharge"
-     },
-     "actor": "pp_customers",
-     "label": "Surcharge waived for the four"
-    }
-   ]
-  },
-  {
-   "id": "brno_fix",
-   "name": "Brno overtime + temp fitters",
-   "category": "operations",
-   "icon": "wrench",
-   "cost": "EUR 0.25M a quarter",
-   "summary": "2 temp fitters + 30 h/week overtime.",
-   "description": "2 temp fitters (productive after 4 weeks) and 30 h/week overtime this quarter. Paid from the growth budget.",
-   "facts": [
-    "brno.hours_per_fitter",
-    "brno.max_overtime",
-    "brno.required_per_week"
-   ],
-   "effects": [
-    {
-     "meter": "brno",
-     "delta": 85.38,
-     "when": {
-      "not": {
-       "playedBefore": "brno_fix"
+       "add": 15
       }
-     },
-     "actor": "coo_brno",
-     "label": "Temps (part quarter) + overtime"
+     ]
     },
     {
-     "meter": "brno",
-     "delta": 30,
-     "when": {
-      "playedBefore": "brno_fix"
-     },
-     "actor": "coo_brno",
-     "label": "Overtime this quarter"
-    },
-    {
-     "meter": "brno",
-     "delta": -5.38,
-     "delay": 1,
-     "when": {
-      "turnAtLeast": 3
-     },
-     "actor": "coo_brno",
-     "label": "Temps fully productive; overtime ends"
-    },
-    {
-     "meter": "budget",
-     "delta": -0.25,
-     "when": {
-      "not": {
-       "playedBefore": "brno_fix"
+     "id": "us_surcharge",
+     "name": "Add the 12% tariff surcharge on separators",
+     "category": "pricing",
+     "cost": "12% on separator invoices",
+     "summary": "Respond to the US tariff: pass it on.",
+     "description": "Same surcharge the pump list already carries. Restores margin; 4 customers asked for price protection.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 8.78,
+       "when": {
+        "all": [
+         {
+          "not": {
+           "flag": "pricing",
+           "is": "surcharge"
+          }
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       "label": "Surcharge on all separator invoices"
+      },
+      {
+       "meter": "margin",
+       "delta": 5.82,
+       "when": {
+        "all": [
+         {
+          "not": {
+           "flag": "pricing",
+           "is": "surcharge"
+          }
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       "label": "Surcharge except the protected four"
       }
+     ],
+     "sets": {
+      "pricing": "surcharge"
      },
-     "actor": "cfo",
-     "label": "Brno fix from the growth budget"
-    }
-   ],
-   "ongoing": [
-    {
-     "meter": "budget",
-     "delta": -0.25,
-     "actor": "cfo",
-     "label": "Temp fitters kept on"
-    }
-   ]
-  },
-  {
-   "id": "us_assembly",
-   "name": "Bring US final assembly forward",
-   "category": "operations",
-   "icon": "factory",
-   "once": true,
-   "cost": "EUR 0.5M set-up + 3% fee",
-   "summary": "US partner assembles from next quarter.",
-   "description": "Live next quarter. Only EU modules (50% of value) pay duty; Brno keeps half the US hours.",
-   "facts": [
-    "tariff.sep_current",
-    "brno.threshold"
-   ],
-   "effects": [
-    {
-     "meter": "budget",
-     "delta": -0.5,
-     "actor": "cfo",
-     "label": "Partner set-up"
-    },
-    {
-     "meter": "margin",
-     "delta": 5.84,
-     "delay": 1,
-     "when": {
+     "requires": {
       "flag": "pricing",
       "is": "hold"
      },
-     "actor": "coo_brno",
-     "label": "Partner assembly live: less duty, partner fee"
-    },
-    {
-     "meter": "margin",
-     "delta": 5.43,
-     "delay": 1,
-     "when": {
-      "all": [
-       {
-        "flag": "pricing",
-        "is": "surcharge"
-       },
-       {
-        "flag": "pp"
-       }
-      ]
-     },
-     "actor": "coo_brno",
-     "label": "Partner assembly live: less duty, partner fee"
-    },
-    {
-     "meter": "margin",
-     "delta": 5.22,
-     "delay": 1,
-     "when": {
-      "all": [
-       {
-        "flag": "pricing",
-        "is": "surcharge"
-       },
-       {
-        "not": {
-         "flag": "pp"
-        }
-       }
-      ]
-     },
-     "actor": "coo_brno",
-     "label": "Partner assembly live: less duty, partner fee"
-    },
-    {
-     "meter": "brno",
-     "delta": 200.0,
-     "delay": 1,
-     "actor": "coo_brno",
-     "label": "Brno only builds modules (equivalent hours freed)"
-    }
-   ]
-  },
-  {
-   "id": "ren_discount",
-   "name": "Offer renewal discounts",
-   "category": "service",
-   "icon": "percent",
-   "excludes": [
-    "ren_list"
-   ],
-   "sets": {
-    "renewals": "discount"
-   },
-   "cost": "10% off renewals due",
-   "summary": "Trade margin for retention.",
-   "description": "The alternative the June decision rejected. Cost comes from the growth budget.",
-   "facts": [
-    "dec.renew-service-contracts",
-    "ren.pre_tariff_lapse_rate"
-   ],
-   "effects": []
-  },
-  {
-   "id": "ren_list",
-   "name": "Hold list price on renewals",
-   "category": "service",
-   "icon": "lock",
-   "excludes": [
-    "ren_discount"
-   ],
-   "sets": {
-    "renewals": "list"
-   },
-   "cost": "No discount",
-   "summary": "Keep the June decision.",
-   "description": "Q3 renewals were 84.2% against a 90% tripwire.",
-   "facts": [
-    "ren.latest_rate",
-    "dec.renew-service-contracts"
-   ],
-   "effects": []
-  },
-  {
-   "id": "incentives",
-   "name": "Rewrite the 2027 incentive plan",
-   "category": "people",
-   "icon": "pen",
-   "turns": [
-    1
-   ],
-   "once": true,
-   "cost": "Only in the December review",
-   "summary": "Point pay at the chosen spearhead.",
-   "description": "Bonus, accelerator, quotas and new-hire commission follow the chosen market. The executive LTI needs the board.",
-   "facts": [
-    "inc.review",
-    "inc.sales_bonus",
-    "inc.lti"
-   ],
-   "effects": []
-  },
-  {
-   "id": "hr_reneg",
-   "name": "Renegotiate Harbor Ridge rebate",
-   "category": "partner",
-   "icon": "handshake",
-   "once": true,
-   "sets": {
-    "hrReneg": true
-   },
-   "cost": "+1 pt commission unless the US gets budget",
-   "summary": "Move the 3% rebate off the growth budget.",
-   "description": "The distributor rebate is paid from the international growth budget. Harbor Ridge wants something back.",
-   "facts": [
-    "inc.hr_rebate",
-    "hr.rebate_pct",
-    "co.hr_commission_pct"
-   ],
-   "effects": [
-    {
-     "meter": "margin",
-     "delta": -1.08,
-     "when": {
-      "alternative": "sea"
-     },
-     "actor": "harbor_ridge",
-     "label": "+1 pt commission"
-    }
-   ]
-  }
- ],
- "proposedPath": [
-  [
-   "budget_sea",
-   "us_surcharge",
-   "ren_list"
-  ],
-  [],
-  []
- ],
- "actors": [
-  {
-   "id": "us_trade",
-   "name": "US trade policy",
-   "type": "regulator",
-   "side": "outside",
-   "goal": "Use tariffs as leverage in US–EU talks",
-   "cares": "Trade balance, domestic manufacturing",
-   "levers": [
-    "Tariff rates",
-    "Trade deals"
-   ],
-   "reactions": [
-    {
-     "when": {
-      "turn": 1
-     },
-     "quote": "15% tariff stays. Market sees 27% chance it ends.",
-     "detail": "No change this quarter. The proposal's tripwires (duty below 5%, probability above 70%) stay quiet.",
-     "facts": [
-      "tariff.sep_current",
-      "prob.latest",
-      "duty.latest"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 2
-     },
-     "quote": "Still 15%. Talks, nothing signed.",
-     "detail": "Duty unchanged; the prediction market is flat.",
-     "facts": [
-      "tariff.sep_current",
-      "prob.latest"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "flag": "pricing",
-        "is": "hold"
-       },
-       {
-        "all": [
-         {
-          "played": "us_assembly"
-         },
-         {
-          "not": {
-           "playedNow": "us_assembly"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 4.33,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "flag": "pricing",
-        "is": "hold"
-       },
-       {
-        "not": {
-         "all": [
-          {
-           "played": "us_assembly"
-          },
-          {
-           "not": {
-            "playedNow": "us_assembly"
-           }
-          }
-         ]
-        }
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 8.66,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "all": [
-         {
-          "flag": "pricing",
-          "is": "surcharge"
-         },
-         {
-          "flag": "pp"
-         }
-        ]
-       },
-       {
-        "all": [
-         {
-          "played": "us_assembly"
-         },
-         {
-          "not": {
-           "playedNow": "us_assembly"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 4.02,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "all": [
-         {
-          "flag": "pricing",
-          "is": "surcharge"
-         },
-         {
-          "flag": "pp"
-         }
-        ]
-       },
-       {
-        "not": {
-         "all": [
-          {
-           "played": "us_assembly"
-          },
-          {
-           "not": {
-            "playedNow": "us_assembly"
-           }
-          }
-         ]
-        }
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 8.04,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "all": [
-         {
-          "flag": "pricing",
-          "is": "surcharge"
-         },
-         {
-          "not": {
-           "flag": "pp"
-          }
-         }
-        ]
-       },
-       {
-        "all": [
-         {
-          "played": "us_assembly"
-         },
-         {
-          "not": {
-           "playedNow": "us_assembly"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 3.87,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "all": [
-         {
-          "flag": "pricing",
-          "is": "surcharge"
-         },
-         {
-          "not": {
-           "flag": "pp"
-          }
-         }
-        ]
-       },
-       {
-        "not": {
-         "all": [
-          {
-           "played": "us_assembly"
-          },
-          {
-           "not": {
-            "playedNow": "us_assembly"
-           }
-          }
-         ]
-        }
-       }
-      ]
-     },
-     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
-     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
-     "facts": [
-      "tariff.sep_previous",
-      "duty.threshold",
-      "prob.threshold",
-      "lop.threshold"
-     ],
-     "effects": [
-      {
-       "meter": "margin",
-       "delta": 7.73,
-       "label": "Duty falls from 1 August"
-      },
-      {
-       "signal": "duty",
-       "set": 5.0
-      },
-      {
-       "signal": "prob",
-       "set": 66
-      },
-      {
-       "signal": "lop",
-       "set": 39.7
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "harbor_ridge",
-   "name": "Harbor Ridge",
-   "type": "partner",
-   "side": "outside",
-   "goal": "Grow US volume and its commission",
-   "cares": "Commission on list value, its 3% growth rebate, customer relationships",
-   "levers": [
-    "Which products it pushes",
-    "Terms",
-    "Carrying a competitor's line"
-   ],
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "playedNow": "hr_reneg"
-       },
-       {
-        "alternative": "sea"
-       }
-      ]
-     },
-     "quote": "Moving the rebate costs you +1 pt commission.",
-     "detail": "You are not investing in our market this year, so we want something back.",
-     "facts": [
-      "inc.hr_rebate",
-      "co.hr_commission_pct"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "playedNow": "hr_reneg"
-     },
-     "quote": "Budget behind the US? Then the rebate moves free.",
-     "detail": "The rebate can sit in the US plan instead of the growth budget.",
-     "facts": [
-      "inc.hr_rebate"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "playedNow": "us_surcharge"
-       },
-       {
-        "not": {
-         "flag": "pp"
-        }
-       }
-      ]
-     },
-     "quote": "Surcharge on every invoice. 4 already asked for protection.",
-     "detail": "We take the customer calls. 4 of the 11 open-order customers asked for price protection.",
+     "icon": "tag",
      "facts": [
       "us.pump_surcharge_pct",
       "orders.pp_count",
-      "evt.pp_request"
+      "evt.pp_request",
+      "price.us_vs_local"
      ],
-     "effects": []
-    },
-    {
-     "when": {
-      "playedNow": "us_surcharge"
+     "pushback": [
+      "customers",
+      "competitors"
+     ],
+     "pushbackWhy": {
+      "customers": "Four customers already asked for price protection.",
+      "competitors": "Keelson has no tariff to pass on."
      },
-     "quote": "Surcharge on the rest, list price for the four. Sellable.",
-     "detail": "The surcharge applies only to customers who did not ask for protection.",
-     "facts": [
-      "orders.pp_share",
-      "orders.pp_value"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "alternative": "sea"
-       }
-      ]
-     },
-     "quote": "Growth money goes to Asia; our rebate comes from it.",
-     "detail": "Harbor Ridge keeps selling at list. Its 3% growth rebate is paid from the international growth budget.",
-     "facts": [
-      "inc.hr_rebate",
-      "hr.latest_q_growth"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 1
-     },
-     "quote": "Holding list keeps deals alive. The margin hit is yours.",
-     "detail": "Its 23% commission is on list value, so holding prices costs Harbor Ridge nothing.",
-     "facts": [
-      "co.hr_commission_pct",
-      "orders.margin_15"
-     ],
-     "effects": []
-    }
-   ]
-  },
-  {
-   "id": "pp_customers",
-   "name": "The 4 price-protection customers",
-   "type": "customer",
-   "side": "outside",
-   "goal": "Keep the price they ordered at",
-   "cares": "Price on open orders, service contracts",
-   "levers": [
-    "Renewing or lapsing service contracts"
-   ],
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "all": [
-         {
-          "played": "us_surcharge"
-         },
-         {
-          "notPlayed": "pp_grant"
-         },
-         {
-          "not": {
-           "flag": "renewals",
-           "is": "discount"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     "quote": "We asked for protection. We'll go elsewhere.",
-     "detail": "Brindlemoor Regional Water Utility and Rushholt Produce Packers let their service contracts lapse (EUR 291,000 a year). They had asked for price protection; the surcharge landed anyway.",
-     "facts": [
-      "pp.C0006",
-      "pp.C0017",
-      "evt.pp_request"
-     ],
-     "effects": [
+     "priority": 100,
+     "boost": [
       {
-       "meter": "renewals",
-       "delta": -8.0,
-       "label": "Brindlemoor Regional Water Utility and Rushholt Produce Packers lapse"
+       "when": {
+        "meter": "margin",
+        "below": 20
+       },
+       "add": 10
       }
      ]
     },
     {
-     "when": {
-      "all": [
-       {
-        "turn": 2
-       },
-       {
+     "id": "us_hold",
+     "name": "Drop the surcharge: hold US list prices",
+     "category": "pricing",
+     "cost": "Margin absorbs the duty",
+     "summary": "Keep list price; absorb the 15% duty.",
+     "description": "The July 2026 decision. At 15% duty the separator margin is 18%.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -8.78,
+       "when": {
         "all": [
          {
-          "played": "us_surcharge"
-         },
-         {
-          "notPlayed": "pp_grant"
+          "flag": "pricing",
+          "is": "surcharge"
          },
          {
           "not": {
-           "flag": "renewals",
-           "is": "discount"
+           "flag": "pp"
           }
          }
         ]
-       }
-      ]
-     },
-     "quote": "We asked for protection. We'll go elsewhere.",
-     "detail": "Juniper Reach Poultry Processing let their service contracts lapse (EUR 168,000 a year). They had asked for price protection; the surcharge landed anyway.",
-     "facts": [
-      "pp.C0045",
-      "evt.pp_request"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "delta": -5.88,
-       "label": "Juniper Reach Poultry Processing lapse"
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
        },
-       {
+       "label": "Surcharge removed"
+      },
+      {
+       "meter": "margin",
+       "delta": -5.82,
+       "when": {
         "all": [
          {
-          "played": "us_surcharge"
+          "flag": "pricing",
+          "is": "surcharge"
          },
          {
-          "notPlayed": "pp_grant"
-         },
-         {
-          "not": {
-           "flag": "renewals",
-           "is": "discount"
-          }
+          "flag": "pp"
          }
         ]
-       }
-      ]
-     },
-     "quote": "We asked for protection. We'll go elsewhere.",
-     "detail": "Juniper Reach Wastewater Commission let their service contracts lapse (EUR 85,000 a year). They had asked for price protection; the surcharge landed anyway.",
-     "facts": [
-      "pp.C0059",
-      "evt.pp_request"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "delta": -6.25,
-       "label": "Juniper Reach Wastewater Commission lapse"
+       },
+       "label": "Surcharge removed"
       }
-     ]
-    },
-    {
-     "when": {
-      "playedNow": "pp_grant"
-     },
-     "quote": "Thank you. We'll remember at renewal.",
-     "detail": "Their renewals: Brindlemoor Regional Water Utility 4 Dec 2026; Rushholt Produce Packers 20 Dec 2026; Juniper Reach Poultry Processing 24 Jun 2027; Juniper Reach Wastewater Commission 25 Sep 2027.",
-     "facts": [
-      "orders.pp_value",
-      "pp.service_value_total"
      ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "flag": "pricing",
-        "is": "hold"
-       }
-      ]
+     "sets": {
+      "pricing": "hold"
      },
-     "quote": "List price held. We'd like it in writing.",
-     "detail": "Orders proceed. December renewals: Brindlemoor Regional Water Utility and Rushholt Produce Packers (EUR 291,000 a year together).",
-     "facts": [
-      "pp.C0006",
-      "pp.C0017",
-      "pp.december_value"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 2
-     },
-     "quote": "Our contract renews this quarter.",
-     "detail": "Juniper Reach Poultry Processing renews on 24 Jun 2027.",
-     "facts": [
-      "pp.C0045"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 3
-     },
-     "quote": "Our contract renews this quarter.",
-     "detail": "Juniper Reach Wastewater Commission renews on 25 Sep 2027.",
-     "facts": [
-      "pp.C0059"
-     ],
-     "effects": []
-    }
-   ]
-  },
-  {
-   "id": "us_competitors",
-   "name": "Tallgrass & Keelson",
-   "type": "competitor",
-   "side": "outside",
-   "goal": "Take US share while Vireon is expensive",
-   "cares": "Price gap, lead times",
-   "levers": [
-    "Local production",
-    "Price",
-    "Lead time"
-   ],
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 2
-       },
-       {
-        "flag": "slipped"
-       }
-      ]
-     },
-     "quote": "Tallgrass: 8 weeks, built in the US.",
-     "detail": "Late Vireon separators give Tallgrass an opening. 13 US deals were lost on lead time since its 8-week offer.",
-     "facts": [
-      "evt.tallgrass_8wk",
-      "pipe.leadtime_since_tallgrass"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
+     "requires": {
       "flag": "pricing",
       "is": "surcharge"
      },
-     "quote": "Keelson: no tariff to pass on. We're cheaper.",
-     "detail": "Keelson quotes under Vireon's surcharged price; US pumps already sit 10.0 points above local prices.",
+     "icon": "lock",
      "facts": [
-      "price.us_vs_local",
-      "pipe.keelson_losses"
+      "dec.hold-us-prices",
+      "orders.margin_15"
      ],
-     "effects": []
+     "pushback": [
+      "sales"
+     ],
+     "pushbackWhy": {
+      "sales": "They expect margin pressure to end up as discount requests."
+     },
+     "priority": 20,
+     "boost": [
+      {
+       "when": {
+        "agentLast": "customers",
+        "lever": "switch"
+       },
+       "add": 30
+      },
+      {
+       "when": {
+        "agentLast": "competitors",
+        "lever": "undercut"
+       },
+       "add": 25
+      },
+      {
+       "when": {
+        "flag": "deal"
+       },
+       "add": 25
+      }
+     ]
     },
     {
-     "when": {
-      "all": [
-       {
-        "turn": 3
+     "id": "us_assembly",
+     "name": "Bring US final assembly forward",
+     "category": "operations",
+     "cost": "EUR 0.5M set-up + 3% fee",
+     "summary": "US partner assembles from next quarter.",
+     "description": "Live next quarter. Only EU modules (50% of value) pay duty; Brno keeps half the US hours.",
+     "effects": [
+      {
+       "meter": "budget",
+       "delta": -0.5,
+       "label": "Partner set-up"
+      },
+      {
+       "meter": "margin",
+       "delta": 5.84,
+       "delay": 1,
+       "when": {
+        "flag": "pricing",
+        "is": "hold"
        },
-       {
-        "not": {
-         "alternative": "sea"
-        }
-       }
-      ]
-     },
-     "quote": "Tariffs ending. We'll move first.",
-     "detail": "They prepare to defend share as the duty falls.",
-     "facts": [
-      "pipe.top_competitors"
+       "label": "Partner assembly live: less duty, partner fee"
+      },
+      {
+       "meter": "margin",
+       "delta": 5.43,
+       "delay": 1,
+       "when": {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       "label": "Partner assembly live: less duty, partner fee"
+      },
+      {
+       "meter": "margin",
+       "delta": 5.22,
+       "delay": 1,
+       "when": {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       "label": "Partner assembly live: less duty, partner fee"
+      },
+      {
+       "meter": "brno",
+       "delta": 200.0,
+       "delay": 1,
+       "label": "Brno only builds modules (equivalent hours freed)"
+      },
+      {
+       "meter": "winrate",
+       "delta": 3,
+       "delay": 1,
+       "label": "US assembly shortens lead times"
+      }
      ],
-     "effects": []
-    }
-   ]
-  },
-  {
-   "id": "sea_competitor",
-   "name": "Regional pump maker",
-   "type": "competitor",
-   "side": "outside",
-   "goal": "Own Southeast Asian water utilities",
-   "cares": "Local service, price parity",
-   "levers": [
-    "Service centres",
-    "Hiring",
-    "Price"
-   ],
-   "reactions": [
+     "once": true,
+     "icon": "factory",
+     "facts": [
+      "tariff.sep_current",
+      "brno.threshold"
+     ],
+     "pushback": [
+      "legislation",
+      "employees"
+     ],
+     "pushbackWhy": {
+      "legislation": "US trade policy watches 'local assembly' closely.",
+      "employees": "Brno fitters fear losing the US work."
+     },
+     "priority": 35,
+     "boost": [
+      {
+       "when": {
+        "agentLast": "operations",
+        "lever": "delay_shipments"
+       },
+       "add": 15
+      },
+      {
+       "when": {
+        "agentLast": "competitors",
+        "lever": "leadtime"
+       },
+       "add": 20
+      }
+     ]
+    },
     {
-     "when": {
+     "id": "ren_discount",
+     "name": "Offer renewal discounts",
+     "category": "service",
+     "cost": "10% off renewals due",
+     "summary": "Trade margin for retention.",
+     "description": "The alternative the June decision rejected. Cost comes from the growth budget.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 96.0,
+       "when": {
+        "round": 1
+       },
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.32,
+       "when": {
+        "round": 1
+       },
+       "label": "Discount cost"
+      },
+      {
+       "meter": "renewals",
+       "set": 94.12,
+       "when": {
+        "round": 2
+       },
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.22,
+       "when": {
+        "round": 2
+       },
+       "label": "Discount cost"
+      },
+      {
+       "meter": "renewals",
+       "set": 93.75,
+       "when": {
+        "round": 3
+       },
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.17,
+       "when": {
+        "round": 3
+       },
+       "label": "Discount cost"
+      }
+     ],
+     "sets": {
+      "renewals": "discount"
+     },
+     "requires": {
+      "flag": "renewals",
+      "is": "list"
+     },
+     "icon": "percent",
+     "facts": [
+      "dec.renew-service-contracts",
+      "ren.pre_tariff_lapse_rate"
+     ],
+     "pushback": [
+      "sales",
+      "customers"
+     ],
+     "pushbackWhy": {
+      "sales": "They will use it as a precedent for new deals.",
+      "customers": "Contracts not yet due will wait for the same offer."
+     },
+     "priority": 30,
+     "boost": [
+      {
+       "when": {
+        "agentLast": "customers",
+        "lever": [
+         "discount_demand",
+         "switch"
+        ]
+       },
+       "add": 30
+      },
+      {
+       "when": {
+        "meter": "renewals",
+        "below": 85
+       },
+       "add": 20
+      }
+     ]
+    },
+    {
+     "id": "hr_reneg",
+     "name": "Renegotiate Harbor Ridge rebate",
+     "category": "partner",
+     "cost": "+1 pt commission unless the US gets budget",
+     "summary": "Move the 3% rebate off the growth budget.",
+     "description": "The distributor rebate is paid from the international growth budget. Harbor Ridge wants something back.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -1.08,
+       "when": {
+        "alternative": "sea"
+       },
+       "label": "+1 pt commission"
+      }
+     ],
+     "sets": {
+      "hrReneg": true
+     },
+     "once": true,
+     "requires": {
+      "not": {
+       "alternative": "us"
+      }
+     },
+     "icon": "handshake",
+     "facts": [
+      "inc.hr_rebate",
+      "hr.rebate_pct",
+      "co.hr_commission_pct"
+     ],
+     "pushback": [
+      "sales"
+     ],
+     "pushbackWhy": {
+      "sales": "Harbor Ridge sells for Vireon and carries rivals' lines too."
+     },
+     "priority": 15,
+     "boost": [
+      {
+       "when": {
+        "flag": "deal"
+       },
+       "add": 25
+      }
+     ]
+    },
+    {
+     "id": "shift_us",
+     "name": "Respond to the tariff deal: move EUR 2M to the US",
+     "category": "growth",
+     "cost": "EUR 2M of the spearhead budget",
+     "summary": "Re-aim part of the budget at the reopening US market.",
+     "description": "The deal puts duty back to 5% from 1 Aug 2027. Shift budget and sellers toward the US before rivals do.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -5,
+       "label": "Less behind Southeast Asia"
+      },
+      {
+       "meter": "winrate",
+       "delta": 4,
+       "label": "More behind the US"
+      },
+      {
+       "meter": "alignment",
+       "delta": 12,
+       "label": "Pay and plan now point the same way"
+      }
+     ],
+     "sets": {
+      "shifted": true
+     },
+     "once": true,
+     "requires": {
       "all": [
        {
-        "turn": 1
+        "flag": "deal"
        },
        {
         "not": {
@@ -1609,620 +1226,2653 @@
        }
       ]
      },
-     "quote": "Vireon is hiring here. We've been here since 2026.",
-     "detail": "It opened a service centre in Ho Chi Minh City on 1 Feb 2026.",
+     "icon": "trend",
      "facts": [
-      "evt.sea_competitor",
-      "price.sea_vs_local"
+      "tariff.sep_previous",
+      "mkt.abs_growth_ratio",
+      "prob.threshold"
      ],
-     "effects": []
-    },
-    {
-     "when": {
-      "not": {
-       "alternative": "us"
+     "pushback": [
+      "employees",
+      "competitors"
+     ],
+     "pushbackWhy": {
+      "employees": "The Singapore team reads it as a retreat.",
+      "competitors": "Tallgrass is ready to defend as duty falls."
+     },
+     "priority": 60,
+     "boost": [
+      {
+       "when": {
+        "flag": "deal"
+       },
+       "add": 40
       }
-     },
-     "quote": "Same price, local service, paid sellers from day one.",
-     "detail": "It takes part of the new demand Vireon's spend creates.",
-     "facts": [
-      "evt.sea_competitor",
-      "inc.sea_new_hires"
-     ],
-     "effects": []
+     ]
     },
     {
-     "when": {
-      "turn": 2
-     },
-     "quote": "No Vireon push this year. Good for us.",
-     "detail": "It keeps growing in a market adding EUR 43.1M a year.",
-     "facts": [
-      "mkt.sea_abs_growth"
-     ],
-     "effects": []
+     "id": "hold",
+     "name": "Hold course",
+     "category": "hold",
+     "cost": "No cost",
+     "summary": "Keep current policies and watch the tripwires.",
+     "description": "No new move this round. Policies already in place carry on.",
+     "effects": [],
+     "fallback": true,
+     "icon": "pause"
     }
    ]
-  },
+  }
+ ],
+ "proposedPath": [
+  "budget_sea",
+  "us_surcharge",
+  "hold"
+ ],
+ "agents": [
   {
-   "id": "sales_director",
-   "name": "Sales director",
-   "type": "sales",
-   "side": "inside",
-   "goal": "Hit bookings targets",
-   "cares": "Bonus, accelerator, quota",
-   "levers": [
-    "Where the team spends its time"
-   ],
-   "watches": "alignment",
-   "reactions": [
+   "id": "competitors",
+   "category": "competitors",
+   "name": "Tallgrass, Keelson & Bramwell",
+   "short": "Tallgrass, Keelson, Bramwell",
+   "objective": "Win US share while Vireon is expensive and slow, and protect their own margin.",
+   "cares": [
     {
+     "meter": "winrate",
+     "weight": 0.4,
+     "wants": "down"
+    },
+    {
+     "meter": "renewals",
+     "weight": 0.2,
+     "wants": "down"
+    },
+    {
+     "meter": "brno",
+     "weight": 0.2,
+     "wants": "down"
+    },
+    {
+     "meter": "sea",
+     "weight": 0.2,
+     "wants": "down"
+    }
+   ],
+   "private": {
+    "facts": [
+     "evt.tallgrass_8wk",
+     "pipe.tallgrass_losses",
+     "pipe.keelson_losses",
+     "pipe.top_competitors",
+     "price.us_vs_local",
+     "us.pump_surcharge_pct",
+     "pipe.leadtime_since_tallgrass",
+     "evt.local_price_rise",
+     "evt.sea_competitor",
+     "orders.pp_count",
+     "pp.service_value_total"
+    ],
+    "notes": [
+     "Harbor Ridge's own pipeline shows you which four open-order customers asked Vireon for price protection.",
+     "Tallgrass offers 8-week lead times from its second US plant; a regional maker opened a service centre in Ho Chi Minh City."
+    ]
+   },
+   "levers": [
+    {
+     "id": "undercut",
+     "kind": "undercut",
+     "name": "Undercut Vireon's price",
+     "summary": "Quote below Vireon where its surcharge opens a gap.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -5,
+       "max": 0
+      },
+      {
+       "meter": "margin",
+       "min": -4,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "leadtime",
+     "kind": "leadtime",
+     "name": "Offer 8-week lead times",
+     "summary": "Win on delivery while Vireon's orders slip.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -5,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "poach",
+     "kind": "poach",
+     "name": "Poach key accounts",
+     "summary": "Go after the price-protection customers and service accounts.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "min": -6,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "copy",
+     "kind": "copy",
+     "name": "Copy the move",
+     "summary": "Answer the spearhead with local service and hiring.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "match",
+     "kind": "match",
+     "name": "Match the price",
+     "summary": "Follow any price cut.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": -3,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": -2,
+       "max": 0
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "c_cut",
      "when": {
       "all": [
        {
-        "turn": 3
-       },
-       {
-        "alternative": "sea"
-       },
-       {
-        "notPlayed": "incentives"
+        "roundAtLeast": 3
        },
        {
         "flag": "deal"
        }
       ]
      },
-     "quote": "Tariffs ending. My best people go back to the US.",
-     "detail": "The bonus is 60% on US bookings; the accelerator only pays in North America.",
-     "facts": [
-      "inc.sales_bonus_us_weight",
-      "inc.accelerator",
-      "inc.lti"
-     ],
+     "lever": "undercut",
+     "headline": "Tallgrass cuts US list prices 3% as the duty falls",
+     "quote": "The tariff years gave us the share; we keep it with a lower list.",
+     "why": "Cutting before Vireon's duty relief lands keeps the share it won during the tariff years.",
      "effects": [
       {
-       "meter": "alignment",
-       "delta": -15,
-       "label": "Sales pivots to the US"
+       "meter": "margin",
+       "delta": -2.3,
+       "label": "Vireon has to match"
+      },
+      {
+       "meter": "winrate",
+       "delta": -2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "evt.tallgrass_8wk",
+      "pipe.tallgrass_losses"
+     ],
+     "chain": "rival cuts price"
+    },
+    {
+     "id": "c_surcharge",
+     "when": {
+      "flag": "pricing",
+      "is": "surcharge"
+     },
+     "lever": "undercut",
+     "headline": "Keelson quotes below Vireon's surcharged price",
+     "quote": "No tariff to pass on. We're cheaper.",
+     "why": "US pumps already sit 10 points above local prices; a surcharge on separators widens the gap.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -2.5
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "price.us_vs_local",
+      "pipe.keelson_losses",
+      "us.pump_surcharge_pct"
+     ],
+     "chain": "rival undercuts the surcharge"
+    },
+    {
+     "id": "c_slipped",
+     "when": {
+      "agentLast": "operations",
+      "lever": "delay_shipments"
+     },
+     "lever": "leadtime",
+     "headline": "Tallgrass promises 8 weeks, built in the US",
+     "quote": "Eight weeks, built here. Ask Vireon what theirs is.",
+     "why": "Late Vireon separators are an opening: 13 US deals were lost on lead time since its 8-week offer.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -3
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "evt.tallgrass_8wk",
+      "pipe.leadtime_since_tallgrass"
+     ],
+     "chain": "rival sells speed"
+    },
+    {
+     "id": "c_poach",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "played": "pp_grant"
+        }
+       },
+       {
+        "roundAtMost": 2
+       }
+      ]
+     },
+     "lever": "poach",
+     "headline": "Rivals quote the four customers who asked for protection",
+     "quote": "They asked Vireon for a price lock. We will give them one.",
+     "why": "Winning the four open-order customers now also wins their service contracts later.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -3
+      },
+      {
+       "meter": "winrate",
+       "delta": -1
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "orders.pp_count",
+      "pp.service_value_total",
+      "evt.pp_request"
+     ],
+     "chain": "rivals quote the four"
+    },
+    {
+     "id": "c_sea",
+     "when": {
+      "all": [
+       {
+        "any": [
+         {
+          "alternative": "sea"
+         },
+         {
+          "alternative": "split"
+         }
+        ]
+       },
+       {
+        "roundAtLeast": 2
+       }
+      ]
+     },
+     "lever": "copy",
+     "headline": "A regional maker adds service capacity in Ho Chi Minh City",
+     "quote": "Local service, same price. Vireon's new sellers are late.",
+     "why": "It takes part of the new demand Vireon's spend creates.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -4
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "evt.sea_competitor",
+      "price.sea_vs_local",
+      "inc.sea_new_hires"
+     ],
+     "chain": "regional rival copies"
+    },
+    {
+     "id": "c_us_dig_in",
+     "when": {
+      "all": [
+       {
+        "alternative": "us"
+       },
+       {
+        "round": 1
+       }
+      ]
+     },
+     "lever": "undercut",
+     "headline": "Tallgrass and Keelson dig in to defend the US",
+     "quote": "Vireon is coming for our accounts. We defend.",
+     "why": "A US spearhead aims at the accounts they already hold.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "pipe.top_competitors",
+      "pipe.tallgrass_losses"
+     ],
+     "chain": "rivals defend the US"
+    },
+    {
+     "id": "c_quiet",
+     "when": {
+      "roundAtLeast": 1
+     },
+     "lever": "hold",
+     "headline": "Rivals watch and wait",
+     "quote": "Nothing worth moving on yet.",
+     "why": "No opening that pays for the cost of a move.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [],
+     "chain": "rivals wait"
+    }
+   ]
+  },
+  {
+   "id": "legislation",
+   "category": "legislation",
+   "name": "US trade policy & Southeast Asian regulators",
+   "short": "US trade & SEA regulators",
+   "objective": "Protect local industry and the public interest: the US uses tariffs as leverage; Indonesia and Thailand favour local content.",
+   "cares": [
+    {
+     "meter": "margin",
+     "weight": 0.25,
+     "wants": "down"
+    },
+    {
+     "meter": "winrate",
+     "weight": 0.25,
+     "wants": "down"
+    },
+    {
+     "meter": "sea",
+     "weight": 0.5,
+     "wants": "down"
+    }
+   ],
+   "private": {
+    "facts": [
+     "tariff.sep_current",
+     "tariff.sep_previous",
+     "tariff.sea_range",
+     "prob.latest",
+     "duty.latest",
+     "prob.threshold",
+     "duty.threshold"
+    ],
+    "notes": [
+     "The US tariff is a bargaining chip in EU talks; a deal is being negotiated.",
+     "Indonesia and Thailand are drafting local-content rules for water-utility tenders (game assumption: sizes of effect are modelling choices)."
+    ]
+   },
+   "levers": [
+    {
+     "id": "deal_announce",
+     "kind": "tariff",
+     "name": "Announce a US–EU deal",
+     "summary": "A deal is announced; ratification pending.",
+     "effects": [],
+     "sets": {
+      "deal": true
+     },
+     "signals": [
+      {
+       "signal": "prob",
+       "set": 62
       }
      ]
     },
     {
+     "id": "deal_live",
+     "kind": "tariff",
+     "name": "Put the deal into force",
+     "summary": "Duty falls back from the effective date.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": 0,
+       "max": 12
+      }
+     ],
+     "signals": [
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "id": "tariff_up",
+     "kind": "tariff",
+     "name": "Raise or keep the tariff",
+     "summary": "Keep leverage in the talks.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": -4,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "local_content",
+     "kind": "local_content",
+     "name": "Tighten local-content rules",
+     "summary": "Local production for water-utility tenders.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -8,
+       "max": 0
+      },
+      {
+       "meter": "budget",
+       "min": -0.5,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "approvals",
+     "kind": "approvals",
+     "name": "Slow the approvals",
+     "summary": "Longer review for foreign application engineering.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "investigation",
+     "kind": "investigation",
+     "name": "Open an investigation",
+     "summary": "Scrutiny of pricing or the partner model.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -3,
+       "max": 0
+      },
+      {
+       "meter": "margin",
+       "min": -2,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "delay",
+     "kind": "delay",
+     "name": "Delay the decision",
+     "summary": "Not this quarter.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -4,
+       "max": 0
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "l_announce",
      "when": {
       "all": [
        {
-        "turn": 1
+        "round": 2
+       },
+       {
+        "not": {
+         "flag": "deal"
+        }
+       }
+      ]
+     },
+     "lever": "deal_announce",
+     "headline": "US–EU tariff deal announced, ratification pending",
+     "quote": "We have an agreement in principle. The duty falls once it is ratified.",
+     "why": "Announcing now gives the US leverage before the deal text is final.",
+     "effects": [],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "prob.latest",
+      "prob.threshold",
+      "duty.threshold",
+      "tariff.sep_previous"
+     ],
+     "chain": "tariff deal announced"
+    },
+    {
+     "id": "l_deal_live_hold_partner",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "flag": "pricing",
+        "is": "hold"
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 4.33,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_deal_live_hold_plain",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "flag": "pricing",
+        "is": "hold"
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 8.66,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_deal_live_pp_partner",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 4.02,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_deal_live_pp_plain",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 8.04,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_deal_live_all_partner",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 3.87,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_deal_live_all_plain",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "lever": "deal_live",
+     "headline": "The deal is live: duty back to 5% from 1 Aug 2027",
+     "quote": "The duty falls from 1 August. Nothing else changes.",
+     "why": "Duty returns to 5% (July still at 15%). End-of-Q3 indicators: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%): none of the proposal's tripwires fires.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 7.73,
+       "label": "Duty falls from 1 August"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "chain": "duty falls"
+    },
+    {
+     "id": "l_sea_sea",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "alternative": "sea"
+       }
+      ]
+     },
+     "lever": "local_content",
+     "headline": "Indonesia and Thailand draft local-content rules",
+     "quote": "Foreign water-utility suppliers will need local production.",
+     "why": "Local-content rules move jobs and value to local industry; a foreign spearhead is the obvious target.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -3
+      },
+      {
+       "meter": "budget",
+       "delta": -0.2,
+       "label": "Compliance work"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sea_range",
+      "mkt.sea_growth_pct"
+     ],
+     "chain": "local-content rules"
+    },
+    {
+     "id": "l_sea_split",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "alternative": "split"
+       }
+      ]
+     },
+     "lever": "local_content",
+     "headline": "Indonesia and Thailand draft local-content rules",
+     "quote": "Foreign water-utility suppliers will need local production.",
+     "why": "Local-content rules move jobs and value to local industry.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sea_range"
+     ],
+     "chain": "local-content rules"
+    },
+    {
+     "id": "l_us_hold",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "alternative": "us"
+       }
+      ]
+     },
+     "lever": "tariff_up",
+     "headline": "The 15% tariff stays; the market sees a 27% chance it ends",
+     "quote": "Still 15%. Talks, nothing signed.",
+     "why": "Keeping the tariff keeps leverage in the talks.",
+     "effects": [],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "tariff.sep_current",
+      "prob.latest",
+      "duty.latest"
+     ],
+     "chain": "tariff stays"
+    },
+    {
+     "id": "l_hold",
+     "when": {
+      "roundAtLeast": 1
+     },
+     "lever": "hold",
+     "headline": "Regulators watch; nothing changes this round",
+     "quote": "Talks continue.",
+     "why": "No move improves their position this quarter.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [
+      "tariff.sep_current",
+      "prob.latest"
+     ],
+     "chain": "regulators wait"
+    }
+   ]
+  },
+  {
+   "id": "customers",
+   "category": "customers",
+   "name": "The 4 price-protection customers & the service accounts",
+   "short": "Protected customers & service accounts",
+   "objective": "Lowest total cost and supply security: Brindlemoor, Rushholt and two Juniper Reach contracts renew in Dec, Jun, Sep.",
+   "cares": [
+    {
+     "meter": "brno",
+     "weight": 0.4,
+     "wants": "up"
+    },
+    {
+     "meter": "margin",
+     "weight": 0.35,
+     "wants": "down"
+    },
+    {
+     "meter": "renewals",
+     "weight": 0.25,
+     "wants": "up"
+    }
+   ],
+   "private": {
+    "facts": [
+     "orders.pp_count",
+     "orders.pp_value",
+     "pp.C0006",
+     "pp.C0017",
+     "pp.C0045",
+     "pp.C0059",
+     "pp.service_value_total",
+     "evt.pp_request",
+     "ren.q3_lapsed_names",
+     "ren.discount_lapse_rate",
+     "us.pump_surcharge_pct",
+     "price.us_vs_local",
+     "brno.hours_needed_total"
+    ],
+    "notes": [
+     "You know which rival quotes you have, and when your service contracts renew.",
+     "Three of 19 contracts that asked for a discount last quarter let their contract lapse."
+    ]
+   },
+   "levers": [
+    {
+     "id": "price_protection",
+     "kind": "price_protection",
+     "name": "Ask for price protection",
+     "summary": "Ask in writing for the ordered price.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "discount_demand",
+     "kind": "discount_demand",
+     "name": "Demand a discount",
+     "summary": "Show a rival quote and ask for less.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": -3,
+       "max": 0
+      },
+      {
+       "meter": "renewals",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "switch",
+     "kind": "switch",
+     "name": "Switch supplier",
+     "summary": "Let the service contract lapse.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "min": -10,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "follow_leader",
+     "kind": "follow_leader",
+     "name": "Follow the leader",
+     "summary": "Copy the first customer to walk.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "min": -8,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": -2,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "delay_orders",
+     "kind": "delay_orders",
+     "name": "Delay orders",
+     "summary": "Wait until the tariff or the delivery is clear.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "u_lapse_1",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "played": "pp_grant"
+          }
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "switch",
+     "headline": "Brindlemoor Regional Water Utility and Rushholt Produce Packers let their service contracts lapse",
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "why": "Brindlemoor Regional Water Utility and Rushholt Produce Packers asked for price protection and got a surcharge; leaving protects their total cost (EUR 291,000 a year of service).",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -8.0,
+       "label": "Brindlemoor Regional Water Utility and Rushholt Produce Packers lapse"
+      }
+     ],
+     "reactsTo": [
+      "competitors",
+      "player"
+     ],
+     "facts": [
+      "pp.C0006",
+      "pp.C0017",
+      "evt.pp_request"
+     ],
+     "chain": "protected customer leaves"
+    },
+    {
+     "id": "u_lapse_2",
+     "when": {
+      "all": [
+       {
+        "round": 2
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "played": "pp_grant"
+          }
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "switch",
+     "headline": "Juniper Reach Poultry Processing let their service contracts lapse",
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "why": "Juniper Reach Poultry Processing asked for price protection and got a surcharge; leaving protects their total cost (EUR 168,000 a year of service).",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -5.88,
+       "label": "Juniper Reach Poultry Processing lapse"
+      }
+     ],
+     "reactsTo": [
+      "competitors",
+      "player"
+     ],
+     "facts": [
+      "pp.C0045",
+      "evt.pp_request"
+     ],
+     "chain": "protected customer leaves"
+    },
+    {
+     "id": "u_lapse_3",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "played": "pp_grant"
+          }
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "lever": "switch",
+     "headline": "Juniper Reach Wastewater Commission let their service contracts lapse",
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "why": "Juniper Reach Wastewater Commission asked for price protection and got a surcharge; leaving protects their total cost (EUR 85,000 a year of service).",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -6.25,
+       "label": "Juniper Reach Wastewater Commission lapse"
+      }
+     ],
+     "reactsTo": [
+      "competitors",
+      "player"
+     ],
+     "facts": [
+      "pp.C0059",
+      "evt.pp_request"
+     ],
+     "chain": "protected customer leaves"
+    },
+    {
+     "id": "u_follow",
+     "when": {
+      "all": [
+       {
+        "roundAtLeast": 3
+       },
+       {
+        "agentLast": "customers",
+        "lever": "switch"
+       }
+      ]
+     },
+     "lever": "follow_leader",
+     "headline": "Other contracts follow Juniper Reach out the door",
+     "quote": "If they could walk, so can we.",
+     "why": "Following the first customer to leave is the safest way to avoid paying more than they do.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -4,
+       "label": "Followers lapse"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "ren.discount_lapse_rate",
+      "ren.q3_lapsed_names"
+     ],
+     "chain": "customers follow the leader"
+    },
+    {
+     "id": "u_demand",
+     "when": {
+      "all": [
+       {
+        "agent": "competitors",
+        "lever": [
+         "undercut",
+         "match"
+        ]
+       },
+       {
+        "not": {
+         "played": "pp_grant"
+        }
+       }
+      ]
+     },
+     "lever": "discount_demand",
+     "headline": "Customers show the rival quote and demand a discount",
+     "quote": "A rival quoted us less. Match it or we move.",
+     "why": "A credible rival quote is the best leverage on price.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -1.5,
+       "label": "Discounts on open orders"
+      }
+     ],
+     "reactsTo": [
+      "competitors"
+     ],
+     "facts": [
+      "price.us_vs_local",
+      "pipe.keelson_losses"
+     ],
+     "chain": "customers demand a discount"
+    },
+    {
+     "id": "u_protect_ask",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "agent": "competitors",
+        "lever": "poach"
+       }
+      ]
+     },
+     "lever": "price_protection",
+     "headline": "Four customers ask for price protection in writing",
+     "quote": "Rivals are quoting us. Put the price lock in writing.",
+     "why": "With a rival at the door, a written price lock is cheap insurance.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -1,
+       "label": "Renewal anxiety"
+      }
+     ],
+     "reactsTo": [
+      "competitors"
+     ],
+     "facts": [
+      "orders.pp_count",
+      "orders.pp_value",
+      "evt.pp_request",
+      "pp.december_value"
+     ],
+     "chain": "customers want a price lock"
+    },
+    {
+     "id": "u_thanks",
+     "when": {
+      "any": [
+       {
+        "played": "pp_grant"
+       }
+      ]
+     },
+     "lever": "hold",
+     "headline": "The protected four stay with Vireon",
+     "quote": "Thank you. We'll remember at renewal.",
+     "why": "Their price is locked and their supply is on track.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [
+      "orders.pp_value",
+      "pp.service_value_total"
+     ],
+     "chain": "protected customers stay"
+    },
+    {
+     "id": "u_wait",
+     "when": {
+      "all": [
+       {
+        "roundAtLeast": 2
+       },
+       {
+        "agentLast": "operations",
+        "lever": "delay_shipments"
+       }
+      ]
+     },
+     "lever": "delay_orders",
+     "headline": "Customers hold new orders until the late separators ship",
+     "quote": "Ship what we ordered first. Then we talk.",
+     "why": "Supply security comes first; waiting costs them nothing.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -1.5
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "brno.hours_needed_total",
+      "evt.tallgrass_8wk"
+     ],
+     "chain": "customers delay orders"
+    },
+    {
+     "id": "u_ask",
+     "when": {
+      "round": 1
+     },
+     "lever": "price_protection",
+     "headline": "Four of the eleven open-order customers want price protection",
+     "quote": "We ordered at one price. We want it in writing.",
+     "why": "Locking the price lowers their total cost and the risk of a surprise.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -1,
+       "label": "Renewal anxiety"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "orders.pp_count",
+      "orders.pp_value",
+      "evt.pp_request",
+      "pp.december_value"
+     ],
+     "chain": "customers want a price lock"
+    }
+   ]
+  },
+  {
+   "id": "employees",
+   "category": "employees",
+   "name": "Brno separator fitters & the Singapore team",
+   "short": "Brno fitters & Singapore team",
+   "objective": "Job security, fair pay and a manageable workload: two fitters have left Brno; the 27-person Singapore team wants a real commission plan.",
+   "cares": [
+    {
+     "meter": "alignment",
+     "weight": 0.35,
+     "wants": "up"
+    },
+    {
+     "meter": "brno",
+     "weight": 0.25,
+     "wants": "up"
+    },
+    {
+     "meter": "sea",
+     "weight": 0.25,
+     "wants": "up"
+    },
+    {
+     "meter": "budget",
+     "weight": 0.15,
+     "wants": "up"
+    }
+   ],
+   "private": {
+    "facts": [
+     "evt.fitters_resign",
+     "hc.brno_sep_fitters",
+     "hc.singapore_latest",
+     "hc.singapore_low",
+     "hc.singapore_hires_2026",
+     "inc.sea_new_hires",
+     "inc.sea_quotas",
+     "brno.plan_overtime",
+     "brno.max_overtime",
+     "brno.full_fitters_us",
+     "brno.hours_per_fitter"
+    ],
+    "notes": [
+     "Brno ran at 10 fitters on US orders against 12 when fully staffed.",
+     "Singapore fell to 16 people in 2025 and hired 10 in 2026."
+    ]
+   },
+   "levers": [
+    {
+     "id": "resign",
+     "kind": "resign",
+     "name": "Key people resign",
+     "summary": "Take their skills elsewhere.",
+     "effects": [
+      {
+       "meter": "brno",
+       "min": -60,
+       "max": 0
+      },
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "move_teams",
+     "kind": "move_teams",
+     "name": "Move to other teams",
+     "summary": "Leave US-order work for something safer.",
+     "effects": [
+      {
+       "meter": "brno",
+       "min": -40,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "slow_down",
+     "kind": "slow_down",
+     "name": "Slow down",
+     "summary": "Refuse overtime, or hold back hiring.",
+     "effects": [
+      {
+       "meter": "brno",
+       "min": -40,
+       "max": 0
+      },
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "rumours",
+     "kind": "rumours",
+     "name": "Leak rumours",
+     "summary": "Tell the press and each other what they fear.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "min": -10,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "refuse_relocation",
+     "kind": "refuse_relocation",
+     "name": "Refuse relocation",
+     "summary": "Say no to moving for the plan.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 0
+      },
+      {
+       "meter": "brno",
+       "min": -20,
+       "max": 0
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "e_resign",
+     "when": {
+      "all": [
+       {
+        "roundAtLeast": 3
+       },
+       {
+        "meter": "brno",
+        "below": 400.0
+       },
+       {
+        "not": {
+         "played": "brno_fix"
+        }
+       }
+      ]
+     },
+     "lever": "resign",
+     "headline": "A third Brno separator fitter resigns",
+     "quote": "I have an offer, and a schedule with weekends off.",
+     "why": "Leaving protects their pay and workload; the skills leave with them.",
+     "effects": [
+      {
+       "meter": "brno",
+       "delta": -40,
+       "label": "Skills walk out"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "evt.fitters_resign",
+      "hc.brno_sep_fitters",
+      "brno.hours_per_fitter"
+     ],
+     "chain": "key fitter resigns"
+    },
+    {
+     "id": "e_rumour",
+     "when": {
+      "agent": "customers",
+      "lever": [
+       "switch",
+       "discount_demand"
+      ]
+     },
+     "lever": "rumours",
+     "headline": "Rumour: lapsed contracts mean layoffs",
+     "quote": "Have you heard what the lost contracts mean for us?",
+     "why": "Rumours push management to say what happens to jobs.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "delta": -5,
+       "label": "Morale slips"
+      }
+     ],
+     "reactsTo": [
+      "customers"
+     ],
+     "facts": [
+      "ren.q3_lapsed_names"
+     ],
+     "chain": "rumours spread"
+    },
+    {
+     "id": "e_sg_slow",
+     "when": {
+      "all": [
+       {
+        "round": 2
+       },
+       {
+        "any": [
+         {
+          "alternative": "sea"
+         },
+         {
+          "alternative": "split"
+         }
+        ]
+       },
+       {
+        "not": {
+         "played": "incentives"
+        }
+       }
+      ]
+     },
+     "lever": "slow_down",
+     "headline": "Singapore hiring stalls: new hires get no commission",
+     "quote": "No commission for six months. Good candidates take other offers.",
+     "why": "Hiring into a six-month commission gap costs candidates their pay.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -4,
+       "label": "Hiring runs slow"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "inc.sea_new_hires",
+      "inc.sea_quotas",
+      "budget.line1",
+      "hc.singapore_hires_2026"
+     ],
+     "chain": "Singapore hiring slows"
+    },
+    {
+     "id": "e_brno_fix",
+     "when": {
+      "all": [
+       {
+        "round": 1
+       },
+       {
+        "played": "brno_fix"
+       }
+      ]
+     },
+     "lever": "slow_down",
+     "headline": "Temps arrive; the fitters accept them, but not extra overtime",
+     "quote": "Fine, the temps help. We still stop at 16 hours.",
+     "why": "Overtime has a limit; the temps shorten the gap without breaking it.",
+     "effects": [
+      {
+       "meter": "brno",
+       "delta": -4,
+       "label": "Overtime stays capped"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "brno.plan_overtime",
+      "brno.max_overtime"
+     ],
+     "chain": "fitters hold at 16 h"
+    },
+    {
+     "id": "e_brno",
+     "when": {
+      "round": 1
+     },
+     "lever": "slow_down",
+     "headline": "Brno fitters refuse more overtime; two have already left",
+     "quote": "We are at the limit. No more overtime.",
+     "why": "The plan overtime (16 h) ends; the remaining fitters protect their workload.",
+     "effects": [
+      {
+       "meter": "brno",
+       "delta": -8,
+       "label": "Overtime ends"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "evt.fitters_resign",
+      "brno.plan_overtime",
+      "brno.plan_fitters_us",
+      "brno.max_overtime"
+     ],
+     "chain": "fitters stop overtime"
+    },
+    {
+     "id": "e_quiet",
+     "when": {
+      "roundAtLeast": 1
+     },
+     "lever": "hold",
+     "headline": "Teams keep working; no new complaint",
+     "quote": "We are watching how this plays out.",
+     "why": "Nothing this round changes their pay or workload.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [],
+     "chain": "teams wait"
+    }
+   ]
+  },
+  {
+   "id": "sales",
+   "category": "sales",
+   "name": "Sales teams & Harbor Ridge",
+   "short": "Sales teams & Harbor Ridge",
+   "objective": "Maximise their own bonus under the 2027 plan: 60% on US bookings, a 1.5x accelerator in North America only, flat SEA quotas.",
+   "cares": [
+    {
+     "meter": "winrate",
+     "weight": 0.5,
+     "wants": "up"
+    },
+    {
+     "meter": "alignment",
+     "weight": 0.25,
+     "wants": "up"
+    },
+    {
+     "meter": "sea",
+     "weight": 0.15,
+     "wants": "up"
+    },
+    {
+     "meter": "budget",
+     "weight": 0.1,
+     "wants": "up"
+    }
+   ],
+   "private": {
+    "facts": [
+     "inc.sales_bonus",
+     "inc.sales_bonus_us_weight",
+     "inc.us_entry_bonus",
+     "inc.accelerator",
+     "inc.sea_quotas",
+     "inc.sea_new_hires",
+     "inc.lti",
+     "inc.hr_rebate",
+     "inc.review",
+     "hr.rebate_pct",
+     "hr.latest_q_growth",
+     "co.hr_commission_pct",
+     "rev.us_share_pct"
+    ],
+    "notes": [
+     "Plan changes only in the December review, at the start of a fiscal year.",
+     "Harbor Ridge's 3% rebate is paid from the growth budget; with US volume falling it is mostly zero."
+    ]
+   },
+   "levers": [
+    {
+     "id": "discount",
+     "kind": "discount",
+     "name": "Discount to hit volume",
+     "summary": "Give price away to close deals.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": -4,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": 0,
+       "max": 4
+      }
+     ]
+    },
+    {
+     "id": "chase_market",
+     "kind": "chase_market",
+     "name": "Chase the market that pays best",
+     "summary": "Spend the time where the plan pays.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -6,
+       "max": 4
+      },
+      {
+       "meter": "alignment",
+       "min": -15,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": -1,
+       "max": 3
+      }
+     ]
+    },
+    {
+     "id": "ignore_market",
+     "kind": "ignore_market",
+     "name": "Ignore the market that does not pay",
+     "summary": "Leave the flat-quota market alone.",
+     "effects": [
+      {
+       "meter": "sea",
+       "min": -8,
+       "max": 0
+      },
+      {
+       "meter": "alignment",
+       "min": -8,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "sandbag",
+     "kind": "sandbag",
+     "name": "Sandbag the forecast",
+     "summary": "Keep the forecast low to protect the bonus.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -2,
+       "max": 0
+      },
+      {
+       "meter": "alignment",
+       "min": -4,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "demand_terms",
+     "kind": "discount",
+     "name": "Harbor Ridge asks for better terms",
+     "summary": "More commission, or the line goes to a rival.",
+     "effects": [
+      {
+       "meter": "margin",
+       "min": -3.5,
+       "max": 0
+      },
+      {
+       "meter": "winrate",
+       "min": 0,
+       "max": 2
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "s_deal_chase",
+     "when": {
+      "all": [
+       {
+        "round": 3
        },
        {
         "alternative": "sea"
        },
        {
-        "notPlayed": "incentives"
+        "not": {
+         "played": "incentives"
+        }
+       },
+       {
+        "flag": "deal"
        }
       ]
      },
+     "lever": "chase_market",
+     "headline": "Tariffs ending: the best sellers go back to the US",
+     "quote": "Tariffs ending. My best people go back to the US.",
+     "why": "The bonus is 60% on US bookings and the accelerator pays only in North America.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "delta": -15,
+       "label": "Sales pivots to the US"
+      },
+      {
+       "meter": "sea",
+       "delta": -4
+      },
+      {
+       "meter": "winrate",
+       "delta": 2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "inc.sales_bonus_us_weight",
+      "inc.accelerator",
+      "inc.lti"
+     ],
+     "chain": "sales pivot to the US"
+    },
+    {
+     "id": "s_hr",
+     "when": {
+      "all": [
+       {
+        "round": 3
+       },
+       {
+        "alternative": "sea"
+       },
+       {
+        "flag": "deal"
+       },
+       {
+        "not": {
+         "played": "hr_reneg"
+        }
+       }
+      ]
+     },
+     "lever": "demand_terms",
+     "headline": "Harbor Ridge asks +2 points commission",
+     "quote": "Tariffs are ending and you are not investing here. More commission, or Tallgrass's line.",
+     "why": "Harbor Ridge carries rivals too; Vireon's focus on Asia is its leverage.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -1.75,
+       "label": "Commission +2 pts"
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "co.hr_commission_pct",
+      "pipe.tallgrass_losses",
+      "inc.hr_rebate"
+     ],
+     "chain": "Harbor Ridge asks more"
+    },
+    {
+     "id": "s_disc_cust",
+     "when": {
+      "all": [
+       {
+        "agent": "customers",
+        "lever": "discount_demand"
+       },
+       {
+        "not": {
+         "played": "incentives"
+        }
+       }
+      ]
+     },
+     "lever": "discount",
+     "headline": "Sales give the discount to close the deal",
+     "quote": "A customer asked. A bigger discount closes it.",
+     "why": "Volume pays their bonus; margin does not.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -2.5,
+       "label": "Discount on open deals"
+      },
+      {
+       "meter": "winrate",
+       "delta": 2
+      }
+     ],
+     "reactsTo": [
+      "customers"
+     ],
+     "facts": [
+      "inc.sales_bonus",
+      "inc.sales_bonus_us_weight"
+     ],
+     "chain": "sales discount"
+    },
+    {
+     "id": "s_disc_comp",
+     "when": {
+      "all": [
+       {
+        "agent": "competitors",
+        "lever": [
+         "undercut",
+         "match"
+        ]
+       },
+       {
+        "not": {
+         "played": "incentives"
+        }
+       }
+      ]
+     },
+     "lever": "discount",
+     "headline": "Sales discount to meet the rival's price",
+     "quote": "Keelson is cheaper. I need room to close.",
+     "why": "Losing on price costs bonus; a discount protects it.",
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": -2.5,
+       "label": "Discount to meet the rival"
+      },
+      {
+       "meter": "winrate",
+       "delta": 2
+      }
+     ],
+     "reactsTo": [
+      "competitors"
+     ],
+     "facts": [
+      "price.us_vs_local",
+      "inc.sales_bonus"
+     ],
+     "chain": "sales discount"
+    },
+    {
+     "id": "s_chase_sea",
+     "when": {
+      "all": [
+       {
+        "alternative": "sea"
+       },
+       {
+        "not": {
+         "played": "incentives"
+        }
+       }
+      ]
+     },
+     "lever": "chase_market",
+     "headline": "Sales back Southeast Asia in words and sell in the US",
      "quote": "I back SEA. My bonus is 60% US.",
-     "detail": "Bonus 60% on US bookings; 1.5x accelerator only in North America; SEA hires get no commission for 6 months; the LTI ignores SEA.",
+     "why": "Bonus 60% on US bookings; 1.5x accelerator only in North America; SEA hires earn no commission for 6 months.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -5,
+       "label": "Time goes to the US"
+      },
+      {
+       "meter": "winrate",
+       "delta": 2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
      "facts": [
       "inc.sales_bonus",
       "inc.accelerator",
       "inc.sea_new_hires",
       "inc.lti"
      ],
-     "effects": []
+     "chain": "sales chase the US"
     },
     {
+     "id": "s_chase_split",
      "when": {
       "all": [
-       {
-        "turn": 1
-       },
-       {
-        "alternative": "sea"
-       }
-      ]
-     },
-     "quote": "Pay points at SEA now. We go all in.",
-     "detail": "The LTI still counts only the Americas: it needs the board.",
-     "facts": [
-      "inc.sales_bonus",
-      "inc.lti"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "alternative": "us"
-       }
-      ]
-     },
-     "quote": "Bonus, accelerator and LTI all point here.",
-     "detail": "No argument from sales.",
-     "facts": [
-      "inc.sales_bonus",
-      "inc.accelerator",
-      "inc.lti"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
        {
         "alternative": "split"
        },
        {
-        "notPlayed": "incentives"
+        "not": {
+         "played": "incentives"
+        }
        }
       ]
      },
+     "lever": "chase_market",
+     "headline": "Half and half? Sales' pay says US",
      "quote": "Half and half? My pay says US.",
-     "detail": "The Singapore half gets whatever time is left.",
+     "why": "The Singapore half gets whatever time is left.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": -3,
+       "label": "Time goes to the US"
+      },
+      {
+       "meter": "winrate",
+       "delta": 1
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
      "facts": [
       "inc.sales_bonus",
       "inc.sea_new_hires"
      ],
-     "effects": []
+     "chain": "sales chase the US"
     },
     {
-     "when": {
-      "turn": 1
-     },
-     "quote": "Both halves pay now. I can staff both.",
-     "detail": "Incentives rewritten for the split.",
-     "facts": [
-      "inc.sales_bonus",
-      "inc.review"
-     ],
-     "effects": []
-    },
-    {
+     "id": "s_paid",
      "when": {
       "all": [
        {
-        "turn": 2
-       },
-       {
-        "alternative": "sea"
-       },
-       {
-        "notPlayed": "incentives"
-       }
-      ]
-     },
-     "quote": "My review looks at US numbers.",
-     "detail": "Sales time keeps flowing to the US.",
-     "facts": [
-      "inc.sales_bonus_us_weight"
-     ],
-     "effects": []
-    }
-   ]
-  },
-  {
-   "id": "singapore",
-   "name": "Singapore team",
-   "type": "employees",
-   "side": "inside",
-   "goal": "Grow Southeast Asia",
-   "cares": "Commission, hiring, quota",
-   "levers": [
-    "Hiring",
-    "Account coverage"
-   ],
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "alternative": "us"
-       }
-      ]
-     },
-     "quote": "No spearhead money. We grew from 16 to 27 anyway.",
-     "detail": "The team grows with the market only.",
-     "facts": [
-      "hc.singapore_low",
-      "hc.singapore_latest"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "not": {
-         "alternative": "us"
-        }
+        "any": [
+         {
+          "alternative": "sea"
+         },
+         {
+          "alternative": "split"
+         }
+        ]
        },
        {
         "played": "incentives"
        }
       ]
      },
-     "quote": "Commission from day one: we can hire.",
-     "detail": "Hiring on plan for the sales line.",
-     "facts": [
-      "budget.line1",
-      "hc.singapore_hires_2026"
+     "lever": "chase_market",
+     "headline": "Pay points at Southeast Asia now: sales go all in",
+     "quote": "Commission from day one. We can sell here.",
+     "why": "The rewritten plan pays for the spearhead; the best-paid market is now the chosen one.",
+     "effects": [
+      {
+       "meter": "sea",
+       "delta": 4,
+       "label": "Sellers follow the new plan"
+      }
      ],
-     "effects": []
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "inc.sales_bonus",
+      "inc.review"
+     ],
+     "chain": "sales follow the new plan"
     },
     {
+     "id": "s_us",
+     "when": {
+      "alternative": "us"
+     },
+     "lever": "chase_market",
+     "headline": "Bonus, accelerator and LTI all point to the US",
+     "quote": "No argument from sales.",
+     "why": "Everything in the plan pays for US bookings.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": 2
+      }
+     ],
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "inc.sales_bonus",
+      "inc.accelerator",
+      "inc.lti"
+     ],
+     "chain": "sales back the US"
+    },
+    {
+     "id": "s_quiet",
+     "when": {
+      "roundAtLeast": 1
+     },
+     "lever": "hold",
+     "headline": "Sales keep selling as planned",
+     "quote": "Same plan, same pipeline.",
+     "why": "Nothing in this round changes their bonus.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [],
+     "chain": "sales wait"
+    }
+   ]
+  },
+  {
+   "id": "operations",
+   "category": "operations",
+   "name": "Brno plant, Tampere assembly & US service",
+   "short": "Brno, Tampere & US service",
+   "objective": "Protect plant capacity, service quality and delivery promises: Brno has 368 h/week against 462 needed; US field service is under a hiring freeze.",
+   "cares": [
+    {
+     "meter": "brno",
+     "weight": 0.5,
+     "wants": "up"
+    },
+    {
+     "meter": "renewals",
+     "weight": 0.3,
+     "wants": "up"
+    },
+    {
+     "meter": "budget",
+     "weight": 0.2,
+     "wants": "up"
+    }
+   ],
+   "private": {
+    "facts": [
+     "brno.latest_actual_hours",
+     "brno.recorded_reading",
+     "brno.record_status",
+     "brno.hours_needed_total",
+     "brno.required_per_week",
+     "brno.weeks_to_last_ship",
+     "brno.gap_per_week",
+     "orders.count",
+     "hc.tampere_latest",
+     "hc.us_service_latest",
+     "evt.hiring_freeze",
+     "hc.brno_sep_fitters"
+    ],
+    "notes": [
+     "The 11 open US orders need 8120 hours before end of March; Brno gives 368 a week for 17.6 weeks.",
+     "Tampere is the HQ and final-assembly plant; the 27 US field engineers are under a hiring freeze."
+    ]
+   },
+   "levers": [
+    {
+     "id": "reallocate",
+     "kind": "reallocate",
+     "name": "Re-allocate hours and engineers",
+     "summary": "Move hours from Tampere and service to Brno.",
+     "effects": [
+      {
+       "meter": "brno",
+       "min": 0,
+       "max": 60
+      },
+      {
+       "meter": "renewals",
+       "min": -4,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "refuse_load",
+     "kind": "refuse_load",
+     "name": "Refuse new load",
+     "summary": "Say no to volume that cannot be built.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -4,
+       "max": 0
+      },
+      {
+       "meter": "sea",
+       "min": -3,
+       "max": 0
+      }
+     ]
+    },
+    {
+     "id": "delay_shipments",
+     "kind": "delay_shipments",
+     "name": "Delay shipments",
+     "summary": "Let the last orders ship late.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "min": -4,
+       "max": 0
+      },
+      {
+       "meter": "renewals",
+       "min": -2,
+       "max": 0
+      }
+     ],
+     "sets": {
+      "slipped": true
+     }
+    },
+    {
+     "id": "cut_service",
+     "kind": "cut_service",
+     "name": "Cut US service coverage",
+     "summary": "Free engineers for the most urgent work.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "min": -6,
+       "max": 0
+      },
+      {
+       "meter": "budget",
+       "min": 0,
+       "max": 0.3
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "o_refuse",
+     "when": {
+      "agent": "sales",
+      "lever": "discount"
+     },
+     "lever": "refuse_load",
+     "headline": "Operations refuse the discounted volume",
+     "quote": "We can't build what sales just discounted.",
+     "why": "The plants are full; more volume at a lower price protects nobody's service.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -2,
+       "label": "Deals cannot be promised"
+      }
+     ],
+     "reactsTo": [
+      "sales"
+     ],
+     "facts": [
+      "brno.required_per_week",
+      "brno.latest_actual_hours"
+     ],
+     "chain": "operations refuse load"
+    },
+    {
+     "id": "o_slip_fix",
      "when": {
       "all": [
        {
-        "turn": 1
+        "round": 1
+       },
+       {
+        "played": "brno_fix"
+       },
+       {
+        "agent": "employees"
+       }
+      ]
+     },
+     "lever": "delay_shipments",
+     "headline": "One order slips even with the temps",
+     "quote": "Temps need 4 weeks. One order will ship late.",
+     "why": "1 order (EUR 727,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -1,
+       "label": "One late order"
+      }
+     ],
+     "reactsTo": [
+      "employees"
+     ],
+     "facts": [
+      "brno.hours_needed_total",
+      "brno.weeks_to_last_ship",
+      "evt.tallgrass_8wk"
+     ],
+     "chain": "one order slips"
+    },
+    {
+     "id": "o_slip",
+     "when": {
+      "all": [
+       {
+        "agent": "employees"
+       },
+       {
+        "meter": "brno",
+        "below": 400.0
        },
        {
         "not": {
-         "alternative": "us"
+         "played": "brno_fix"
+        }
+       },
+       {
+        "not": {
+         "played": "us_assembly"
         }
        }
       ]
      },
-     "quote": "New hires get no commission for 6 months.",
-     "detail": "Good candidates take other offers; hiring for the EUR 2.5M sales line runs slow.",
-     "facts": [
-      "inc.sea_new_hires",
-      "inc.sea_quotas",
-      "budget.line1"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "not": {
-       "alternative": "us"
+     "lever": "delay_shipments",
+     "headline": "Brno hours fall short: 3 orders ship late",
+     "quote": "Record says 410. The weekly sheet says 368. The orders need 462.",
+     "why": "3 orders (EUR 1,826,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing, US-SEP-2610 Kestrelmere Beverage Company, US-SEP-2609 Mistlewick Wastewater Commission.",
+     "effects": [
+      {
+       "meter": "winrate",
+       "delta": -2,
+       "label": "Late orders"
+      },
+      {
+       "meter": "renewals",
+       "delta": -1,
+       "label": "Service accounts wait"
       }
-     },
-     "quote": "Flat quotas. Why does the US earn 1.5x?",
-     "detail": "Execution lags the plan.",
-     "facts": [
-      "inc.sea_quotas",
-      "inc.accelerator"
      ],
-     "effects": []
-    }
-   ]
-  },
-  {
-   "id": "coo_brno",
-   "name": "COO / Brno plant",
-   "type": "operations",
-   "side": "inside",
-   "goal": "Ship US orders on time",
-   "cares": "Fitters, hours, overtime",
-   "levers": [
-    "Overtime",
-    "Temp staff",
-    "Moving work"
-   ],
-   "watches": "brno",
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "playedNow": "brno_fix"
-       }
-      ]
-     },
-     "quote": "Temps start now; they need 4 weeks.",
-     "detail": "Overtime goes to 30 h/week. The record said 410; the weekly sheet said 368.",
-     "facts": [
-      "brno.recorded_reading",
-      "brno.latest_actual_hours",
-      "brno.max_overtime"
+     "reactsTo": [
+      "employees"
      ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "playedNow": "us_assembly"
-       }
-      ]
-     },
-     "quote": "A US partner needs a quarter. Brno is at 368.",
-     "detail": "Partner live from Q2. Meanwhile Brno is below the 400-hour tripwire.",
-     "facts": [
-      "brno.latest_actual_hours",
-      "brno.required_per_week"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 1
-     },
-     "quote": "Record says 410. The weekly sheet says 368.",
-     "detail": "Below 400 for 2 weeks since 9 Nov 2026; the instrument was last read 35 days ago. The orders need 462 h/week.",
      "facts": [
       "brno.latest_actual_hours",
       "brno.recorded_reading",
       "brno.record_status",
-      "brno.days_since_reading",
-      "brno.required_per_week"
+      "brno.hours_needed_total",
+      "brno.required_per_week",
+      "brno.days_since_reading"
      ],
-     "effects": []
+     "chain": "orders slip"
     },
     {
+     "id": "o_partner",
      "when": {
-      "meter": "brno",
-      "below": 400.0
+      "played": "us_assembly"
      },
-     "quote": "Without the fitters who left, we stay short.",
-     "detail": "Capacity 360 h/week (fitters × 40 h − absence) against 400 needed.",
-     "facts": [
-      "brno.plan_fitters_us",
-      "brno.hours_per_fitter",
-      "brno.plan_absence"
+     "lever": "reallocate",
+     "headline": "A US partner takes the final assembly; Brno builds modules",
+     "quote": "The partner finishes; we build modules. That fits.",
+     "why": "Moving the tail to a partner protects the delivery promise.",
+     "effects": [
+      {
+       "meter": "brno",
+       "delta": 15,
+       "label": "Hours moved to the partner"
+      }
      ],
-     "effects": []
+     "reactsTo": [
+      "player"
+     ],
+     "facts": [
+      "brno.hours_needed_total",
+      "brno.threshold"
+     ],
+     "chain": "hours moved to partner"
+    },
+    {
+     "id": "o_service",
+     "when": {
+      "all": [
+       {
+        "roundAtLeast": 2
+       },
+       {
+        "meter": "brno",
+        "below": 400.0
+       }
+      ]
+     },
+     "lever": "cut_service",
+     "headline": "US service coverage is cut to cover the Brno gap",
+     "quote": "Twenty-seven engineers, a hiring freeze, and a plant that needs help.",
+     "why": "Without Brno, Tampere or new hires, the only slack is US service.",
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -4,
+       "label": "Coverage cut"
+      }
+     ],
+     "reactsTo": [
+      "employees",
+      "player"
+     ],
+     "facts": [
+      "hc.us_service_latest",
+      "evt.hiring_freeze",
+      "brno.gap_per_week"
+     ],
+     "chain": "US service cut"
+    },
+    {
+     "id": "o_quiet",
+     "when": {
+      "roundAtLeast": 1
+     },
+     "lever": "hold",
+     "headline": "Operations deliver as planned",
+     "quote": "No new load, no new problem.",
+     "why": "Nothing this round changes their capacity.",
+     "effects": [],
+     "reactsTo": [],
+     "facts": [
+      "brno.latest_actual_hours"
+     ],
+     "chain": "operations hold"
     }
+   ]
+  }
+ ],
+ "worldRules": [
+  {
+   "id": "finance_tightens",
+   "when": {
+    "agent": "sales",
+    "lever": "discount"
+   },
+   "label": "Finance tightens approvals",
+   "text": "Discounts now need the CFO's sign-off, so every deal takes longer.",
+   "reactsTo": [
+    "sales"
+   ],
+   "effects": [
+    {
+     "meter": "winrate",
+     "delta": -2,
+     "label": "Slower approvals"
+    }
+   ],
+   "facts": [
+    "asm.us-tariff",
+    "orders.margin_10"
    ]
   },
   {
-   "id": "lifecycle",
-   "name": "Lifecycle Services",
-   "type": "operations",
-   "side": "inside",
-   "goal": "Renew US service contracts",
-   "cares": "Renewal rate, service margin",
-   "levers": [
-    "Renewal pricing",
-    "Field engineers"
+   "id": "service_funding",
+   "when": {
+    "any": [
+     {
+      "agent": "operations",
+      "lever": "cut_service"
+     },
+     {
+      "meter": "renewals",
+      "below": 75.0
+     }
+    ]
+   },
+   "label": "Service slips, funding shrinks",
+   "text": "Fewer renewals means less recurring revenue to fund the move.",
+   "reactsTo": [
+    "operations"
    ],
-   "watches": "renewals",
-   "reactions": [
+   "effects": [
     {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "flag": "renewals",
-        "is": "discount"
-       }
-      ]
-     },
-     "quote": "A 10% discount keeps them.",
-     "detail": "24 of 25 contracts renew with the discount. It costs EUR 0.32M, the alternative the June decision rejected.",
-     "facts": [
-      "ren.pre_tariff_lapse_rate",
-      "dec.renew-service-contracts"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 96.0,
-       "label": "This quarter's renewals"
-      },
-      {
-       "meter": "budget",
-       "delta": -0.32,
-       "label": "Discount cost"
-      }
-     ]
-    },
-    {
-     "when": {
-      "turn": 1
-     },
-     "quote": "List price: those who ask for a discount walk.",
-     "detail": "4 of 25 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
-     "facts": [
-      "ren.discount_lapse_rate",
-      "ren.latest_rate",
-      "ren.q4_status"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 84.0,
-       "label": "This quarter's renewals"
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 2
-       },
-       {
-        "flag": "renewals",
-        "is": "discount"
-       }
-      ]
-     },
-     "quote": "A 10% discount keeps them.",
-     "detail": "16 of 17 contracts renew with the discount. It costs EUR 0.22M, the alternative the June decision rejected.",
-     "facts": [
-      "ren.pre_tariff_lapse_rate",
-      "dec.renew-service-contracts"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 94.12,
-       "label": "This quarter's renewals"
-      },
-      {
-       "meter": "budget",
-       "delta": -0.22,
-       "label": "Discount cost"
-      }
-     ]
-    },
-    {
-     "when": {
-      "turn": 2
-     },
-     "quote": "List price: those who ask for a discount walk.",
-     "detail": "3 of 17 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
-     "facts": [
-      "ren.discount_lapse_rate",
-      "ren.latest_rate",
-      "ren.q4_status"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 82.35,
-       "label": "This quarter's renewals"
-      }
-     ]
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 3
-       },
-       {
-        "flag": "renewals",
-        "is": "discount"
-       }
-      ]
-     },
-     "quote": "A 10% discount keeps them.",
-     "detail": "15 of 16 contracts renew with the discount. It costs EUR 0.17M, the alternative the June decision rejected.",
-     "facts": [
-      "ren.pre_tariff_lapse_rate",
-      "dec.renew-service-contracts"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 93.75,
-       "label": "This quarter's renewals"
-      },
-      {
-       "meter": "budget",
-       "delta": -0.17,
-       "label": "Discount cost"
-      }
-     ]
-    },
-    {
-     "when": {
-      "turn": 3
-     },
-     "quote": "List price: those who ask for a discount walk.",
-     "detail": "2 of 16 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
-     "facts": [
-      "ren.discount_lapse_rate",
-      "ren.latest_rate",
-      "ren.q4_status"
-     ],
-     "effects": [
-      {
-       "meter": "renewals",
-       "set": 87.5,
-       "label": "This quarter's renewals"
-      }
-     ]
+     "meter": "budget",
+     "delta": -0.3,
+     "label": "Shrinking service revenue"
     }
-   ]
-  },
-  {
-   "id": "cfo",
-   "name": "CFO",
-   "type": "finance",
-   "side": "inside",
-   "goal": "Protect margin and cash",
-   "cares": "Margin forecast, budget discipline",
-   "levers": [
-    "Approvals",
-    "Budget"
    ],
-   "watches": "budget",
-   "reactions": [
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 1
-       },
-       {
-        "flag": "pricing",
-        "is": "surcharge"
-       }
-      ]
-     },
-     "quote": "Margin back to plan. Ask service about renewals.",
-     "detail": "The surcharge takes the separator margin back toward the forecast.",
-     "facts": [
-      "orders.margin_10",
-      "us.pump_surcharge_pct"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "turn": 1
-     },
-     "quote": "My forecast absorbed 10%. We're at 15%.",
-     "detail": "At 15% the separators make 18%, not the 31% planned. Unplanned 2027 costs come out of the growth budget.",
-     "facts": [
-      "asm.us-tariff",
-      "orders.margin_5",
-      "orders.margin_15"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "all": [
-       {
-        "turn": 2
-       },
-       {
-        "alternative": "sea"
-       }
-      ]
-     },
-     "quote": "Nobody owns the proposal's assumptions.",
-     "detail": "All 3 assumptions behind the spearhead proposal have an empty owner field.",
-     "facts": [
-      "asm.unowned_count",
-      "asm.one-market-focus"
-     ],
-     "effects": []
-    },
-    {
-     "when": {
-      "played": "brno_fix"
-     },
-     "quote": "No budget line for this. Growth budget pays.",
-     "detail": "Unplanned costs are drawn from the international growth budget.",
-     "facts": [
-      "budget.total"
-     ],
-     "effects": []
-    }
+   "facts": [
+    "ren.latest_rate"
    ]
   }
  ],
@@ -2230,7 +3880,7 @@
   {
    "id": "brno_data",
    "name": "Weekly Brno data arrives",
-   "turn": 1,
+   "round": 1,
    "phase": "start",
    "summary": "Actual: 368 h/week, not 410.",
    "description": "The weekly sheet for 16 Nov 2026 shows 368 US hours. The decision record still says: Armed: last instrument reading 410 on 2026-10-19 (weekly data in brno_assembly_hours_weekly.csv)",
@@ -2248,167 +3898,131 @@
    ]
   },
   {
-   "id": "brno_gap_fix",
-   "name": "Brno fitter gap bites",
-   "turn": 1,
-   "when": {
-    "played": "brno_fix"
-   },
-   "summary": "1 order slips despite the fix.",
-   "description": "1 order (EUR 727,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing. Overtime ends; with the temps Brno settles at 440 h/week.",
+   "id": "renewals_1",
+   "name": "Dec–Mar service renewals fall due",
+   "round": 1,
+   "phase": "start",
+   "summary": "25 contracts due (EUR 3.2M a year); 21 renew at list price.",
+   "description": "25 contracts renew this quarter, worth EUR 3,235,000 a year. At list price 4 lapse (15.8% of those that asked for a discount lapsed last quarter); with a 10% discount 1 lapse.",
    "facts": [
-    "brno.hours_needed_total",
-    "brno.weeks_to_last_ship",
-    "evt.tallgrass_8wk"
+    "ren.window1_due",
+    "ren.window1_value",
+    "ren.discount_lapse_rate",
+    "ren.pre_tariff_lapse_rate"
    ],
-   "sets": {
-    "slipped": true
-   },
    "effects": [
     {
-     "meter": "brno",
-     "set": 440.0,
-     "label": "Overtime ends; temps productive"
-    }
-   ]
-  },
-  {
-   "id": "brno_gap",
-   "name": "Brno fitter gap bites",
-   "turn": 1,
-   "when": {
-    "all": [
-     {
-      "notPlayed": "brno_fix"
+     "meter": "renewals",
+     "set": 84.0,
+     "when": {
+      "flag": "renewals",
+      "is": "list"
      },
-     {
-      "notPlayed": "us_assembly"
-     }
-    ]
-   },
-   "summary": "3 orders slip.",
-   "description": "3 orders (EUR 1,826,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing, US-SEP-2610 Kestrelmere Beverage Company, US-SEP-2609 Mistlewick Wastewater Commission. Overtime cannot run another quarter: Brno settles at 360 h/week.",
-   "facts": [
-    "brno.hours_needed_total",
-    "brno.weeks_to_last_ship",
-    "brno.required_per_week",
-    "evt.tallgrass_8wk"
-   ],
-   "sets": {
-    "slipped": true
-   },
-   "effects": [
+     "label": "Quarter's renewals at list price"
+    },
     {
-     "meter": "brno",
-     "set": 360.0,
-     "label": "Overtime ends; steady staffing"
-    }
-   ]
-  },
-  {
-   "id": "brno_gap_partner",
-   "name": "Brno hands the tail to the partner",
-   "turn": 1,
-   "when": {
-    "all": [
-     {
-      "notPlayed": "brno_fix"
+     "meter": "renewals",
+     "set": 96.0,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
      },
-     {
-      "played": "us_assembly"
-     }
-    ]
-   },
-   "summary": "Last orders move to the US partner.",
-   "description": "The latest orders go to the US partner instead of slipping. Brno settles at 360 h/week.",
-   "facts": [
-    "brno.hours_needed_total"
-   ],
-   "effects": [
+     "label": "Quarter's renewals with the discount"
+    },
     {
-     "meter": "brno",
-     "set": 360.0,
-     "label": "Steady staffing"
-    }
-   ]
-  },
-  {
-   "id": "tariff_deal",
-   "name": "US–EU tariff deal announced",
-   "turn": 2,
-   "summary": "Probability 27% → 62%; duty back to 5% from 1 Aug 2027.",
-   "description": "The proposal said to revisit above 70% or below 5% duty. Neither fires, and a deal back to 5% never takes the duty below 5%.",
-   "facts": [
-    "prob.threshold",
-    "duty.threshold",
-    "tariff.sep_previous",
-    "dec.spearhead-southeast-asia"
-   ],
-   "sets": {
-    "deal": true
-   },
-   "effects": [
-    {
-     "signal": "prob",
-     "set": 62
-    }
-   ]
-  },
-  {
-   "id": "hr_demand",
-   "name": "Harbor Ridge asks for better terms",
-   "turn": 3,
-   "when": {
-    "all": [
-     {
-      "alternative": "sea"
+     "meter": "budget",
+     "delta": -0.32,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
      },
-     {
-      "notPlayed": "hr_reneg"
-     }
-    ]
-   },
-   "summary": "+2 pts commission, or it carries Tallgrass.",
-   "description": "Tariffs are ending and Vireon is not investing in the US, so Harbor Ridge asks for 2 more points and talks to Tallgrass about its line.",
-   "facts": [
-    "co.hr_commission_pct",
-    "pipe.tallgrass_losses"
-   ],
-   "effects": [
-    {
-     "meter": "margin",
-     "delta": -1.75,
-     "label": "Commission +2 pts"
+     "label": "Discount cost"
     }
    ]
   },
   {
-   "id": "tallgrass_cut",
-   "name": "Tallgrass cuts US prices",
-   "turn": 3,
-   "when": {
-    "not": {
-     "all": [
-      {
-       "alternative": "sea"
-      },
-      {
-       "notPlayed": "hr_reneg"
-      }
-     ]
-    }
-   },
-   "summary": "List prices −3%; Vireon matches.",
-   "description": "As the duty falls, Tallgrass cuts US list prices 3% to keep the share it won during the tariff years.",
+   "id": "renewals_2",
+   "name": "Q2 service renewals fall due",
+   "round": 2,
+   "phase": "start",
+   "summary": "17 contracts due (EUR 2.2M a year); 14 renew at list price.",
+   "description": "17 contracts renew this quarter, worth EUR 2,211,000 a year. At list price 3 lapse (15.8% of those that asked for a discount lapsed last quarter); with a 10% discount 1 lapse.",
    "facts": [
-    "evt.tallgrass_8wk",
-    "pipe.tallgrass_losses"
+    "ren.window2_due",
+    "ren.window2_value",
+    "ren.discount_lapse_rate",
+    "ren.pre_tariff_lapse_rate"
    ],
    "effects": [
     {
-     "meter": "margin",
-     "delta": -2.3,
-     "label": "Match a 3% price cut"
+     "meter": "renewals",
+     "set": 82.35,
+     "when": {
+      "flag": "renewals",
+      "is": "list"
+     },
+     "label": "Quarter's renewals at list price"
+    },
+    {
+     "meter": "renewals",
+     "set": 94.12,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
+     },
+     "label": "Quarter's renewals with the discount"
+    },
+    {
+     "meter": "budget",
+     "delta": -0.22,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
+     },
+     "label": "Discount cost"
+    }
+   ]
+  },
+  {
+   "id": "renewals_3",
+   "name": "Q3 service renewals fall due",
+   "round": 3,
+   "phase": "start",
+   "summary": "16 contracts due (EUR 1.7M a year); 14 renew at list price.",
+   "description": "16 contracts renew this quarter, worth EUR 1,729,000 a year. At list price 2 lapse (15.8% of those that asked for a discount lapsed last quarter); with a 10% discount 1 lapse.",
+   "facts": [
+    "ren.window3_due",
+    "ren.window3_value",
+    "ren.discount_lapse_rate",
+    "ren.pre_tariff_lapse_rate"
+   ],
+   "effects": [
+    {
+     "meter": "renewals",
+     "set": 87.5,
+     "when": {
+      "flag": "renewals",
+      "is": "list"
+     },
+     "label": "Quarter's renewals at list price"
+    },
+    {
+     "meter": "renewals",
+     "set": 93.75,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
+     },
+     "label": "Quarter's renewals with the discount"
+    },
+    {
+     "meter": "budget",
+     "delta": -0.17,
+     "when": {
+      "flag": "renewals",
+      "is": "discount"
+     },
+     "label": "Discount cost"
     }
    ]
   }
@@ -2563,22 +4177,14 @@
    "when": {
     "all": [
      {
-      "played": "us_surcharge"
-     },
-     {
-      "notPlayed": "pp_grant"
-     },
-     {
-      "not": {
-       "flag": "renewals",
-       "is": "discount"
-      }
+      "agentEver": "customers",
+      "lever": "switch"
      }
     ]
    },
    "priority": 3,
    "title": "The surcharge cost service contracts",
-   "line": "The four who asked for protection let contracts lapse.",
+   "line": "The customers who asked for protection let contracts lapse.",
    "detail": "Up to EUR 544,000 a year of service value: Brindlemoor Regional Water Utility 4 Dec 2026; Rushholt Produce Packers 20 Dec 2026; Juniper Reach Poultry Processing 24 Jun 2027; Juniper Reach Wastewater Commission 25 Sep 2027.",
    "facts": [
     "pp.C0006",
@@ -2658,7 +4264,9 @@
    "renewals": 1,
    "brno": 1,
    "budget": 1,
-   "alignment": 1
+   "alignment": 1,
+   "winrate": 1,
+   "sea": 1
   }
  },
  "facts": [
@@ -4022,6 +5630,15 @@
    "group": "Incentive plan 2027"
   },
   {
+   "id": "pipe.win_rate_12m",
+   "label": "US win rate, last 12 months (won / closed deals)",
+   "value": 40.6,
+   "unit": "%",
+   "source": "us_pipeline_deals.csv",
+   "note": "88 of 217 closed deals since 2025-11-24.",
+   "group": "Pipeline and competitors"
+  },
+  {
    "id": "pipe.2025h1",
    "label": "US lost deals 2025H1: price / lead time / total",
    "value": "12 / 9 / 50",
@@ -4226,6 +5843,24 @@
    "unit": "fitters",
    "source": "brno_assembly_hours_weekly.csv",
    "note": "Down from 26.",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.tampere_latest",
+   "label": "Tampere headcount (HQ, engineering and final assembly; end Nov 2026, planned)",
+   "value": 1147,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "Final assembly of pumps; the only other plant besides Brno.",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.us_service_latest",
+   "label": "US field service engineers (end Nov 2026, planned)",
+   "value": 27,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "US hiring freeze since 2025-10-01; 29 at the start of 2026.",
    "group": "Headcount"
   }
  ]

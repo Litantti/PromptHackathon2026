@@ -1,63 +1,67 @@
 // ui/board.js: the game screen. Rendering and animation only; all numbers come from js/core.
+// Round: decision cards → six agents react one at a time (arrows show who they react to) → world update → what changed + new decision.
 import {
-  createGame, beginTurn, ruleReactions, finishTurn, validateSelection, moveBlocked, band, meterOf, signalOf, actorOf, moveOf, turnLabel, isOver,
+  createGame, currentDecision, beginRound, actFor, finishRound, validateChoice, band, meterOf, signalOf, agentOf, roundLabel, isOver, optionById,
 } from '../core/engine.js';
-import { validateAiReactions } from '../core/validate.js';
+import { agentContext, categoryOf } from '../core/agents.js';
 import { thresholdText } from '../core/summary.js';
-import { $, $$, esc, sleep, num, withUnit, signed, toast } from './dom.js';
-import { icon, ACTOR_TYPE_ICON, CATEGORY_ICON } from './icons.js';
+import { $, $$, esc, sleep, withUnit, signed, toast } from './dom.js';
+import { icon, AGENT_ICON, CATEGORY_ICON } from './icons.js';
 import { infoBtn } from './info.js';
+import { chainHtml, outcomeNodes } from './domino.js';
 
-const FLIP_MS = 600;
+const STEP_MS = 650;
 let G = null;     // current game
-let CTX = null;   // app context: { mode, aiAvailable, onFinish(state, path) }
+let CTX = null;   // app context: { mode, aiAvailable, cache, onFinish(state, path), onSave(key, actions) }
 
 export function startGame(scn, ctx) {
   CTX = ctx;
-  G = { scn, s: createGame(scn), selection: new Set(), busy: false, path: [], shown: {}, quick: ctx.quickPath || null };
+  G = { scn, s: createGame(scn), selection: null, busy: false, path: [], shown: {}, quick: ctx.quickPath || null, links: [], moods: {}, cache: ctx.cache || null, lastRecord: null };
   G.shown = { ...G.s.meters };
-  $('#cards').innerHTML = '';
+  G.moods = { ...G.s.startAgentScores };
   $('#alerts').innerHTML = '';
   $('#timeline').innerHTML = '';
+  $('#domino').className = 'domino muted';
+  $('#domino').textContent = 'The domino chain of the round appears here.';
+  $('#situation').className = 'situation muted';
+  $('#situation').textContent = 'After the agents act, a short summary of what changed appears here.';
+  $('#sitSub').textContent = '';
+  $('#reactSub').textContent = 'Decide to see how the six agents respond.';
   resetEvent();
   $('#nextBtn').classList.add('hidden');
+  $('#tableInfo').innerHTML = infoBtn({
+    title: 'The six agents',
+    what: 'After every decision six agents act in a fixed order, each in its own interest. They see the world as it is now plus what the agents before them just did, so effects compound. None of them helps you out of loyalty.',
+    lines: ['Outside: competitors, legislation, customers. Inside: employees, sales teams, operations.', 'Mood = how well the round went for that agent, from the meters it cares about.', 'A thin arrow shows who an agent is reacting to.'],
+  }, 'How the six agents work');
   renderMeters(true);
+  renderSeats();
   renderTurns();
-  preselect();
-  renderMoves();
+  renderDecision();
 }
 export function currentGame() { return G; }
 
 // ------------------------------------------------------------------ helpers
 const meterShort = (scn, id) => (meterOf(scn, id) || signalOf(scn, id) || { name: id }).name;
-function effectText(scn, e) {
-  const def = e.meter ? meterOf(scn, e.meter) : signalOf(scn, e.signal);
-  const val = e.set !== undefined ? `→ ${withUnit(e.set, def)}` : `${signed(e.delta, def.decimals ?? 0)}${def.unit === '%' ? ' pts' : def.unit ? ' ' + def.unit : ''}`;
-  const tags = [];
-  if (e.when) tags.push('if conditions hold');
-  if (e.delay) tags.push(e.delay === 1 ? 'next turn' : `in ${e.delay} turns`);
-  return `${def.name} ${val}${tags.length ? ` (${tags.join(', ')})` : ''}${e.label ? ': ' + e.label : ''}`;
+const agentLabel = (a) => a.short || a.name;
+function deltaChip(scn, meterId, delta, label = '', via = false) {
+  const def = meterOf(scn, meterId);
+  const good = def.higherIsBetter ? delta > 0 : delta < 0;
+  const cls = Math.abs(delta) < 1e-9 ? '' : good ? 'good' : 'bad';
+  return `<span class="chip ${cls}${via ? ' via' : ''}" title="${esc(label)}">${esc(`${def.name} ${signed(delta, def.decimals ?? 0)}`)}</span>`;
 }
-function chip(scn, ap, via = false) {
-  const def = ap.kind === 'signal' ? signalOf(scn, ap.id) : meterOf(scn, ap.id);
-  const good = ap.kind === 'signal' ? null : (def.higherIsBetter ? ap.delta > 0 : ap.delta < 0);
-  const cls = ap.kind === 'signal' ? 'sig' : Math.abs(ap.delta) < 1e-9 ? '' : good ? 'good' : 'bad';
-  const d = def.decimals ?? 0;
-  const txt = ap.set && ap.kind === 'signal' ? `${def.name} → ${withUnit(ap.after, def)}` : `${def.name} ${signed(ap.delta, d)}`;
-  return `<span class="chip ${cls}${via ? ' via' : ''}" title="${esc(ap.label || '')}">${esc(txt)}</span>`;
+function applyChip(scn, ap) {
+  if (ap.kind === 'signal') { const def = signalOf(scn, ap.id); return `<span class="chip sig" title="${esc(ap.label)}">${esc(`${def.name} → ${withUnit(ap.after, def)}`)}</span>`; }
+  return deltaChip(scn, ap.id, ap.delta, ap.label);
 }
+const SOURCE_TEXT = { rules: 'Scenario rule table', template: 'Generic rule-based template', ai: 'Live AI (validated, effects clamped to the lever limits)', cache: 'Saved AI run (replayed offline)', 'rules-fallback': 'Rule-based fallback (the AI reply was unusable)' };
 
-// ------------------------------------------------------------------ top: turns + meters
+// ------------------------------------------------------------------ top: rounds + meters
 function renderTurns() {
   const { scn, s } = G;
-  $('#turns').innerHTML = scn.decision.turnLabels.map((l, i) => `<span class="turnpill ${i + 1 === s.turn ? 'active' : i + 1 < s.turn ? 'done' : ''}">${esc(l)}</span>`).join('');
-  const t = Math.min(s.turn, scn.decision.turns);
-  $('#turnSub').textContent = isOver(scn, s) ? 'Game over' : (scn.decision.turnNotes?.[t - 1] || turnLabel(scn, t));
-  $('#movesInfo').innerHTML = infoBtn({
-    title: 'How a turn works',
-    what: `Pick ${s.turn === scn.decision.chooseInTurn && !s.alternative ? 'one option for the decision and ' : ''}up to ${scn.decision.movesPerTurn} moves, then commit. Actors respond one by one, meters move, tripwires fire, then an event hits.`,
-    lines: ['Moves you do not repeat keep running as policies.', 'Some moves only exist in certain turns, or once.'],
-  }, 'How a turn works');
+  $('#turns').innerHTML = scn.decision.roundLabels.map((l, i) => `<span class="turnpill ${i + 1 === s.round ? 'active' : i + 1 < s.round ? 'done' : ''}">${esc(l)}</span>`).join('');
+  const t = Math.min(s.round, scn.decision.rounds);
+  $('#turnSub').textContent = isOver(scn, s) ? 'Game over' : (scn.decision.roundNotes?.[t - 1] || roundLabel(scn, t));
 }
 
 function meterInfo(m) {
@@ -67,6 +71,8 @@ function meterInfo(m) {
   if (m.amber !== undefined) lines.push(`Amber: ${m.higherIsBetter ? 'below' : 'above'} ${withUnit(m.amber, m)}`);
   lines.push(`Healthy: ${withUnit(m.good, m)} · start ${withUnit(m.start, m)}`);
   for (const a of asm) lines.push(`Tripwire: ${a.statement} (owner: ${a.owner || 'none'})`);
+  const carers = G.scn.agents.filter((a) => a.cares.some((c) => c.meter === m.id)).map((a) => `${agentLabel(a)} (${a.cares.find((c) => c.meter === m.id).wants === 'down' ? 'wants it down' : 'wants it up'})`);
+  if (carers.length) lines.push(`Agents who care: ${carers.join('; ')}`);
   return infoBtn({ title: m.name, what: m.explanation, why: m.why, lines, formula: m.formula, facts: m.facts }, `About ${m.name}`);
 }
 function renderMeters(build = false) {
@@ -114,102 +120,189 @@ function tween(node, m, to) {
   };
   requestAnimationFrame(step);
 }
-function animateApplied(list) {
-  for (const ap of list) if (ap.kind === 'meter') { G.shown[ap.id] = ap.after; updateMeter(ap.id, ap.after); }
-}
 function snap(meters) { for (const k of Object.keys(meters)) { G.shown[k] = meters[k]; updateMeter(k, meters[k]); } }
+function nudge(effects) {
+  for (const e of effects) {
+    const m = meterOf(G.scn, e.meter);
+    G.shown[e.meter] = Math.max(m.min, Math.min(m.max, G.shown[e.meter] + e.delta));
+    updateMeter(e.meter, G.shown[e.meter]);
+  }
+}
 
-// ------------------------------------------------------------------ moves
-function preselect() {
-  if (G.quick) G.selection = new Set(G.quick[G.s.turn - 1] || []);
+// ------------------------------------------------------------------ the six seats
+function agentProfileInfo(a) {
+  const cares = a.cares.map((c) => `${meterShort(G.scn, c.meter)} ${c.weight} (${c.wants === 'down' ? 'wants it down' : 'wants it up'})`);
+  const levers = a.levers.filter((l) => l.kind !== 'hold').map((l) => `${l.name}${l.effects.length ? ` → ${l.effects.map((e) => `${meterShort(G.scn, e.meter)} ${e.min || e.max ? `${signed(e.min, 1)}…${signed(e.max, 1)}` : '±0'}`).join(', ')}` : ''}`);
+  return infoBtn({
+    title: a.name, what: a.objective,
+    lines: [`Cares about: ${cares.join('; ') || 'nothing yet'}`, `Can do: ${levers.join(' · ') || 'nothing but watch'}`, ...a.private.notes, 'Always acts in its own interest, even when that hurts you.', 'Facts only this agent sees are listed below.'],
+    facts: a.private.facts,
+  }, `About ${a.name}`);
 }
-function moveInfo(m) {
+function seatHtml(a) {
+  const cat = categoryOf(a.id);
+  return `<div class="seat ${esc(a.side)}" data-agent="${esc(a.id)}">
+    <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span>${agentProfileInfo(a)}</div>
+    <div class="mood" data-mood><span class="mood-bar"><span class="mood-fill" data-mood-fill></span></span><span class="mood-val" data-mood-val></span><span class="mood-delta" data-mood-delta></span>
+      ${infoBtn({ title: `${agentLabel(a)}: mood`, what: 'How well the game is going for this agent, 0–100. It is computed from the meters it cares about, so a rival is happy when your win rate is low.', lines: a.cares.map((c) => `${meterShort(G.scn, c.meter)}: weight ${c.weight}, ${c.wants === 'down' ? 'happier when it falls' : 'happier when it rises'}`) }, `How ${agentLabel(a)}'s mood is computed`)}</div>
+    <div class="bubble waiting" data-bubble><span class="muted">Waiting for your decision…</span></div>
+  </div>`;
+}
+function renderSeats() {
+  const { scn } = G;
+  $('#seatsOut').innerHTML = scn.agents.filter((a) => a.side === 'outside').map(seatHtml).join('');
+  $('#seatsIn').innerHTML = scn.agents.filter((a) => a.side === 'inside').map(seatHtml).join('');
+  for (const a of scn.agents) setMood(a.id, G.moods[a.id], null);
+}
+const seatEl = (id) => document.querySelector(`.seat[data-agent="${id}"]`);
+function setMood(id, value, ref) {
+  const seat = seatEl(id);
+  if (!seat) return;
+  G.moods[id] = value;
+  const tone = value >= 60 ? 'good' : value >= 40 ? 'mid' : 'low';
+  seat.querySelector('[data-mood]').className = `mood ${tone}`;
+  seat.querySelector('[data-mood-fill]').style.width = `${Math.max(0, Math.min(100, value))}%`;
+  seat.querySelector('[data-mood-val]').textContent = String(value);
+  const d = ref === null || ref === undefined ? 0 : value - ref;
+  seat.querySelector('[data-mood-delta]').textContent = d === 0 ? '' : d > 0 ? `▲${d}` : `▼${Math.abs(d)}`;
+  seat.querySelector('[data-mood-delta]').className = `mood-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`;
+}
+function resetBubbles() {
+  for (const a of G.scn.agents) {
+    const b = seatEl(a.id).querySelector('[data-bubble]');
+    b.className = 'bubble waiting';
+    b.innerHTML = '<span class="muted">Waiting…</span>';
+    seatEl(a.id).classList.remove('acting', 'done', 'hurt');
+  }
+  G.links = [];
+  drawArrows();
+}
+function thinking(id) {
+  const seat = seatEl(id);
+  seat.classList.add('acting');
+  const b = seat.querySelector('[data-bubble]');
+  b.className = 'bubble thinking';
+  b.innerHTML = `${icon('gear', 'spin')} <span class="muted">Deciding what is best for itself…</span>`;
+}
+function reactionInfo(a, ag) {
+  const lever = ag.levers.find((l) => l.id === a.lever);
+  const lim = (lever?.effects || []).map((e) => `${meterShort(G.scn, e.meter)} ${signed(e.min, 1)}…${signed(e.max, 1)}`).join(', ');
+  const lines = [
+    `Objective: ${ag.objective}`,
+    `Action: ${a.leverName}${lever?.summary ? ` (${lever.summary})` : ''}`,
+    a.reactsTo.length ? `Reacting to: ${a.reactsTo.map((x) => (x === 'player' ? 'your decision' : agentLabel(agentOf(G.scn, x)))).join(', ')}` : 'Acting on its own initiative.',
+    lim ? `This lever can move: ${lim}` : 'This lever has no direct effect on the meters.',
+    `Source: ${SOURCE_TEXT[a.source] || a.source}${a.template ? ` (${a.template})` : ''}`,
+    a.clamped.length ? `Clamped to the lever limits: ${a.clamped.join('; ')}` : '',
+    a.fallback ? `Fallback reason: ${a.fallback}` : '',
+  ].filter(Boolean);
+  return infoBtn({ title: `Why ${agentLabel(ag)} did this`, what: a.why, lines, facts: a.facts }, `Why ${agentLabel(ag)} did this`);
+}
+function showAction(a) {
+  const { scn } = G;
+  const ag = agentOf(scn, a.agent);
+  const seat = seatEl(a.agent);
+  seat.classList.remove('acting');
+  seat.classList.add('done');
+  if (a.impact < 0) seat.classList.add('hurt');
+  const b = seat.querySelector('[data-bubble]');
+  b.className = `bubble spoke ${a.quiet && !a.effects.length ? 'quiet' : ''}`;
+  const reacts = a.reactsTo.filter((x) => x !== 'player').map((x) => agentLabel(agentOf(scn, x)));
+  const react = a.reactsTo.length ? `<div class="b-react">${icon('arrowRight', 'tiny')} reacting to ${a.reactsTo.includes('player') ? 'you' : ''}${a.reactsTo.includes('player') && reacts.length ? ' and ' : ''}${esc(reacts.join(', '))}</div>` : '';
+  b.innerHTML = `<div class="b-head"><span class="b-headline">${esc(a.headline)}</span>${reactionInfo(a, ag)}</div>
+    <div class="b-quote">“${esc(a.quote)}”</div>
+    <div class="chips">${a.effects.map((e) => deltaChip(scn, e.meter, e.delta)).join('') || '<span class="chip quiet">No meter change</span>'}${(a.signalChanges || []).map((x) => applyChip(scn, { kind: 'signal', id: x.signal, after: x.after, label: '' })).join('')}</div>${react}`;
+  for (const t of a.reactsTo) if (t !== 'player') G.links.push({ from: t, to: a.agent });
+  drawArrows();
+}
+
+// Thin arrows from the agent being reacted to, to the agent that reacts (computed from the seat positions).
+function drawArrows() {
+  const svg = $('#arrows');
+  const table = $('#table');
+  if (!svg || !table) return;
+  const base = table.getBoundingClientRect();
+  const W = base.width || 1;
+  const H = base.height || 1;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top, cx: (r.left + r.right) / 2 - base.left, cy: (r.top + r.bottom) / 2 - base.top }; };
+  const paths = G.links.map((k) => {
+    const A = rel(seatEl(k.from));
+    const B = rel(seatEl(k.to));
+    let x1; let y1; let x2; let y2;
+    if (Math.abs(A.cy - B.cy) > 20) { // different rows: bottom edge to top edge
+      const down = B.cy > A.cy;
+      x1 = A.cx; y1 = down ? A.b : A.t; x2 = B.cx; y2 = down ? B.t : B.b;
+    } else { // same row: side edges
+      const right = B.cx > A.cx;
+      x1 = right ? A.r : A.l; y1 = A.cy; x2 = right ? B.l : B.r; y2 = B.cy;
+    }
+    const my = (y1 + y2) / 2;
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${x1.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" marker-end="url(#arr)"/>`;
+  });
+  svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${paths.join('')}`;
+}
+
+// ------------------------------------------------------------------ decision cards
+function dirText(scn, e) {
+  const def = meterOf(scn, e.meter);
+  if (e.set !== undefined) return `${def.name} reset`;
+  return `${def.name} ${e.delta > 0 ? '↑' : '↓'}`;
+}
+function optionInfo(o) {
+  const { scn } = G;
+  const direct = [...new Set([...(o.effects || []), ...(o.ongoing || [])].filter((e) => e.meter).map((e) => dirText(scn, e)))];
   const lines = [];
-  if (m.cost) lines.push(`Cost: ${m.cost}`);
-  for (const e of m.effects || []) lines.push(effectText(G.scn, e));
-  for (const e of m.ongoing || []) lines.push(`${effectText(G.scn, e)} (every later turn)`);
-  if (m.turns) lines.push(`Available in: ${m.turns.map((t) => turnLabel(G.scn, t)).join(', ')}`);
-  if (m.once) lines.push('Can be played once.');
-  if (m.excludes?.length) lines.push(`Not with: ${m.excludes.map((x) => moveOf(G.scn, x)?.name || x).join(', ')}`);
-  if (!(m.effects || []).length && !(m.ongoing || []).length) lines.push('No direct meter effect: it changes how others respond.');
-  return infoBtn({ title: m.name, what: m.description || m.summary, lines, facts: m.facts }, `About ${m.name}`);
+  if (o.cost) lines.push(`Cost: ${o.cost}`);
+  if (direct.length) lines.push(`Expected direction: ${direct.join(', ')} (how much depends on the state and on the agents)`);
+  else lines.push('No direct effect on the meters: it changes how others respond.');
+  if ((o.ongoing || []).length) lines.push('It keeps costing or paying in every later round.');
+  const push = (o.pushback || []).map((id) => { const a = agentOf(scn, id); const why = (o.pushbackWhy || {})[id]; return `${agentLabel(a)}${why ? `: ${why}` : ''}`; });
+  if (push.length) lines.push(`Likely to push back: ${push.join(' · ')}`);
+  else lines.push('No agent is expected to push back hard, but all six will still act in their own interest.');
+  lines.push('The exact outcome is not shown: it depends on how the six agents react.');
+  return infoBtn({ title: o.name, what: o.description || o.summary, lines, facts: o.facts }, `About ${o.name}`);
 }
-function moveCard(m, blocked, current) {
-  const sel = G.selection.has(m.id);
-  return `<div class="move ${sel ? 'selected' : ''} ${blocked ? 'blocked' : ''}">
-      <button type="button" class="move-main" data-move="${esc(m.id)}" ${blocked || G.busy ? 'disabled' : ''} aria-pressed="${sel}">
-        <span class="mv-ic">${icon(m.icon || CATEGORY_ICON[m.category] || 'dot')}</span>
-        <span class="mv-body"><span class="mv-name">${esc(m.name)}</span><span class="mv-cost">${esc(m.cost)}</span><span class="mv-line">${esc(blocked || m.summary)}</span></span>
-        ${current ? '<span class="badge">current</span>' : ''}
-      </button>${moveInfo(m)}</div>`;
+function optionCard(o) {
+  const sel = G.selection === o.id;
+  return `<div class="opt ${sel ? 'selected' : ''}">
+      <button type="button" class="opt-main" data-opt="${esc(o.id)}" ${G.busy ? 'disabled' : ''} aria-pressed="${sel}">
+        <span class="mv-ic">${icon(o.icon || CATEGORY_ICON[o.category] || 'dot')}</span>
+        <span class="mv-body"><span class="mv-name">${esc(o.name)}</span><span class="mv-cost">${esc(o.cost)}</span><span class="mv-line">${esc(o.summary)}</span></span>
+        ${o.isNew ? '<span class="badge new">new</span>' : ''}
+      </button>${optionInfo(o)}</div>`;
 }
-function renderMoves() {
+function renderDecision() {
   const { scn, s } = G;
-  const list = $('#moveList');
-  if (isOver(scn, s)) { list.innerHTML = ''; $('#commitBtn').disabled = true; return; }
-  const chooseNow = scn.decision.alternatives.length && s.turn === scn.decision.chooseInTurn && !s.alternative;
-  const groups = [];
-  if (chooseNow) groups.push({ title: scn.decision.question, cls: 'decision', info: infoBtn({ title: 'The decision', what: scn.decision.move ? `Move being tested: ${scn.decision.move}.` : '', lines: [scn.decision.context || '', ...scn.decision.alternatives.map((a) => `${a.name}: ${a.summary || ''}`)].filter(Boolean) }), moves: scn.decision.alternatives.map((a) => moveOf(scn, a.moveId)) });
-  const cats = {};
-  for (const m of scn.moves) if (!m.alternative) (cats[m.category] ||= []).push(m);
-  for (const [c, ms] of Object.entries(cats)) groups.push({ title: c[0].toUpperCase() + c.slice(1), icon: CATEGORY_ICON[c] || 'dot', moves: ms });
-  list.innerHTML = groups.map((g) => `<div class="movegroup ${g.cls || ''}"><h3>${g.icon ? icon(g.icon, 'gh-ic') : ''}${esc(g.title)} ${g.info || ''}</h3><div class="mgrid">
-      ${g.moves.map((m) => moveCard(m, moveBlocked(scn, s, m), m.sets && Object.entries(m.sets).every(([k, v]) => s.flags[k] === v) && !m.once)).join('')}</div></div>`).join('');
-  $$('[data-move]', list).forEach((b) => b.addEventListener('click', () => toggle(b.dataset.move)));
-  const ids = [...G.selection];
-  const err = validateSelection(scn, s, ids);
-  $('#selInfo').textContent = err ? err : ids.length ? `${ids.length} selected` : 'No moves: policies carry on';
-  $('#selInfo').classList.toggle('warn', !!err && ids.length > 0);
+  const list = $('#optList');
+  if (isOver(scn, s)) {
+    $('#decTitle').textContent = 'The game is over';
+    $('#decContext').textContent = '';
+    list.innerHTML = '';
+    $('#commitBtn').disabled = true;
+    $('#selInfo').textContent = '';
+    return;
+  }
+  const dec = currentDecision(scn, s);
+  G.dec = dec;
+  if (G.selection && !dec.options.some((o) => o.id === G.selection)) G.selection = null;
+  if (!G.selection && G.quick && G.quick[s.round - 1] && dec.options.some((o) => o.id === G.quick[s.round - 1])) G.selection = G.quick[s.round - 1];
+  $('#decTitle').textContent = dec.question;
+  const gone = dec.gone.length ? ` No longer on the table: ${dec.gone.map((o) => o.name).join(', ')}.` : '';
+  $('#decContext').innerHTML = `${esc(dec.context)}${esc(gone)}`;
+  list.innerHTML = dec.options.map(optionCard).join('');
+  $$('[data-opt]', list).forEach((b) => b.addEventListener('click', () => choose(b.dataset.opt)));
+  const err = G.selection ? validateChoice(scn, s, G.selection) : 'Pick one card';
+  $('#selInfo').textContent = G.selection ? (err || optionById(scn, G.selection).name) : 'Pick one card to decide';
   $('#commitBtn').disabled = !!err || G.busy;
 }
-function toggle(id) {
+function choose(id) {
   if (G.busy) return;
-  const { scn } = G;
-  const m = moveOf(scn, id);
-  const sel = G.selection;
-  if (sel.has(id)) sel.delete(id);
-  else {
-    if (m.alternative) for (const x of [...sel]) if (moveOf(scn, x).alternative) sel.delete(x);
-    for (const x of m.excludes || []) sel.delete(x);
-    for (const x of [...sel]) if ((moveOf(scn, x).excludes || []).includes(id)) sel.delete(x);
-    const others = [...sel].filter((x) => !moveOf(scn, x).alternative);
-    if (!m.alternative && others.length >= scn.decision.movesPerTurn) { toast(`At most ${scn.decision.movesPerTurn} moves besides the decision. Deselect one first.`, 'warn'); return; }
-    sel.add(id);
-  }
-  renderMoves();
+  G.selection = G.selection === id ? null : id;
+  renderDecision();
 }
 
-// ------------------------------------------------------------------ reactions
-function actorCard(c, attributed) {
-  const { scn } = G;
-  const a = actorOf(scn, c.actor);
-  const src = c.source === 'ai' ? 'Live AI (validated, effects clamped)' : c.source === 'template' ? `Generic rule-based template (${c.template})` : 'Scenario rule';
-  const info = infoBtn({
-    title: a.name, what: c.detail || '', lines: [a.goal ? `Goal: ${a.goal}` : '', a.cares ? `Cares about: ${a.cares}` : '', a.levers?.length ? `Levers: ${a.levers.join(', ')}` : '', `Source: ${src}`].filter(Boolean), facts: c.facts,
-  }, `Why ${a.name} responds this way`);
-  const chips = [...(c.applied || []).map((ap) => chip(scn, ap)), ...attributed.map((ap) => chip(scn, ap, true))];
-  return `<div class="rcard ${a.side}" data-actor="${esc(a.id)}">
-    <div class="face back">${icon(ACTOR_TYPE_ICON[a.type], 'back-ic')}</div>
-    <div class="face front">
-      <div class="rc-head"><span class="avatar ${a.side}">${icon(ACTOR_TYPE_ICON[a.type])}</span><span class="rc-who"><span class="rc-name">${esc(a.name)}</span><span class="rc-type">${esc(a.side)} · ${esc(a.type)}${c.source === 'ai' ? ' · AI' : ''}</span></span>${info}</div>
-      <div class="rc-quote">“${esc(c.quote)}”</div>
-      <div class="chips">${chips.join('') || '<span class="chip quiet">No meter change</span>'}</div>
-    </div></div>`;
-}
-function newsCard(e) {
-  const info = infoBtn({ title: e.name, what: e.description, facts: e.facts }, `About ${e.name}`);
-  return `<div class="rcard news"><div class="face back">${icon('news', 'back-ic')}</div><div class="face front">
-    <div class="rc-head"><span class="avatar news">${icon('news')}</span><span class="rc-who"><span class="rc-name">${esc(e.name)}</span><span class="rc-type">news</span></span>${info}</div>
-    <div class="rc-quote">${esc(e.summary || '')}</div><div class="chips">${e.applied.map((ap) => chip(G.scn, ap)).join('')}</div></div></div>`;
-}
-function movesCard(record, applied) {
-  const names = record.moveLog.map((m) => m.name);
-  const info = infoBtn({ title: 'Your moves this turn', what: names.length ? names.join(' · ') : 'No new moves; earlier policies carry on.', lines: applied.map((ap) => `${meterShort(G.scn, ap.id)} ${signed(ap.delta, 2)}: ${ap.label || ''}`) }, 'Your moves');
-  return `<div class="rcard you"><div class="face back">${icon('flag', 'back-ic')}</div><div class="face front">
-    <div class="rc-head"><span class="avatar you">${icon('flag')}</span><span class="rc-who"><span class="rc-name">Your moves</span><span class="rc-type">${esc(turnLabel(G.scn, record.turn))}</span></span>${info}</div>
-    <div class="rc-quote">${esc(names.length ? names.join(' · ') : 'Policies carry on.')}</div>
-    <div class="chips">${applied.map((ap) => chip(G.scn, ap)).join('') || '<span class="chip quiet">No direct change</span>'}</div></div></div>`;
-}
+// ------------------------------------------------------------------ alerts
 function alertNode(al) {
   const { scn } = G;
   const n = document.createElement('div');
@@ -230,102 +323,129 @@ function alertNode(al) {
   return n;
 }
 
-// ------------------------------------------------------------------ commit
-async function fetchAi(begun, ruleCards) {
-  const { scn } = G;
-  const w = begun.w;
-  const payload = {
-    scenario: scn, turn: w.turn, turnLabel: turnLabel(scn, w.turn), moves: w.now, alternative: w.alternative, meters: w.meters, signals: w.signals, flags: w.flags,
-    history: G.s.history.map((h) => ({ turn: h.turn, moves: h.moves, events: h.events.map((e) => e.name) })),
-    ruleCards: ruleCards.map((c) => ({ actorId: c.actor, quote: c.quote, effects: (c.effects || []).filter((e) => e.meter).map((e) => ({ meter: e.meter, delta: e.delta ?? null, set: e.set ?? null })) })),
-  };
+// ------------------------------------------------------------------ one agent action (rules, live AI or saved run)
+const cacheKey = (path) => path.join('>');
+async function fetchAgent(context) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 130000);
+  const timer = setTimeout(() => ctrl.abort(), 70000);
   try {
-    const r = await fetch('api/reactions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+    const r = await fetch('api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(context), signal: ctrl.signal });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `server returned ${r.status}`);
-    const v = validateAiReactions(scn, j);
-    if (!v.cards) throw new Error(v.problems.join(' '));
-    if (v.problems.length) console.info('Live AI adjustments:', v.problems);
-    return v.cards;
+    return j;
   } finally { clearTimeout(timer); }
 }
 
+// ------------------------------------------------------------------ commit
 export async function commit() {
   const { scn, s } = G;
-  const ids = [...G.selection];
-  if (G.busy || validateSelection(scn, s, ids)) return null;
+  const optionId = G.selection;
+  if (G.busy || !optionId || validateChoice(scn, s, optionId)) return null;
   G.busy = true;
-  renderMoves();
-  $('#cards').innerHTML = '';
+  renderDecision();
   $('#alerts').innerHTML = '';
-  resetEvent('Waiting for the responses…');
-  const begun = beginTurn(scn, s, ids);
-  let cards = ruleReactions(scn, begun.w);
-  if (CTX.mode === 'ai' && CTX.aiAvailable) {
-    $('#reactSub').innerHTML = `${icon('bolt', 'spin')} Asking the actors (live AI)…`;
-    try { cards = await fetchAi(begun, cards); } catch (e) { toast(`Live AI unavailable (${e.message}). Using rule-based reactions.`, 'warn'); }
-  }
-  const { state, record } = finishTurn(scn, begun, cards);
-  G.path.push(ids);
-  $('#reactSub').textContent = `${turnLabel(scn, record.turn)}: ${record.cards.length} respond`;
+  $('#domino').className = 'domino muted';
+  $('#domino').textContent = 'The agents are acting…';
+  resetBubbles();
+  resetEvent('Waiting for the agents…');
+  const path = [...G.path, optionId];
+  const key = cacheKey(path);
+  const live = CTX.mode === 'ai' && CTX.aiAvailable;
+  const replay = CTX.mode === 'replay' && G.cache?.rounds?.[key];
+  if (CTX.mode === 'replay' && !replay) toast('No saved AI run for this path: using rule-based agents for this round.', 'warn');
+  const begun = beginRound(scn, s, optionId);
+  const { w } = begun;
+  const roundNo = w.round;
+  $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: you chose “${begun.option.name}”`;
 
-  // Animation: news → your moves → each actor (one by one).
-  const box = $('#cards');
-  const steps = [];
-  for (const e of record.startEvents) steps.push({ html: newsCard(e), applied: e.applied });
-  const direct = [...record.carried, ...record.moveLog.flatMap((m) => m.applied)];
-  if (record.moveLog.length || direct.length) steps.push({ html: movesCard(record, direct), applied: direct });
-  for (const c of record.cards) {
-    const attributed = direct.filter((ap) => ap.actor === c.actor);
-    steps.push({ html: actorCard(c, attributed), applied: c.applied || [] });
-  }
-  for (const [i, st] of steps.entries()) {
-    box.insertAdjacentHTML('beforeend', st.html);
-    const node = box.lastElementChild;
-    await sleep(i === 0 ? 120 : FLIP_MS);
-    node.classList.add('flipped');
-    animateApplied(st.applied);
-  }
+  // The decision lands first; news and carried effects with it.
+  for (const e of begun.startEvents) toast(`${e.name}: ${e.summary || ''}`);
+  const direct = [...begun.carried, ...begun.decisionApplied];
+  for (const ap of begun.startEvents.flatMap((e) => e.applied)) if (ap.kind === 'meter') { G.shown[ap.id] = ap.after; updateMeter(ap.id, ap.after); }
+  for (const ap of direct) if (ap.kind === 'meter') { G.shown[ap.id] = ap.after; updateMeter(ap.id, ap.after); }
   await sleep(300);
-  snap(record.afterReactions.meters);
-  for (const al of record.alerts) { $('#alerts').appendChild(alertNode(al)); await sleep(250); }
 
-  await sleep(400);
+  const raws = {};
+  let aiFailed = false;
+  for (const agent of scn.agents) {
+    thinking(agent.id);
+    let raw = null;
+    let source = 'ai';
+    if (live && !aiFailed) {
+      try { raw = await fetchAgent(agentContext(scn, w, agent)); raws[agent.id] = raw; } catch (e) { aiFailed = true; toast(`Live AI unavailable (${e.message}). The remaining agents use their rules.`, 'warn'); }
+    } else if (replay) { raw = replay.actions?.[agent.id] || null; source = 'cache'; }
+    const action = actFor(scn, w, agent, raw, source);
+    if (action.fallback) console.info(`Agent ${agent.id}: ${action.fallback}`);
+    await sleep(STEP_MS * 0.55);
+    showAction(action);
+    setMood(agent.id, action.moodAfter, G.moods[agent.id]);
+    nudge(action.effects);
+    await sleep(STEP_MS);
+  }
+
+  // World update: deterministic code applies the effects; world rules (e.g. finance tightening) follow.
+  $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: world update`;
+  const { state, record } = finishRound(scn, begun);
+  for (const f of record.worldRules) { toast(`${f.label}: ${f.text}`); await sleep(STEP_MS * 0.6); }
+  snap(record.afterAgents.meters);
+  for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
+  for (const al of record.alerts) { $('#alerts').appendChild(alertNode(al)); await sleep(250); }
+  await sleep(300);
+
   G.s = state;
-  renderEvent(record);
+  G.path = path;
+  G.lastRecord = record;
+  if (live && Object.keys(raws).length && CTX.onSave) CTX.onSave(key, raws);
   snap(state.meters);
+  for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
+  renderDomino(record);
+  renderSituation(record);
+  renderEvent(record);
   for (const al of record.eventAlerts) $('#alerts').appendChild(alertNode(al));
   addTimeline(record);
   renderTurns();
-  const nb = $('#nextBtn');
-  nb.innerHTML = isOver(scn, state) ? `See the board summary ${icon('arrowRight')}` : `Next: ${esc(turnLabel(scn, state.turn))} ${icon('arrowRight')}`;
-  nb.classList.remove('hidden');
+  $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: done`;
   G.busy = false;
-  G.selection = new Set();
-  $('#moveList').querySelectorAll('button.move-main').forEach((b) => { b.disabled = true; });
-  $('#commitBtn').disabled = true;
-  $('#selInfo').textContent = 'Committed.';
+  G.selection = null;
+  const nb = $('#nextBtn');
+  if (isOver(scn, state)) {
+    nb.innerHTML = `See the board summary ${icon('arrowRight')}`;
+    nb.classList.remove('hidden');
+  } else nb.classList.add('hidden');
+  renderDecision();
   return record;
 }
 
 export function next() {
   $('#nextBtn').classList.add('hidden');
-  if (isOver(G.scn, G.s)) { CTX.onFinish(G.s, G.path); return; }
-  $('#cards').innerHTML = '';
-  $('#alerts').innerHTML = '';
-  $('#reactSub').textContent = 'Commit to see how others respond.';
-  resetEvent();
-  preselect();
-  renderTurns();
-  renderMoves();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (G && isOver(G.scn, G.s)) CTX.onFinish(G.s, G.path);
 }
 
-// ------------------------------------------------------------------ event + signals + timeline
-function resetEvent(text = "The quarter's surprise appears here.") {
-  $('#event').className = 'event muted';
+// ------------------------------------------------------------------ domino, situation, events, timeline
+function renderDomino(record) {
+  const box = $('#domino');
+  box.className = 'domino';
+  box.innerHTML = `<div class="dm-head">Domino chain ${infoBtn({ title: 'The domino chain', what: 'How this round compounded: your decision, then each agent that acted, then the knock-on effects, then what it did to the meters. Each agent reads the actions before it, so one move can set off the next.', lines: record.actions.filter((a) => !a.quiet || a.effects.length).map((a) => `${agentLabel(agentOf(G.scn, a.agent))}: ${a.headline}`) }, 'About the domino chain')}</div>
+    ${chainHtml([...record.chain, ...outcomeNodes(G.scn, record.situation)])}`;
+}
+function renderSituation(record) {
+  const { scn } = G;
+  const sit = record.situation;
+  const box = $('#situation');
+  box.className = 'situation';
+  const rows = sit.moved.map((m) => {
+    const def = meterOf(scn, m.id);
+    const good = m.impact > 0;
+    return `<li class="${good ? 'up' : 'down'}"><span class="dot ${m.band}"></span><b>${esc(def.name)}</b> ${good ? 'rose' : 'fell'} ${esc(withUnit(m.from, def))} → ${esc(withUnit(m.to, def))}</li>`;
+  }).join('');
+  const because = sit.because.map((b) => `<li>${esc(agentLabel(agentOf(scn, b.agent) || { name: b.agent }))}: ${esc(b.text)}${b.meter ? ` → ${esc(meterShort(scn, b.meter))} ${esc(signed(b.delta, meterOf(scn, b.meter).decimals ?? 0))}` : ''}</li>`).join('');
+  const gone = record.decision.gone.length ? '' : '';
+  $('#sitSub').textContent = roundLabel(scn, record.round);
+  box.innerHTML = `${rows ? `<ul class="changes">${rows}</ul>` : '<p class="muted">The meters barely moved.</p>'}
+    ${because ? `<div class="because"><div class="b-title">Biggest causes ${infoBtn({ title: 'Biggest causes', what: 'The agent actions that cost you most this round, with the meter each one hit hardest.' })}</div><ul>${because}</ul></div>` : ''}${gone}`;
+}
+function resetEvent(text = '') {
+  $('#event').className = text ? 'event muted' : 'event';
   $('#event').textContent = text;
   $('#signals').innerHTML = '';
 }
@@ -333,22 +453,25 @@ function renderEvent(record) {
   const { scn } = G;
   const box = $('#event');
   box.className = 'event';
-  box.innerHTML = record.events.length ? record.events.map((e) => `<div class="eventcard">
+  const news = [...record.startEvents.map((e) => ({ ...e, news: true })), ...record.events];
+  box.innerHTML = news.length ? news.map((e) => `<div class="eventcard">
       <div class="ev-head">${icon('news', 'ev-ic')}<span class="ev-title">${esc(e.name)}</span>${infoBtn({ title: e.name, what: e.description, facts: e.facts }, `About ${e.name}`)}</div>
       <div class="ev-line">${esc(e.summary || '')}</div>
-      <div class="chips">${e.applied.map((ap) => chip(scn, ap)).join('')}</div></div>`).join('')
-    : '<div class="muted">No surprise this time.</div>';
+      <div class="chips">${e.applied.map((ap) => applyChip(scn, ap)).join('')}</div></div>`).join('') : '';
   if (record.signals.length) {
     $('#signals').innerHTML = `<div class="signals"><div class="sig-title">Tripwires on watched signals ${infoBtn({ title: 'Watched signals', what: 'Indicators the plan said to watch, with the level at which to revisit the decision. They are not scored.' })}</div>
       ${record.signals.map((x) => { const d = signalOf(scn, x.signal); return `<div class="sig ${x.fired ? 'fired' : ''}"><span class="sig-name">${esc(d.name)}</span><span class="sig-val">${esc(withUnit(x.value, d))}</span><span class="sig-rule">revisit ${esc(thresholdText(scn, scn.assumptions.find((a) => a.id === x.assumption)))}</span><span class="status">${x.fired ? 'FIRED' : 'quiet'}</span></div>`; }).join('')}</div>`;
-  }
+  } else $('#signals').innerHTML = '';
 }
 function addTimeline(record) {
   const { scn } = G;
   const li = document.createElement('li');
   const alerts = [...record.alerts, ...record.eventAlerts].filter((a) => a.kind !== 'already');
-  li.innerHTML = `<span class="tl-turn">${esc(turnLabel(scn, record.turn))}</span>
-    <span class="tl-moves">${record.moves.length ? record.moves.map((id) => esc(moveOf(scn, id).name)).join(' · ') : 'No new moves'}</span>
-    <span class="tl-meta">${alerts.length ? `<span class="tl-alert">${icon('alert')} ${alerts.length} tripwire${alerts.length > 1 ? 's' : ''}</span>` : ''}${record.events.map((e) => `<span class="tl-event">${icon('news')} ${esc(e.name)}</span>`).join('')}</span>`;
+  const hot = record.actions.filter((a) => a.impact < 0).sort((a, b) => a.impact - b.impact)[0];
+  li.innerHTML = `<span class="tl-turn">${esc(roundLabel(scn, record.round))}</span>
+    <span class="tl-moves">${esc(record.option.name)}</span>
+    <span class="tl-meta">${hot ? `<span class="tl-hit">${esc(agentLabel(agentOf(scn, hot.agent)))}: ${esc(hot.chain)}</span>` : ''}${alerts.length ? `<span class="tl-alert">${icon('alert')} ${alerts.length} tripwire${alerts.length > 1 ? 's' : ''}</span>` : ''}${record.events.map((e) => `<span class="tl-event">${icon('news')} ${esc(e.name)}</span>`).join('')}</span>`;
   $('#timeline').appendChild(li);
 }
+
+window.addEventListener('resize', () => { if (G) drawArrows(); });

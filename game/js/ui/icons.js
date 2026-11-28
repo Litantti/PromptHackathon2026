@@ -44,8 +44,8 @@ const P = {
   arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
-export const ACTOR_TYPE_ICON = { competitor: 'swords', customer: 'cart', regulator: 'scale', partner: 'handshake', employees: 'people', sales: 'megaphone', operations: 'gear', finance: 'wallet', other: 'dot' };
-export const CATEGORY_ICON = { decision: 'flag', pricing: 'tag', growth: 'trend', service: 'heart', operations: 'gear', people: 'people', partner: 'handshake', cost: 'lock', other: 'dot' };
+export const AGENT_ICON = { competitors: 'swords', legislation: 'scale', customers: 'cart', employees: 'people', sales: 'megaphone', operations: 'gear' };
+export const CATEGORY_ICON = { decision: 'flag', pricing: 'tag', growth: 'trend', service: 'heart', operations: 'gear', people: 'people', partner: 'handshake', cost: 'lock', hold: 'pause', other: 'dot' };
 
 export function icon(name, cls = '') {
   const body = P[name] || P.dot;

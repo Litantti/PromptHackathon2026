@@ -125,21 +125,27 @@ globalThis.confirm = () => true;
 const LS = {};
 globalThis.localStorage = { getItem: (k) => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: (k) => { delete LS[k]; } };
 const AI = QUERY.includes('ai=1');
+const REPLAY = QUERY.includes('replay=1');
 let aiCalls = 0;
+const saved = {};
 if (AI) LS['srs.mode'] = JSON.stringify('ai');
+if (REPLAY) LS['srs.mode'] = JSON.stringify('replay');
+const replayCache = { version: 1, scenario: 'vireon', rounds: { budget_sea: { actions: {
+  competitors: { action: 'copy', headline: 'Replayed rival copies the spearhead', quote: 'Replayed from a saved AI run.', why_it_benefits_them: 'It was saved.', effects: [{ meter: 'sea', delta: -3 }], reacts_to: ['player'], fact_ids: [], confidence: 0.8 } } } } };
 globalThis.fetch = async (url, opts) => {
   if (AI && url.startsWith('api/status')) return { ok: true, json: async () => ({ ai: true, model: 'mock' }) };
-  if (AI && url.startsWith('api/reactions')) {
+  if (AI && url.startsWith('api/agent')) {
     aiCalls++;
-    const body = JSON.parse(opts.body);
-    if (aiCalls === 2) return { ok: false, status: 502, json: async () => ({ error: 'mock outage' }) }; // turn 2: fallback path
-    const actor = body.scenario.actors[0].id;
-    const meter = body.scenario.meters[0].id;
-    return { ok: true, json: async () => ({ reactions: [
-      { actorId: actor, quote: 'Mock AI says hello.', detail: 'Because.', effects: [{ meter, delta: 9999, reason: 'too big, must be clamped' }], facts: ['not.a.fact'] },
-      { actorId: 'ghost', quote: 'Unknown actor, dropped.', detail: '', effects: [], facts: [] }] }) };
+    const ctx = JSON.parse(opts.body);
+    if (aiCalls === 8) return { ok: false, status: 502, json: async () => ({ error: 'mock outage' }) }; // round 2: the rest of the round uses rules
+    const lever = ctx.agent.levers.find((l) => l.effects.length) || ctx.agent.levers[0];
+    return { ok: true, json: async () => ({ action: lever.id, headline: 'Mock AI agent acts', quote: 'Mock AI says hello.', why_it_benefits_them: 'Because it is mine.',
+      effects: lever.effects.length ? [{ meter: lever.effects[0].meter, delta: 9999 * (lever.effects[0].min < 0 ? -1 : 1) }] : [], reacts_to: ['player', 'ghost'], fact_ids: ['not.a.fact'], confidence: 0.5 }) };
   }
-  if (url.startsWith('api/')) return { ok: false, status: 404, json: async () => ({}) };
+  if (AI && url.startsWith('api/cache')) { const b = JSON.parse(opts.body); saved[b.key] = b.actions; return { ok: true, json: async () => ({ saved: Object.keys(saved).length }) }; }
+  if (REPLAY && url === 'cache/index.json') return { ok: true, json: async () => ({ vireon: { rounds: 1 } }) };
+  if (REPLAY && url === 'cache/vireon.json') return { ok: true, json: async () => replayCache };
+  if (url.startsWith('api/') || url.startsWith('cache/')) return { ok: false, status: 404, json: async () => ({}) };
   return { ok: true, json: async () => JSON.parse(rd('game/' + url)) };
 };
 globalThis.AbortController = class { constructor() { this.signal = {}; } abort() {} };
@@ -156,6 +162,7 @@ const wait = async (cond, n = 6000) => { for (let i = 0; i < n && !cond(); i++) 
 
 await import('../js/main.js');
 
+const SEATS = () => document.querySelectorAll('.seat');
 if (QUERY === 'start') {
   await wait(() => $('[data-preset]'));
   check('start screen', $('#screen-start'));
@@ -172,25 +179,86 @@ if (QUERY === 'start') {
   check('settings', $('#modal'));
   if (!$('#modalBox').innerHTML.includes('disabled')) errors.push('Live AI option should be disabled without a server');
   document.querySelectorAll('[data-preset]').find((b) => b.dataset.preset === 'harborpine' && !b.dataset.quick).click();
-  await wait(() => !$('#screen-game').classList.contains('hidden') && $('[data-move]'));
+  await wait(() => !$('#screen-game').classList.contains('hidden') && $('[data-opt]'));
   check('meters', $('#meters'));
-  check('moves', $('#moveList'));
-  const mvInfo = $('#moveList').querySelector('[data-info]');
-  mvInfo.click();
-  check('move popover', $('#pop'));
-  out('start flow: ' + strip($('#moveList').innerHTML).slice(0, 300));
+  check('seats', $('#table'));
+  check('options', $('#optList'));
+  if (SEATS().length !== 6) errors.push(`expected 6 seats, got ${SEATS().length}`);
+  if ($('#seatsOut').querySelectorAll('.seat').length !== 3 || $('#seatsIn').querySelectorAll('.seat').length !== 3) errors.push('three seats outside and three inside');
+  const cards = $('#optList').querySelectorAll('[data-opt]');
+  if (cards.length < 2 || cards.length > 4) errors.push(`expected 2-4 option cards, got ${cards.length}`);
+  $('#optList').querySelector('[data-info]').click();
+  check('option popover', $('#pop'));
+  if (!$('#pop').innerHTML.includes('Expected direction') || !$('#pop').innerHTML.includes('not shown')) errors.push('option info must show expected direction and say the outcome is not revealed');
+  $('#table').querySelector('[data-info]').click();
+  check('agent popover', $('#pop'));
+  out('start flow: ' + strip($('#optList').innerHTML).slice(0, 300));
+} else if (QUERY === 'wizard=agents') {
+  // From scratch through the wizard UI: custom company, edit one agent (name, objective, cares, lever), play a full game.
+  await wait(() => $('#wizBtn'));
+  $('#wizBtn').click();
+  const type = (path, v) => { const n = $(`[data-path="${path}"]`); if (!n) { errors.push('missing field ' + path); return; } n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); };
+  const next = async () => { $('[data-act="next"]').click(); await new Promise((r) => realSetTimeout(r, 5)); };
+  type('company.name', 'Fjordbrew');
+  await next();
+  type('decision.question', 'Should Fjordbrew sell cans nationwide?');
+  type('decision.rounds', '4');
+  await next();
+  await next(); // meters
+  // step 4: the six agents
+  if ($('.wz-title').innerHTML.indexOf('4. Six agents') < 0) errors.push('step 4 should be "Six agents"');
+  if ($('#screen-wizard').querySelectorAll('.agentcard').length !== 6) errors.push('step 4 should show six agent cards');
+  type('agents.0.name', 'Tallbrew Co');
+  type('agents.0.objective', 'Win the supermarket shelf.');
+  $('[data-act="add-care"]').click();
+  if ($('#screen-wizard').querySelectorAll('.care-row').length < 19) errors.push('add-care should add a row');
+  type('agents.0.levers.0.name', 'Shelf-space price war');
+  check('wizard step 4', $('#screen-wizard'));
+  for (let i = 0; i < 4; i++) await next(); // later cards, tripwires, events, review
+  if (!$('#screen-wizard').innerHTML.includes('Ready to play')) errors.push('review should say Ready to play: ' + strip($('#screen-wizard').innerHTML).slice(0, 300));
+  check('wizard review', $('#screen-wizard'));
+  $('[data-act="start"]').click();
+  await wait(() => $('[data-opt]'));
+  const { commit, currentGame } = await import('../js/ui/board.js');
+  const scn = currentGame().scn;
+  if (scn.decision.rounds !== 4 || scn.agents[0].name !== 'Tallbrew Co' || scn.agents[0].levers[0].name !== 'Shelf-space price war') errors.push('wizard edits did not reach the scenario');
+  for (let t = 0; t < 4; t++) { currentGame().selection = currentGame().dec.options[0].id; await commit(); }
+  if (!strip($('#seatsOut').innerHTML).includes('Tallbrew Co')) errors.push('custom agent name not on the table');
+  if ($('#nextBtn').classList.contains('hidden')) errors.push('summary button should be offered after the last round');
+  out('wizard=agents: custom company played 4 rounds');
+} else if (REPLAY) {
+  await wait(() => $('[data-opt]'));
+  const { commit, currentGame } = await import('../js/ui/board.js');
+  currentGame().selection = 'budget_sea';
+  await commit();
+  const bubble = $('.seat[data-agent="competitors"]').innerHTML;
+  if (!bubble.includes('Replayed rival copies the spearhead')) errors.push('replay mode did not use the saved action');
+  if (!strip($('.seat[data-agent="sales"]').innerHTML).includes('Sales')) errors.push('agents without a saved action fall back to rules');
+  if (!$('#modeBadge').innerHTML.includes('Saved AI run')) errors.push('mode badge should say Saved AI run');
+  out('replay: saved action shown, other agents on rules');
 } else {
   const ok = await wait(() => document.title.startsWith('AUTOPLAY DONE'));
   if (!ok) errors.push('autoplay did not finish');
   await wait(() => $('#screen-summary').innerHTML.includes('score-num'));
   if ($('#screen-summary').classList.contains('hidden')) errors.push('summary not shown');
-  for (const [l, s] of [['summary', '#screen-summary'], ['timeline', '#timeline'], ['meters', '#meters'], ['alerts', '#alerts'], ['event', '#event'], ['signals', '#signals'], ['cards', '#cards'], ['drawer', '#factList']]) check(l, $(s));
+  for (const [l, s] of [['summary', '#screen-summary'], ['timeline', '#timeline'], ['meters', '#meters'], ['alerts', '#alerts'], ['event', '#event'], ['signals', '#signals'], ['seats', '#table'], ['domino', '#domino'], ['situation', '#situation'], ['options', '#optList'], ['drawer', '#factList']]) check(l, $(s));
   const sum = strip($('#screen-summary').innerHTML);
-  out(`${QUERY}: timeline ${$('#timeline').children.filter((c) => c.tag === 'li').length} turns · ${sum.slice(0, 900)}`);
+  out(`${QUERY}: timeline ${$('#timeline').children.filter((c) => c.tag === 'li').length} rounds · ${sum.slice(0, 1100)}`);
+  if (SEATS().length !== 6) errors.push('six seats expected');
+  for (const must of ['chain reaction that hurt you most', 'Who gained most at your expense', "Things you didn't see coming", 'Signals to watch', 'Decision points']) if (!sum.includes(must)) errors.push(`summary misses "${must}"`);
+  if (!$('#domino').innerHTML.includes('class="chain"')) errors.push('domino chain strip not rendered');
+  if ($('#seatsOut').innerHTML.includes('Waiting for your decision')) errors.push('seats still waiting after a full game');
+  if (QUERY.includes('vireon') && QUERY.includes('proposed')) {
+    const seats = strip($('#table').innerHTML);
+    if (!/reacting to/.test(seats)) errors.push('reaction arrows/labels missing on the table');
+    if (!$('#arrows').innerHTML.includes('marker-end')) errors.push('no arrow was drawn between agents');
+  }
   if (AI) {
-    out(`AI calls: ${aiCalls}`);
-    if (aiCalls !== 3) errors.push('expected one AI call per turn');
-    if (!$('#timeline').innerHTML || !$('#modeBadge').innerHTML.includes('Live AI')) errors.push('mode badge should say Live AI');
+    out(`AI calls: ${aiCalls}, saved rounds: ${Object.keys(saved).join(' | ')}`);
+    if (aiCalls !== 14) errors.push(`expected 14 AI calls (18 minus the 4 agents after the outage), got ${aiCalls}`);
+    if (Object.keys(saved).length !== 3) errors.push('each round of a live run should be saved to the cache');
+    if (!$('#modeBadge').innerHTML.includes('Live AI')) errors.push('mode badge should say Live AI');
+    if (!strip($('#seatsOut').innerHTML).includes('Mock AI') && !strip($('#seatsIn').innerHTML).includes('Mock AI') && !strip($('#timeline').innerHTML)) errors.push('AI actions not rendered');
   }
   // ⓘ on the summary opens a popover with content
   const ib = $('#screen-summary').querySelector('[data-info]');

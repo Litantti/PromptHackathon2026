@@ -1,25 +1,27 @@
 // main.js: app shell. Start screen, routing between screens, settings, glossary, facts drawer.
 import { normalizeScenario } from './core/validate.js';
-import { selections, bestPath } from './core/summary.js';
+import { searchPaths } from './core/summary.js';
+import { currentDecision, isOver } from './core/engine.js';
 import { $, $$, esc, store, toast, pickFile, download, sleep, factValueText } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { infoBtn, initInfo, setFactLookup, closeInfo } from './ui/info.js';
 import { startGame, commit, next, currentGame } from './ui/board.js';
 import { renderSummary } from './ui/summary.js';
-import { openWizard } from './ui/wizard.js';
+import { openWizard, WIZARD_KEY } from './ui/wizard.js';
 import { buildScenarioFromDraft, newDraft } from './wizard/model.js';
 
-const APP = { presets: [], scenario: null, mode: store.get('srs.mode', 'rules'), aiAvailable: false, aiModel: '' };
+const APP = { presets: [], scenario: null, mode: store.get('srs.mode', 'rules'), aiAvailable: false, aiModel: '', cacheIndex: {} };
 
 const GLOSSARY = [
-  ['Move', 'Something your team decides to do this turn: the main decision, a price change, a hire, a fix.'],
+  ['Decision', 'The one big choice you make each round, from two to four cards. Later cards depend on what the agents just did: some appear, some disappear.'],
+  ['The six agents', 'Competitors, legislation, customers (outside); employees, sales teams, operations (inside). Each acts in its own interest and never helps you out of loyalty.'],
+  ['Reaction', 'What an agent does after your decision: one action, a headline, a quote and the meters it moves. It can build on what earlier agents did that round.'],
+  ['Mood', 'How well the game is going for an agent, 0–100, from the meters it cares about. A rival is happy when your win rate is low.'],
+  ['Domino chain', 'The short sequence of icons that shows how one round compounded: rival cuts price, sales discounts, margin falls, finance tightens approvals.'],
   ['Meter', 'A number you watch, such as margin or retention. Green is fine, amber means revisit, red means it hurts.'],
-  ['Reaction', 'How a competitor, customer, regulator, partner or your own people respond to your moves.'],
-  ['Event', 'A surprise at the end of a turn that you did not choose.'],
   ['Tripwire', 'A threshold on a meter or signal that says "revisit this decision". Crossing it raises an alert naming the owner.'],
   ['Signal to watch', 'An indicator worth tracking after the game, with the level at which you would act.'],
-  ['Decision point', 'A moment when a choice has to be made, or the last chance to make it.'],
-  ['Scenario', 'Everything about one company: meters, moves, actors, tripwires, events and facts. Load a preset or build your own.'],
+  ['Scenario', 'Everything about one company: meters, six agents with their levers, decisions, tripwires and facts. Load a preset or build your own.'],
 ];
 
 // ------------------------------------------------------------------ screens
@@ -36,19 +38,20 @@ function setBrand(scn) {
 }
 function setModeBadge() {
   const ai = APP.mode === 'ai' && APP.aiAvailable;
-  $('#modeBadge').innerHTML = `${icon(ai ? 'bolt' : 'gear', 'tiny')} ${ai ? 'Live AI' : 'Rule-based'}`;
-  $('#modeBadge').className = `mode-badge ${ai ? 'ai' : ''}`;
+  const replay = APP.mode === 'replay';
+  $('#modeBadge').innerHTML = `${icon(ai ? 'bolt' : 'gear', 'tiny')} ${ai ? 'Live AI' : replay ? 'Saved AI run' : 'Rule-based'}`;
+  $('#modeBadge').className = `mode-badge ${ai || replay ? 'ai' : ''}`;
 }
 
 // ------------------------------------------------------------------ start screen
 function renderStart() {
   setBrand(null);
-  const hasDraft = !!store.get('srs.wizardDraft.v1');
+  const hasDraft = !!store.get(WIZARD_KEY);
   $('#screen-start').innerHTML = `<div class="start">
     <div class="hero">
       <div class="eyebrow">Strategic response simulation</div>
       <h1>See the response before you move</h1>
-      <p class="lead">Play a strategic move over a few turns and watch competitors, customers, regulators, partners and your own people respond. ${infoBtn({ title: 'How it works', what: 'Each turn you pick moves, actors respond, meters move, tripwires fire and an event hits. At the end, a board summary compares your path with the best alternative found and lists what to watch.', lines: ['The aim is not to predict the future but to expose weak spots and interactions early.', 'Every number comes from the scenario\'s data or a documented rule. Tap ⓘ anywhere for the source.'] }, 'How it works')}</p>
+      <p class="lead">Make one big decision per round and watch six agents (competitors, legislation, customers, employees, sales teams and operations) react in their own interest, each building on the others. ${infoBtn({ title: 'How it works', what: 'Each round: you decide, the six agents act one by one, deterministic code updates the meters, and a new decision appears whose options depend on what the agents did. After three or four rounds a board summary compares your path with an automatically simulated alternative.', lines: ['The aim is not to predict the future but to expose weak spots and interactions early.', 'Every number comes from the scenario\'s data or a documented rule. Tap ⓘ anywhere for the source.'] }, 'How it works')}</p>
     </div>
     <div class="choices">
       <section class="choice panel">
@@ -56,20 +59,20 @@ function renderStart() {
         <div class="presets">${APP.presets.map((p) => `<div class="preset">
           <div class="pr-ic">${icon(p.icon || 'building')}</div>
           <div class="pr-body"><div class="pr-name">${esc(p.name)}</div><div class="pr-line">${esc(p.tagline)}</div></div>
-          <div class="pr-btns"><button type="button" class="primary" data-preset="${esc(p.id)}">Play</button><button type="button" class="ghost small" data-preset="${esc(p.id)}" data-quick="1" title="Preselects the moves as proposed each turn">Play as proposed</button></div>
+          <div class="pr-btns"><button type="button" class="primary" data-preset="${esc(p.id)}">Play</button><button type="button" class="ghost small" data-preset="${esc(p.id)}" data-quick="1" title="Preselects the proposal's card in each round">Play as proposed</button></div>
         </div>`).join('')}</div>
         <button type="button" class="ghost" id="openFile">${icon('upload')} Open a scenario file (JSON)</button>
       </section>
       <section class="choice panel">
         <h2>${icon('pen')} Set up your own company</h2>
-        <p class="muted">Eight short steps with templates. Only a name and the decision are required: about ten minutes to a playable game.</p>
+        <p class="muted">Eight short steps with templates, including the six agents. Only a name and the decision are required: about ten minutes to a playable game.</p>
         <button type="button" class="primary big" id="wizBtn">${hasDraft ? 'Continue your draft' : 'Start the setup'} ${icon('arrowRight')}</button>
         ${hasDraft ? '<button type="button" class="ghost" id="wizNew">Start a new draft</button>' : ''}
       </section>
     </div></div>`;
   $$('[data-preset]').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.preset, !!b.dataset.quick)));
   $('#wizBtn').onclick = () => wizard();
-  if ($('#wizNew')) $('#wizNew').onclick = () => { store.del('srs.wizardDraft.v1'); wizard(); };
+  if ($('#wizNew')) $('#wizNew').onclick = () => { store.del(WIZARD_KEY); wizard(); };
   $('#openFile').onclick = async () => {
     const f = await pickFile('.json,application/json');
     if (!f) return;
@@ -85,21 +88,37 @@ function renderStart() {
 async function loadPreset(id, quick = false) {
   const p = APP.presets.find((x) => x.id === id);
   const raw = await fetch('scenarios/' + p.file).then((r) => { if (!r.ok) throw new Error(`scenarios/${p.file} not found${id === 'vireon' ? ': run python3 game/build_facts.py' : ''}`); return r.json(); });
-  const r = normalizeScenario(raw);
+  const r = normalizeScenario(raw.draftVersion ? { ...buildScenarioFromDraft(raw.draft), preset: true } : raw);
   if (r.errors.length) { console.error(r.errors); toast(`Preset has errors: ${r.errors[0].msg}`, 'warn'); return null; }
   for (const w of r.warnings) console.info('scenario warning:', w.path, w.msg);
-  play(r.scenario, quick ? r.scenario.proposedPath : null);
+  await play(r.scenario, quick ? r.scenario.proposedPath : null);
   return r.scenario;
 }
 
-function play(scn, quickPath = null) {
+async function loadCache(scn) {
+  try {
+    const r = await fetch(`cache/${scn.id}.json`, { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function saveRound(scn, key, actions) {
+  try {
+    const r = await fetch('api/cache', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: scn.id, key, actions }) });
+    if (!r.ok) throw new Error(String(r.status));
+    APP.cacheIndex[scn.id] = true;
+  } catch { toast('Could not save this round to game/cache (is game/server.py running?).', 'warn'); }
+}
+
+async function play(scn, quickPath = null) {
   APP.scenario = scn;
+  const cache = APP.mode === 'replay' ? await loadCache(scn) : null;
   setBrand(scn);
   setFactLookup((id) => (scn.facts || []).find((f) => f.id === id));
   renderDrawer();
   show('game');
   startGame(scn, {
-    mode: APP.mode, aiAvailable: APP.aiAvailable, quickPath,
+    mode: APP.mode, aiAvailable: APP.aiAvailable, quickPath, cache,
+    onSave: (key, actions) => saveRound(scn, key, actions),
     onFinish: (state, path) => {
       show('summary');
       renderSummary(scn, state, path, {
@@ -133,12 +152,14 @@ function glossary() {
   modal(`<h2 id="modalTitle">Glossary</h2><dl class="glossary">${GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`);
 }
 function settings() {
-  const hint = APP.aiAvailable ? `Uses ${esc(APP.aiModel)} through the local server. Numbers stay in the rules; the model may propose effects, which are validated and clamped.`
+  const hint = APP.aiAvailable ? `Calls ${esc(APP.aiModel)} through the local server, one agent at a time. Each reply is validated and its effects are clamped to the lever limits; every full run is saved to game/cache for offline replay.`
     : 'Unavailable: start the game with <code>python3 game/server.py</code> and set <code>ANTHROPIC_API_KEY</code> in that terminal.';
+  const haveCache = Object.keys(APP.cacheIndex).length > 0;
   const close = modal(`<h2 id="modalTitle">Settings</h2>
-    <fieldset class="modes"><legend>Reactions</legend>
-      <label class="mode-opt"><input type="radio" name="mode" value="rules" ${APP.mode !== 'ai' ? 'checked' : ''}> <span><b>Rule-based</b><span class="muted small">Offline, deterministic, from the scenario's rules and generic templates.</span></span></label>
+    <fieldset class="modes"><legend>How the six agents decide</legend>
+      <label class="mode-opt"><input type="radio" name="mode" value="rules" ${APP.mode !== 'ai' && APP.mode !== 'replay' ? 'checked' : ''}> <span><b>Rule-based</b><span class="muted small">Offline and deterministic: each agent's rule table, then generic templates. Agents read the actions before them.</span></span></label>
       <label class="mode-opt ${APP.aiAvailable ? '' : 'disabled'}"><input type="radio" name="mode" value="ai" ${APP.mode === 'ai' ? 'checked' : ''} ${APP.aiAvailable ? '' : 'disabled'}> <span><b>Live AI</b><span class="muted small">${hint}</span></span></label>
+      <label class="mode-opt ${haveCache ? '' : 'disabled'}"><input type="radio" name="mode" value="replay" ${APP.mode === 'replay' ? 'checked' : ''} ${haveCache ? '' : 'disabled'}> <span><b>Replay a saved AI run</b><span class="muted small">${haveCache ? 'Plays back saved agent actions for the same decisions, offline. Other paths fall back to the rules.' : 'No saved run yet: play once in Live AI mode.'}</span></span></label>
     </fieldset>
     ${APP.scenario ? `<button type="button" class="ghost" id="exportScn">${icon('download')} Export this scenario (JSON)</button>` : ''}
     <p class="muted small">A mode change applies from the next game.</p>`);
@@ -193,7 +214,9 @@ async function boot() {
     const st = await fetch('api/status', { cache: 'no-store' });
     if (st.ok) { const j = await st.json(); APP.aiAvailable = !!j.ai; APP.aiModel = j.model || ''; }
   } catch { APP.aiAvailable = false; }
+  try { const ci = await fetch('cache/index.json', { cache: 'no-store' }); if (ci.ok) APP.cacheIndex = await ci.json(); } catch { APP.cacheIndex = {}; }
   if (APP.mode === 'ai' && !APP.aiAvailable) APP.mode = 'rules';
+  if (APP.mode === 'replay' && !Object.keys(APP.cacheIndex).length) APP.mode = 'rules';
   setModeBadge();
 
   // URL helpers for demos and tests: ?scenario=<id>[&auto=proposed|best|first]  ·  ?wizard=minimal
@@ -208,21 +231,21 @@ async function boot() {
 }
 
 async function autoplay(scn, kind) {
-  const path = kind === 'best' ? bestPath(scn) : kind === 'proposed' ? scn.proposedPath : null;
-  for (let t = 0; t < scn.decision.turns; t++) {
+  const path = kind === 'best' ? searchPaths(scn).path : kind === 'proposed' ? scn.proposedPath : null;
+  for (let t = 0; t < scn.decision.rounds; t++) {
     const g = currentGame();
-    g.selection = new Set(path ? path[t] || [] : selections(scn, g.s)[0]);
+    if (isOver(scn, g.s)) break;
+    g.selection = path ? path[t] : currentDecision(scn, g.s).options[0].id;
     await commit();
-    await sleep(200);
-    next();
     await sleep(100);
   }
+  next();
   document.title = 'AUTOPLAY DONE ' + document.title;
 }
 
 // Test/demo helper: fill only the required fields, click through all eight steps, start, play.
 async function autoWizard() {
-  store.del('srs.wizardDraft.v1');
+  store.del(WIZARD_KEY);
   wizard();
   const type = (path, v) => { const n = $(`[data-path="${path}"]`); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); };
   type('company.name', 'Testco');

@@ -1,10 +1,11 @@
-// core/limits.js: documented limits for effects that the scenario author did not write
-// (generic templates and live-AI reactions). Shared by engine.js, templates.js and validate.js.
+// core/limits.js: documented limits for agent actions that the scenario author did not write
+// (generic templates and live-AI actions). Shared by agents.js, engine.js and validate.js.
 export const LIMITS = {
-  reactionMaxDeltaPct: 0.10, // one reaction may move a meter by at most 10% of its min-max range
-  genericStepPct: 0.04,      // a generic template "size 1" step is 4% of the range (size 2 = 8%)
-  aiMaxEffectsPerCard: 2,
-  aiMaxCards: 8,
-  aiMaxQuoteChars: 140,
-  aiMaxDetailChars: 700,
+  genericSize2: 2,            // a generic template "size 2" action is this multiple of the lever's default effect
+  maxEffectsPerAction: 3,     // an agent may touch at most three meters in one action
+  maxHeadlineWords: 12,
+  maxQuoteChars: 170,         // one sentence
+  maxWhyChars: 240,           // one sentence
+  maxOptions: 4,              // decision cards per round (2 to 4)
+  minOptions: 2,
 };

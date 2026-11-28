@@ -1,145 +1,128 @@
-// core/summary.js: the board summary for any scenario: score, best alternative path (greedy search),
-// things you didn't see coming, signals to watch, decision points. Pure functions.
+// core/summary.js: the board summary for any scenario: score, an automatically simulated alternative path (exhaustive search),
+// the chain reaction that hurt most, the agent that gained most at your expense, what you didn't see coming, signals to watch
+// (with thresholds) and decision points. Pure functions.
 import {
-  createGame, playTurn, simulatePath, score, test, moveOf, meterOf, signalOf, actorOf, moveBlocked, validateSelection, turnLabel, band,
+  createGame, playRound, simulatePath, score, test, meterOf, signalOf, agentOf, roundLabel, band, currentDecision, isOver, agentScore, optionById,
 } from './engine.js';
+import { impactOfDelta } from './base.js';
 
 // ------------------------------------------------------------------ path search
-function combos(arr, k) {
-  const out = [[]];
-  for (let size = 1; size <= k; size++) {
-    const rec = (start, cur) => {
-      if (cur.length === size) { out.push([...cur]); return; }
-      for (let i = start; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); }
-    };
-    rec(0, []);
-  }
-  return out;
+// Every path through the option menus (at most four options for 3–4 rounds, so a few hundred rule-based simulations).
+// Ties keep the earlier option, which is the more urgent one.
+export function searchPaths(scn) {
+  let best = null;
+  const dfs = (s, path) => {
+    if (isOver(scn, s)) {
+      const sc = score(scn, s.meters).total;
+      if (!best || sc > best.score) best = { score: sc, path, state: s };
+      return;
+    }
+    for (const o of currentDecision(scn, s).options) dfs(playRound(scn, s, o.id).state, [...path, o.id]);
+  };
+  dfs(createGame(scn), []);
+  return best;
 }
-export function selections(scn, s) {
-  const avail = scn.moves.filter((m) => !moveBlocked(scn, s, m));
-  const alts = avail.filter((m) => m.alternative).map((m) => m.id);
-  const others = avail.filter((m) => !m.alternative).map((m) => m.id);
-  const chooseNow = scn.decision.alternatives.length > 0 && s.turn === scn.decision.chooseInTurn && !s.alternative;
-  const heads = chooseNow ? alts.map((a) => [a]) : [[]];
-  const out = [];
-  for (const h of heads) for (const c of combos(others, scn.decision.movesPerTurn)) {
-    const sel = [...h, ...c];
-    if (!validateSelection(scn, s, sel)) out.push(sel);
-  }
-  return out;
-}
-function rollout(scn, s) {
-  let x = s;
-  while (x.turn <= scn.decision.turns) {
-    const sel = selections(scn, x)[0] || []; // cheapest valid selection (first alternative, no extra moves)
-    x = playTurn(scn, x, sel).state;
-  }
-  return score(scn, x.meters).total;
-}
-// Greedy: each turn, pick the selection whose rollout (no further moves) scores best. Ties keep fewer moves.
-export function bestPath(scn) {
+export const bestPath = (scn) => searchPaths(scn).path;
+const samePath = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+
+// The path that always holds course (or takes the first option when there is nothing to hold).
+function holdPath(scn) {
   let s = createGame(scn);
   const path = [];
-  while (s.turn <= scn.decision.turns) {
-    let best = null;
-    let bestScore = -Infinity;
-    for (const sel of selections(scn, s)) {
-      const v = rollout(scn, playTurn(scn, s, sel).state);
-      if (v > bestScore) { best = sel; bestScore = v; }
-    }
-    path.push(best || []);
-    s = playTurn(scn, s, best || []).state;
+  while (!isOver(scn, s)) {
+    const opts = currentDecision(scn, s).options;
+    const o = s.round === 1 ? opts[0] : (opts.find((x) => x.fallback) || opts[0]);
+    path.push(o.id);
+    s = playRound(scn, s, o.id).state;
   }
   return path;
 }
-const samePath = (a, b) => JSON.stringify(a.map((x) => [...x].sort())) === JSON.stringify(b.map((x) => [...(x || [])].sort()));
 
 // ------------------------------------------------------------------ helpers
 export function impactOf(scn, ap) {
   if (ap.kind !== 'meter') return 0;
-  const m = meterOf(scn, ap.id);
-  return (ap.delta / (m.max - m.min)) * (m.higherIsBetter ? 1 : -1);
+  return impactOfDelta(meterOf(scn, ap.id), ap.delta);
 }
 function fmtVal(def, v) { return v === null || v === undefined ? '—' : (Math.round(v * 10 ** (def.decimals ?? 0)) / 10 ** (def.decimals ?? 0)).toFixed(def.decimals ?? 0); }
 export function thresholdText(scn, a) {
   const def = a.meter ? meterOf(scn, a.meter) : signalOf(scn, a.signal);
   return `${a.direction === 'above' ? 'above' : 'below'} ${fmtVal(def, a.threshold)}${def.unit && def.unit.length < 4 ? def.unit : ' ' + def.unit}`;
 }
+const meterMoves = (scn, from, to) => scn.meters.map((m) => ({ id: m.id, name: m.name, from: from[m.id], to: to[m.id], delta: to[m.id] - from[m.id], impact: impactOfDelta(m, to[m.id] - from[m.id]) }));
 
-// ------------------------------------------------------------------ summary
-export function buildSummary(scn, finalState, playerPath) {
-  const you = { path: playerPath, state: finalState, score: score(scn, finalState.meters) };
-  const best = bestPath(scn);
-  let other;
-  if (!samePath(best, playerPath)) other = { label: 'Best path the search found', note: 'Greedy search: each turn, the moves that end with the highest score if nothing else is done.', path: best };
-  else if (scn.proposedPath && !samePath(scn.proposedPath, playerPath)) other = { label: 'The move as proposed', note: 'Your path is the best the search found; compared with the proposal as written.', path: scn.proposedPath };
-  else {
-    const minimal = []; let s = createGame(scn);
-    while (s.turn <= scn.decision.turns) { const sel = selections(scn, s)[0] || []; minimal.push(sel); s = playTurn(scn, s, sel).state; }
-    other = { label: 'Decision only, no other moves', note: 'Your path is the best the search found; compared with making only the decision.', path: minimal };
+// ------------------------------------------------------------------ findings
+// The round whose agents compounded: the largest damage from actions that reacted to other agents (not just to the player).
+function biggestChain(scn, s) {
+  let best = null;
+  for (const h of s.history) {
+    const linked = [...h.actions.filter((a) => a.reactsTo.some((x) => x !== 'player') && a.impact < 0), ...h.worldRules.filter((r) => r.impact < 0)];
+    const all = [...h.actions.filter((a) => a.impact < 0), ...h.worldRules.filter((r) => r.impact < 0)];
+    const hurt = all.reduce((x, a) => x + a.impact, 0);
+    const linkedHurt = linked.reduce((x, a) => x + a.impact, 0);
+    const key = linkedHurt * 2 + (hurt - linkedHurt); // compounding counts double
+    if (hurt < 0 && (!best || key < best.key)) best = { key, h, hurt, linked: linked.length };
   }
-  other.state = simulatePath(scn, other.path);
-  other.score = score(scn, other.state.meters);
-
+  if (!best) return null;
+  const h = best.h;
+  const nodes = h.chain.filter((n) => n.kind === 'player' || n.impact < 0 || n.reactsTo.some((x) => x !== 'player') || n.kind === 'world');
+  const moves = meterMoves(scn, h.metersStart, h.metersEnd).filter((m) => m.impact < -0.01).sort((a, b) => a.impact - b.impact).slice(0, 3);
   return {
-    you, other,
-    surprises: surprises(scn, finalState),
-    signals: signalsToWatch(scn, finalState),
-    decisions: decisionPoints(scn, finalState),
-    formula: formulaText(scn),
+    round: h.round, label: roundLabel(scn, h.round), option: h.option.name, nodes, moves, links: best.linked,
+    steps: h.actions.filter((a) => a.impact < 0 || a.reactsTo.some((x) => x !== 'player')).map((a) => ({ agent: a.agent, headline: a.headline, reactsTo: a.reactsTo, quote: a.quote, why: a.why, effects: a.effects, facts: a.facts })),
+    world: h.worldRules.filter((r) => r.impact < 0).map((r) => ({ label: r.label, text: r.text })),
   };
 }
 
-export function formulaText(scn) {
-  const w = scn.meters.map((m) => `${m.name} ×${scn.scoring?.weights?.[m.id] ?? 1}`).join(', ');
-  return `Score = 100 × Σ(weight × n) ÷ Σ weight, where n = clamp((end value − red line) ÷ (healthy value − red line), 0, 1). Weights: ${w}.`;
+// The agent whose own score rose most over the game, with the move that cost you most.
+function biggestWinner(scn, s) {
+  const rows = scn.agents.map((a) => ({ agent: a, start: s.startAgentScores[a.id], end: agentScore(scn, a, s.meters) }));
+  for (const r of rows) r.gain = r.end - r.start;
+  rows.sort((a, b) => b.gain - a.gain);
+  const top = rows[0];
+  if (!top || top.gain <= 0) return { rows, top: null };
+  let worst = null;
+  for (const h of s.history) for (const a of h.actions) if (a.agent === top.agent.id && (!worst || a.impact < worst.a.impact)) worst = { a, h };
+  return {
+    rows,
+    top: { id: top.agent.id, name: top.agent.name, start: top.start, end: top.end, gain: top.gain, objective: top.agent.objective,
+      move: worst && worst.a.impact < 0 ? { round: roundLabel(scn, worst.h.round), headline: worst.a.headline, quote: worst.a.quote, why: worst.a.why, effects: worst.a.effects, facts: worst.a.facts } : null },
+  };
 }
 
 function surprises(scn, s) {
   const out = [];
-  // 1. Scenario-authored insights whose condition holds at the end.
   for (const x of scn.insights || []) if (test(x.when, s)) out.push({ title: x.title, line: x.line || '', detail: x.detail || '', facts: x.facts || [], weight: 10 + (x.priority || 0) });
-  // 2. Generic: tripwires that broke.
   for (const h of s.history) {
     for (const al of [...h.alerts, ...h.eventAlerts]) {
       if (!al.assumption) continue;
       const a = scn.assumptions.find((x) => x.id === al.assumption);
       const def = a.meter ? meterOf(scn, a.meter) : signalOf(scn, a.signal);
       out.push({
-        title: `${def.name} broke a tripwire in ${turnLabel(scn, h.turn)}`,
+        title: `${def.name} broke a tripwire in ${roundLabel(scn, h.round)}`,
         line: `${a.statement}`,
         detail: `Threshold: ${thresholdText(scn, a)}. Value: ${fmtVal(def, al.value)}. Decision affected: ${a.decision || 'not recorded'}. Owner: ${a.owner || 'no owner recorded'}.${a.recordedStatus ? ` The record said: "${a.recordedStatus}".` : ''}`,
         facts: a.facts, weight: al.kind === 'already' ? 3 : al.level === 'red' ? 6 : 5,
       });
     }
   }
-  // 3. Generic: the single most damaging reaction and event.
+  // The single most damaging agent action.
   let worst = null;
-  for (const h of s.history) for (const c of h.cards) {
-    const imp = (c.applied || []).reduce((a, ap) => a + impactOf(scn, ap), 0);
-    if (!worst || imp < worst.imp) worst = { imp, c, h };
-  }
-  if (worst && worst.imp < 0) {
-    const a = actorOf(scn, worst.c.actor);
-    out.push({ title: `${a.name} hurt more than expected`, line: `"${worst.c.quote}"`, detail: `${turnLabel(scn, worst.h.turn)}: ${(worst.c.applied || []).map((ap) => `${meterOf(scn, ap.id)?.name || ap.id} ${ap.delta > 0 ? '+' : ''}${fmtVal(meterOf(scn, ap.id) || { decimals: 1 }, ap.delta)}`).join(', ')}. ${worst.c.detail || ''}`, facts: worst.c.facts || [], weight: 4 });
+  for (const h of s.history) for (const a of h.actions) if (!worst || a.impact < worst.a.impact) worst = { a, h };
+  if (worst && worst.a.impact < 0) {
+    out.push({ title: `${worst.a.agentName} hurt more than expected`, line: `“${worst.a.quote}”`, detail: `${roundLabel(scn, worst.h.round)}: ${worst.a.headline}. ${worst.a.why}`, facts: worst.a.facts || [], weight: 4 });
   }
   for (const h of s.history) for (const e of h.events) {
     const imp = e.applied.reduce((a, ap) => a + impactOf(scn, ap), 0);
     if (imp < -0.02) out.push({ title: `${e.name}`, line: e.summary || '', detail: e.description || '', facts: e.facts, weight: 4 + Math.min(3, -imp * 20) });
   }
-  // 4. Generic: signal tripwires that never fired although events changed the world.
   for (const a of scn.assumptions.filter((x) => x.signal)) {
     const v = s.signals[a.signal];
     const fired = a.direction === 'above' ? v > a.threshold : v < a.threshold;
     const moved = v !== s.startSignals[a.signal];
     if (!fired && moved) out.push({ title: `The ${signalOf(scn, a.signal).name.toLowerCase()} tripwire never fired`, line: `It moved to ${fmtVal(signalOf(scn, a.signal), v)} but the rule waits for ${thresholdText(scn, a)}.`, detail: a.statement, facts: a.facts, weight: 3.5 });
   }
-  // 5. Generic: assumptions nobody owns.
   const unowned = scn.assumptions.filter((a) => !a.owner);
   if (unowned.length) out.push({ title: `${unowned.length} assumption${unowned.length > 1 ? 's have' : ' has'} no owner`, line: 'Nobody is charged with saying when it breaks.', detail: unowned.map((a) => a.statement).join(' · '), facts: unowned.flatMap((a) => a.facts), weight: 2 });
-
-  // Keep the three strongest, one per title.
   const seen = new Set();
   return out.sort((a, b) => b.weight - a.weight).filter((x) => (seen.has(x.title) ? false : seen.add(x.title))).slice(0, 3);
 }
@@ -155,16 +138,52 @@ function signalsToWatch(scn, s) {
 
 function decisionPoints(scn, s) {
   const out = (scn.decisionPoints || []).map((x) => ({ ...x, facts: x.facts || [] }));
-  for (const m of scn.moves) if (m.turns && !m.alternative && m.turns.length === 1) out.push({ when: turnLabel(scn, m.turns[0]), what: `Last chance to play "${m.name}".`, facts: m.facts });
   for (const h of s.history) {
     for (const al of h.alerts.filter((x) => x.assumption && x.kind === 'crossed')) {
       const a = scn.assumptions.find((x) => x.id === al.assumption);
-      out.push({ when: turnLabel(scn, h.turn), what: `Revisit ${a.decision || 'the linked decision'}: ${a.statement}`, facts: a.facts });
+      out.push({ when: roundLabel(scn, h.round), what: `Revisit ${a.decision || 'the linked decision'}: ${a.statement}`, facts: a.facts });
     }
-    for (const e of h.events) out.push({ when: `End of ${turnLabel(scn, h.turn)}`, what: `Be ready for: ${e.name}.`, facts: e.facts });
+    for (const e of h.events) out.push({ when: `End of ${roundLabel(scn, h.round)}`, what: `Be ready for: ${e.name}.`, facts: e.facts });
   }
+  // Cards that were on the table and passed over.
+  const chosen = new Set(s.played.map((p) => p.id));
+  const passed = new Map();
+  for (const h of s.history) for (const o of h.decision.options) if (!chosen.has(o.id) && !['hold', 'review'].includes(o.id) && !passed.has(o.id)) passed.set(o.id, { round: h.round, name: o.name });
+  for (const [id, p] of [...passed].slice(0, 3)) out.push({ when: roundLabel(scn, p.round), what: `"${p.name}" was on the table and was not taken: decide who owns it now.`, facts: optionById(scn, id)?.facts || [] });
   const seen = new Set();
   return out.filter((x) => (seen.has(x.when + x.what) ? false : seen.add(x.when + x.what))).slice(0, 10);
+}
+
+// ------------------------------------------------------------------ summary
+export function buildSummary(scn, finalState, playerPath) {
+  const you = { path: playerPath, state: finalState, score: score(scn, finalState.meters) };
+  const found = searchPaths(scn);
+  let other;
+  if (!samePath(found.path, playerPath)) other = { label: 'Best path the search found', note: 'Every path through the option menus is simulated with the same rule-based agents; this is the one that ends with the highest score.', path: found.path };
+  else if (scn.proposedPath && !samePath(scn.proposedPath, playerPath)) other = { label: 'The move as proposed', note: 'Your path is the best the search found; compared with the proposal as written.', path: scn.proposedPath };
+  else other = { label: 'Holding course', note: 'Your path is the best the search found; compared with a game where you only make the opening decision and then hold course.', path: holdPath(scn) };
+  other.state = simulatePath(scn, other.path);
+  other.score = score(scn, other.state.meters);
+  other.names = other.path.map((id) => optionById(scn, id)?.name || id);
+  // Where the two paths first part ways, and what that changed.
+  const idx = other.path.findIndex((id, i) => id !== playerPath[i]);
+  const gaps = meterMoves(scn, you.state.meters, other.state.meters).filter((m) => Math.abs(m.impact) >= 0.02).sort((a, b) => b.impact - a.impact);
+  const divergence = idx >= 0 ? { round: roundLabel(scn, idx + 1), yours: optionById(scn, playerPath[idx])?.name || playerPath[idx], theirs: optionById(scn, other.path[idx])?.name || other.path[idx], better: gaps.filter((g) => g.impact > 0).slice(0, 3) } : null;
+
+  return {
+    you, other, divergence,
+    chain: biggestChain(scn, finalState),
+    winner: biggestWinner(scn, finalState),
+    surprises: surprises(scn, finalState),
+    signals: signalsToWatch(scn, finalState),
+    decisions: decisionPoints(scn, finalState),
+    formula: formulaText(scn),
+  };
+}
+
+export function formulaText(scn) {
+  const w = scn.meters.map((m) => `${m.name} ×${scn.scoring?.weights?.[m.id] ?? 1}`).join(', ');
+  return `Score = 100 × Σ(weight × n) ÷ Σ weight, where n = clamp((end value − red line) ÷ (healthy value − red line), 0, 1). Weights: ${w}.`;
 }
 
 export { band };

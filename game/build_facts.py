@@ -2,7 +2,7 @@
 """Build game/data/facts.json from the read-only Vireon CSVs in ../vireon-data/.
 
 Every number the game shows comes either from a fact produced here or from a
-documented game rule in game/js/rules.js. This script only reads the CSVs
+documented game rule in game/vireon_scenario.py. This script only reads the CSVs
 (standard library only) and never writes outside game/data/.
 
 Run:  python3 game/build_facts.py
@@ -492,6 +492,10 @@ add("inc.lti_americas_target", "Executive LTI vests when the Americas reach", 25
 G = "Pipeline and competitors"
 deals = read("us_pipeline_deals.csv")
 lost = [x for x in deals if x["outcome"] == "lost"]
+recent = [x for x in deals if x["closed_on"] >= "2025-11-24"]
+won12 = sum(1 for x in recent if x["outcome"] == "won")
+add("pipe.win_rate_12m", "US win rate, last 12 months (won / closed deals)", round(100.0 * won12 / len(recent), 1), "%",
+    "us_pipeline_deals.csv", "%d of %d closed deals since 2025-11-24." % (won12, len(recent)), G)
 
 
 def half(s):
@@ -553,6 +557,13 @@ add("hc.brno_latest", "Brno headcount (end Nov 2026, planned)", int(bn[-1]["head
 add("hc.brno_sep_fitters", "Brno separator fitters (current-week plan)", int(plan[-1]["separator_fitters_total"]),
     "fitters", "brno_assembly_hours_weekly.csv", "Down from %s." % brno[0]["separator_fitters_total"], G)
 
+tp = [r for r in hc if r["site"] == "Tampere"]
+add("hc.tampere_latest", "Tampere headcount (HQ, engineering and final assembly; end Nov 2026, planned)", int(tp[-1]["headcount_end_of_month"]),
+    "people", "headcount_monthly.csv", "Final assembly of pumps; the only other plant besides Brno.", G)
+usf = [r for r in hc if r["site"].startswith("US field service")]
+add("hc.us_service_latest", "US field service engineers (end Nov 2026, planned)", int(usf[-1]["headcount_end_of_month"]),
+    "people", "headcount_monthly.csv", "US hiring freeze since 2025-10-01; %d at the start of 2026." % int([r for r in usf if r["month"] == "2026-01"][0]["headcount_end_of_month"]), G)
+
 # ---------------------------------------------------------------- write
 os.makedirs(OUT_DIR, exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
@@ -600,7 +611,10 @@ SCN_DIR = os.path.join(HERE, "scenarios")
 os.makedirs(SCN_DIR, exist_ok=True)
 with open(os.path.join(SCN_DIR, "vireon.json"), "w", encoding="utf-8") as f:
     json.dump(scenario, f, indent=1, ensure_ascii=False)
-print("\nSCENARIO: wrote scenarios/vireon.json (%d meters, %d moves, %d actors, %d events, %d facts)."
-      % (len(scenario["meters"]), len(scenario["moves"]), len(scenario["actors"]), len(scenario["events"]), len(scenario["facts"])))
+print("\nSCENARIO: wrote scenarios/vireon.json (%d meters, %d agents, %d decisions, %d options, %d agent rules, %d world rules, %d events, %d facts)."
+      % (len(scenario["meters"]), len(scenario["agents"]), len(scenario["decisions"]), sum(len(d["options"]) for d in scenario["decisions"]),
+         sum(len(a["rules"]) for a in scenario["agents"]), len(scenario["worldRules"]), len(scenario["events"]), len(scenario["facts"])))
 print("  alignment by budget (original / rewritten): %s; orders slipping without / with Brno fix: %s; lost-on-price at end of Q3: %s%%"
       % (check["align"], check["slips"], check["lop_q3"]))
+print("  Tallgrass 3%% cut costs %.2f margin pts; Harbor Ridge +2 pts commission costs %.2f; Brno fix adds %.1f h/week in its first quarter."
+      % (-check["tall_cut"], -check["hr_demand"], check["fix_now"]))

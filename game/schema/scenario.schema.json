@@ -1,82 +1,80 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "scenario.schema.json",
-  "title": "Strategic Response Simulation scenario",
-  "description": "Everything about one company. The engine (js/core) is generic; js/core/validate.js fills defaults and reports friendly errors. See game/README.md for the condition language and examples.",
+  "title": "Six-agent Strategic Response Simulation scenario (schema v2)",
+  "description": "Everything about one company. The engine (js/core) is generic; js/core/validate.js fills defaults and reports friendly errors. A round is: the player decides, six agents act in a fixed order, deterministic code updates the meters, a new decision appears. See game/README.md.",
   "type": "object",
-  "required": ["company", "decision", "meters", "moves", "actors"],
+  "required": ["company", "decision", "meters", "agents", "decisions"],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 2 },
     "id": { "type": "string", "description": "Short id; derived from the company name if missing." },
     "company": {
       "type": "object", "required": ["name"],
       "properties": {
-        "name": { "type": "string" }, "industry": { "type": "string" }, "size": { "type": "string", "description": "Revenue and/or headcount, free text." },
-        "markets": { "type": ["array", "string"], "items": { "type": "string" }, "description": "Countries or markets (array, or comma-separated string)." },
-        "description": { "type": "string" }
+        "name": { "type": "string" }, "industry": { "type": "string" }, "size": { "type": "string" },
+        "markets": { "type": ["array", "string"], "items": { "type": "string" } }, "description": { "type": "string" }
       }
     },
     "decision": {
-      "type": "object", "required": ["question"],
+      "type": "object",
+      "description": "The frame of the game. The opening question and options live in decisions[] (the one with round: 1).",
       "properties": {
-        "question": { "type": "string", "description": "The decision as a question." },
-        "move": { "type": "string", "description": "The strategic move being tested." },
-        "context": { "type": "string" },
-        "alternatives": {
-          "type": "array", "minItems": 2, "maxItems": 4,
-          "items": { "type": "object", "required": ["name"], "properties": {
-            "id": { "type": "string" }, "name": { "type": "string" }, "summary": { "type": "string" },
-            "moveId": { "type": "string", "description": "The move that chooses this alternative (its effects apply when chosen)." } } }
-        },
-        "horizon": { "type": "string" },
-        "turns": { "type": "integer", "minimum": 1, "maximum": 8, "default": 3 },
-        "turnLabels": { "type": "array", "items": { "type": "string" }, "description": "e.g. [\"Q1\", \"Q2\", \"Q3\"]; default Round 1..n" },
-        "turnNotes": { "type": "array", "items": { "type": "string" } },
-        "movesPerTurn": { "type": "integer", "minimum": 0, "default": 2, "description": "Moves allowed per turn besides the decision." },
-        "chooseInTurn": { "type": "integer", "minimum": 1, "default": 1, "description": "Turn in which one alternative must be chosen." }
+        "question": { "type": "string" }, "move": { "type": "string", "description": "The strategic move being tested." }, "context": { "type": "string" }, "horizon": { "type": "string" },
+        "rounds": { "type": "integer", "minimum": 2, "maximum": 6, "default": 3, "description": "3 or 4 work best." },
+        "roundLabels": { "type": "array", "items": { "type": "string" }, "description": "e.g. [\"Q1\", \"Q2\", \"Q3\"]; default Round 1..n" },
+        "roundNotes": { "type": "array", "items": { "type": "string" } }
       }
     },
-    "meters": {
-      "type": "array", "minItems": 1, "maxItems": 8, "description": "3-6 recommended.",
-      "items": { "$ref": "#/$defs/meter" }
-    },
+    "meters": { "type": "array", "minItems": 1, "maxItems": 8, "description": "3-7 recommended.", "items": { "$ref": "#/$defs/meter" } },
     "signals": {
-      "type": "array", "description": "Watched indicators that are not scored (e.g. a prediction market). Assumptions can link to them.",
+      "type": "array", "description": "Watched indicators that are not scored (e.g. a prediction market). Assumptions can link to them; levers and events can set them.",
       "items": { "type": "object", "required": ["id", "start"], "properties": {
         "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "unit": { "type": "string" }, "decimals": { "type": "integer" },
         "start": { "type": "number" }, "explanation": { "type": "string" }, "facts": { "$ref": "#/$defs/factIds" } } }
     },
-    "moves": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/move" } },
-    "actors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/actor" } },
+    "agents": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "description": "Exactly six, one per category (competitors, legislation, customers, employees, sales, operations). They act in this fixed order; the id is the category.",
+      "items": { "$ref": "#/$defs/agent" }
+    },
+    "decisions": {
+      "type": "array", "minItems": 1,
+      "description": "The opening decision (round: 1) and the menus offered later. The engine picks the open decision with the highest priority; within it, only options whose 'requires' holds are offered, most urgent first, at most four.",
+      "items": { "$ref": "#/$defs/decision" }
+    },
+    "worldRules": {
+      "type": "array", "description": "Deterministic knock-ons applied in the world update after all agents acted (e.g. finance tightens approvals after discounting).",
+      "items": { "type": "object", "required": ["effects"], "properties": {
+        "id": { "$ref": "#/$defs/id" }, "when": { "$ref": "#/$defs/condition" }, "label": { "type": "string", "description": "Short, shown in the domino chain." }, "text": { "type": "string" },
+        "reactsTo": { "type": "array", "items": { "type": "string" } }, "sets": { "$ref": "#/$defs/flags" },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }, "facts": { "$ref": "#/$defs/factIds" } } }
+    },
     "assumptions": {
-      "type": "array", "description": "Assumptions and their tripwires. Crossing a threshold raises an alert naming the decision and owner.",
+      "type": "array", "description": "Tripwires. Crossing a threshold raises an alert naming the decision and owner.",
       "items": { "type": "object", "required": ["statement", "threshold"], "properties": {
-        "id": { "$ref": "#/$defs/id" }, "statement": { "type": "string" }, "owner": { "type": "string", "description": "Empty = no owner (reported as a finding)." },
-        "meter": { "type": "string", "description": "Linked meter id (or use signal)." }, "signal": { "type": "string" },
-        "threshold": { "type": "number" }, "direction": { "enum": ["below", "above"], "description": "Breached when the value goes below/above the threshold. Default from the meter's direction." },
-        "decision": { "type": "string", "description": "The decision this assumption supports." },
-        "recordedStatus": { "type": "string", "description": "What the decision record currently says (shown in the alert)." },
-        "facts": { "$ref": "#/$defs/factIds" } } }
+        "id": { "$ref": "#/$defs/id" }, "statement": { "type": "string" }, "owner": { "type": "string" },
+        "meter": { "type": "string" }, "signal": { "type": "string" },
+        "threshold": { "type": "number" }, "direction": { "enum": ["below", "above"] },
+        "decision": { "type": "string" }, "recordedStatus": { "type": "string" }, "facts": { "$ref": "#/$defs/factIds" } } }
     },
     "events": {
-      "type": "array",
-      "items": { "type": "object", "required": ["name", "turn"], "properties": {
+      "type": "array", "description": "News at the start of a round (phase start) or surprises after the world update (phase end).",
+      "items": { "type": "object", "required": ["name", "round"], "properties": {
         "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
-        "turn": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "random" }], "description": "\"random\" picks a turn deterministically from the scenario and event ids." },
-        "phase": { "enum": ["start", "end"], "default": "end", "description": "start = before the moves (news), end = after the reactions (surprise)." },
+        "round": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "random" }] },
+        "phase": { "enum": ["start", "end"], "default": "end" },
         "when": { "$ref": "#/$defs/condition" }, "summary": { "type": "string" }, "description": { "type": "string" },
         "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }, "sets": { "$ref": "#/$defs/flags" }, "facts": { "$ref": "#/$defs/factIds" } } }
     },
     "facts": {
-      "type": "array", "description": "Source data used by ⓘ popovers and the fact drawer.",
+      "type": "array", "description": "Source data used by ⓘ popovers, the fact drawer and each agent's private information.",
       "items": { "type": "object", "required": ["id", "label", "value"], "properties": {
         "id": { "$ref": "#/$defs/id" }, "label": { "type": "string" }, "value": {}, "unit": { "type": "string" },
-        "source": { "type": "string", "description": "Free text: file, system, person." }, "note": { "type": "string" }, "group": { "type": "string" } } }
+        "source": { "type": "string" }, "note": { "type": "string" }, "group": { "type": "string" } } }
     },
-    "scoring": { "type": "object", "properties": { "weights": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 }, "description": "Weight per meter id (default 1)." } } },
-    "settings": { "type": "object", "properties": { "genericReactions": { "type": "boolean", "default": true, "description": "Use the generic reaction templates for actors without a matching rule." } } },
+    "scoring": { "type": "object", "properties": { "weights": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } } } },
     "initialFlags": { "$ref": "#/$defs/flags" },
-    "proposedPath": { "type": "array", "items": { "type": "array", "items": { "type": "string" } }, "description": "Move ids per turn for 'Play as proposed'." },
+    "proposedPath": { "type": "array", "items": { "type": "string" }, "description": "One option id per round for 'Play as proposed'." },
     "insights": {
       "type": "array", "description": "Scenario-specific 'things you didn't see coming', shown when 'when' holds at the end.",
       "items": { "type": "object", "required": ["title"], "properties": {
@@ -94,73 +92,111 @@
     "meter": {
       "type": "object", "required": ["id", "name", "start", "min", "max"],
       "properties": {
-        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "icon": { "type": "string", "description": "Icon name from js/ui/icons.js." },
-        "role": { "enum": ["customer", "market", "finance", "cash", "operations", "people", "growth"], "description": "Lets generic reactions find the meter an actor type cares about." },
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "icon": { "type": "string" },
+        "role": { "enum": ["customer", "market", "finance", "cash", "operations", "people", "growth"], "description": "Lets the generic agent behaviour find the meter an agent cares about." },
         "unit": { "type": "string" }, "decimals": { "type": "integer" },
         "start": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" },
-        "red": { "type": "number", "description": "Red line (worse than this = red)." },
-        "amber": { "type": "number", "description": "Amber line; default = tightest linked assumption threshold." },
-        "good": { "type": "number", "description": "Healthy end value (full score)." },
-        "higherIsBetter": { "type": "boolean", "default": true },
+        "red": { "type": "number" }, "amber": { "type": "number" }, "good": { "type": "number" }, "higherIsBetter": { "type": "boolean", "default": true },
         "explanation": { "type": "string" }, "why": { "type": "string" }, "formula": { "type": "string" }, "facts": { "$ref": "#/$defs/factIds" }
       }
     },
     "effect": {
       "type": "object",
-      "description": "Changes one meter or signal. Exactly one of delta/set. Within one phase, all 'set' effects apply before deltas.",
+      "description": "Changes one meter or signal. Exactly one of delta/set. Within one batch all 'set' effects apply before deltas.",
       "properties": {
-        "meter": { "type": "string" }, "signal": { "type": "string" },
-        "delta": { "type": "number" }, "set": { "type": "number" },
-        "when": { "$ref": "#/$defs/condition" },
-        "delay": { "type": "integer", "minimum": 1, "description": "Apply this many turns later ('when' is tested then)." },
-        "actor": { "type": "string", "description": "Show this effect on that actor's card." },
+        "meter": { "type": "string" }, "signal": { "type": "string" }, "delta": { "type": "number" }, "set": { "type": "number" },
+        "when": { "$ref": "#/$defs/condition" }, "delay": { "type": "integer", "minimum": 1, "description": "Apply this many rounds later ('when' is tested then)." },
         "label": { "type": "string" }, "facts": { "$ref": "#/$defs/factIds" }
       }
     },
-    "move": {
-      "type": "object", "required": ["id", "name"],
+    "agent": {
+      "type": "object", "required": ["category", "objective", "levers"],
       "properties": {
-        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
-        "category": { "enum": ["decision", "pricing", "growth", "service", "operations", "people", "partner", "cost", "other"], "description": "Decides which generic reactions it triggers." },
-        "icon": { "type": "string" }, "cost": { "type": "string" }, "summary": { "type": "string", "description": "One line, max ~12 words." }, "description": { "type": "string" },
-        "alternative": { "type": "string", "description": "Alternative id this move chooses (set automatically from decision.alternatives[].moveId)." },
-        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
-        "ongoing": { "type": "array", "items": { "$ref": "#/$defs/effect" }, "description": "Applied in every later turn." },
-        "sets": { "$ref": "#/$defs/flags" },
-        "turns": { "type": "array", "items": { "type": "integer" }, "description": "Only playable in these turns." },
-        "once": { "type": "boolean" }, "excludes": { "type": "array", "items": { "type": "string" } },
-        "requires": { "$ref": "#/$defs/condition" }, "requiresHint": { "type": "string" },
-        "facts": { "$ref": "#/$defs/factIds" }
+        "id": { "enum": ["competitors", "legislation", "customers", "employees", "sales", "operations"], "description": "Same as category." },
+        "category": { "enum": ["competitors", "legislation", "customers", "employees", "sales", "operations"] },
+        "name": { "type": "string", "description": "The scenario's name for this agent, e.g. \"Tallgrass, Keelson & Bramwell\"." },
+        "short": { "type": "string", "description": "Shorter name for the seat on the table." },
+        "icon": { "type": "string" },
+        "objective": { "type": "string", "description": "One sentence: what it wants. It acts on this even when it hurts the player." },
+        "cares": {
+          "type": "array", "description": "Weighted meters. The agent's mood (score) = 100 × Σ weight × n ÷ Σ weight, n = how good the meter is for the player (0..1), mirrored when wants is 'down'.",
+          "items": { "type": "object", "required": ["meter", "weight"], "properties": { "meter": { "type": "string" }, "weight": { "type": "number", "minimum": 0 }, "wants": { "enum": ["up", "down"], "default": "up" } } }
+        },
+        "private": {
+          "type": "object", "description": "The ONLY company knowledge a live-AI agent gets, besides the state, the player's decision and the actions already taken this round.",
+          "properties": { "facts": { "$ref": "#/$defs/factIds" }, "notes": { "type": "array", "items": { "type": "string" } } }
+        },
+        "levers": { "type": "array", "items": { "$ref": "#/$defs/lever" } },
+        "rules": {
+          "type": "array", "description": "Rule table for rule-based mode. The first rule whose 'when' holds is the agent's action; if none holds, a generic template for the category is used.",
+          "items": { "$ref": "#/$defs/rule" }
+        }
       }
     },
-    "actor": {
-      "type": "object", "required": ["id", "name", "type"],
+    "lever": {
+      "type": "object", "required": ["id", "name"],
       "properties": {
-        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
-        "type": { "enum": ["competitor", "customer", "regulator", "partner", "employees", "sales", "operations", "finance", "other"] },
-        "side": { "enum": ["inside", "outside"] }, "goal": { "type": "string" }, "cares": { "type": "string" },
-        "levers": { "type": "array", "items": { "type": "string" } },
-        "watches": { "type": "string", "description": "Meter id this actor watches (default: by type and meter role)." },
-        "generic": { "type": "boolean", "description": "false = never use generic templates for this actor." },
-        "reactions": {
-          "type": "array", "description": "Scenario rules; the first whose 'when' holds produces this actor's card.",
-          "items": { "type": "object", "required": ["quote"], "properties": {
-            "when": { "$ref": "#/$defs/condition" }, "quote": { "type": "string", "description": "One line, max ~12 words." },
-            "detail": { "type": "string" }, "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }, "facts": { "$ref": "#/$defs/factIds" } } }
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string", "description": "Vocabulary for generic behaviour. competitors: undercut match leadtime poach copy · legislation: tariff local_content approvals investigation delay · customers: price_protection discount_demand switch follow_leader delay_orders · employees: resign move_teams slow_down rumours refuse_relocation · sales: discount chase_market ignore_market sandbag · operations: reallocate refuse_load delay_shipments cut_service · any: hold." },
+        "name": { "type": "string" }, "summary": { "type": "string" },
+        "headline": { "type": "string" }, "quote": { "type": "string" }, "why": { "type": "string" }, "chain": { "type": "string", "description": "Short label for the domino chain." },
+        "effects": {
+          "type": "array", "description": "The meters this lever may touch and the limits enforced in code for every mode (rules, templates, live AI).",
+          "items": { "type": "object", "required": ["meter"], "properties": { "meter": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" }, "delta": { "type": "number", "description": "Default effect used by generic templates (size 1)." } } }
         },
+        "sets": { "$ref": "#/$defs/flags" },
+        "signals": { "type": "array", "items": { "type": "object", "required": ["signal"], "properties": { "signal": { "type": "string" }, "set": { "type": "number" }, "delta": { "type": "number" } } } }
+      }
+    },
+    "rule": {
+      "type": "object", "required": ["lever"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "when": { "$ref": "#/$defs/condition" }, "lever": { "type": "string" },
+        "headline": { "type": "string", "description": "At most 12 words." }, "quote": { "type": "string", "description": "One sentence, in character." }, "why": { "type": "string", "description": "One sentence: why it benefits the agent." },
+        "chain": { "type": "string" },
+        "effects": { "type": "array", "items": { "type": "object", "required": ["meter", "delta"], "properties": { "meter": { "type": "string" }, "delta": { "type": "number" }, "label": { "type": "string" } } } },
+        "reactsTo": { "type": "array", "items": { "type": "string" }, "description": "\"player\" and/or agents that acted earlier in the same round." },
+        "facts": { "$ref": "#/$defs/factIds" }, "confidence": { "type": "number" }
+      }
+    },
+    "decision": {
+      "type": "object", "required": ["question", "options"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "question": { "type": "string", "description": "May contain {round}." }, "context": { "type": "string" },
+        "round": { "oneOf": [{ "type": "integer" }, { "type": "array", "items": { "type": "integer" } }], "description": "Rounds in which it can be offered." },
+        "when": { "$ref": "#/$defs/condition" }, "priority": { "type": "number" }, "once": { "type": "boolean", "default": true },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } }
+      }
+    },
+    "option": {
+      "type": "object", "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "category": { "enum": ["decision", "pricing", "growth", "service", "operations", "people", "partner", "cost", "hold", "other"] },
+        "icon": { "type": "string" }, "cost": { "type": "string" }, "summary": { "type": "string", "description": "One line." }, "description": { "type": "string" },
+        "alternative": { "type": "string", "description": "Marks an opening option; its id is what {alternative:…} conditions test." },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }, "ongoing": { "type": "array", "items": { "$ref": "#/$defs/effect" }, "description": "Applied at the start of every later round." },
+        "sets": { "$ref": "#/$defs/flags" }, "once": { "type": "boolean" },
+        "requires": { "$ref": "#/$defs/condition", "description": "The card only exists when this holds." },
+        "priority": { "type": "number", "description": "Urgency; the four most urgent cards are offered." },
+        "boost": { "type": "array", "items": { "type": "object", "properties": { "when": { "$ref": "#/$defs/condition" }, "add": { "type": "number" } } }, "description": "Extra urgency when an agent just acted (e.g. {agentLast:'sales', lever:'chase_market'})." },
+        "fallback": { "type": "boolean", "description": "Always keeps a seat on the menu (hold course)." },
+        "pushback": { "type": "array", "items": { "type": "string" }, "description": "Agents likely to push back (shown in ⓘ; exact outcomes are never shown)." },
+        "pushbackWhy": { "type": "object", "additionalProperties": { "type": "string" } },
         "facts": { "$ref": "#/$defs/factIds" }
       }
     },
     "condition": {
       "type": "object",
-      "description": "{all:[…]} {any:[…]} {not:c} {flag:k} {flag:k,is:v} {played:id} {playedNow:id} {playedBefore:id} {notPlayed:id} {turn:n} {turnAtLeast:n} {turnAtMost:n} {meter:id,below:x} {meter:id,above:x} {signal:id,below|above:x} {alternative:id} {event:id} {alerted:assumptionId}",
+      "description": "{all:[…]} {any:[…]} {not:c} {flag:k} {flag:k,is:v} {played:id} {playedNow:id} {playedBefore:id} {notPlayed:id} {round:n} {roundAtLeast:n} {roundAtMost:n} {meter:id,below|above:x} {signal:id,below|above:x} {alternative:id} {event:id} {alerted:assumptionId} {agent:id,lever?,hurt?} {agentLast:id,lever?,hurt?} {agentEver:id,lever?,hurt?}",
       "properties": {
         "all": { "type": "array", "items": { "$ref": "#/$defs/condition" } }, "any": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
         "not": { "$ref": "#/$defs/condition" }, "flag": { "type": "string" }, "is": {},
         "played": { "type": "string" }, "playedNow": { "type": "string" }, "playedBefore": { "type": "string" }, "notPlayed": { "type": "string" },
-        "turn": { "type": "integer" }, "turnAtLeast": { "type": "integer" }, "turnAtMost": { "type": "integer" },
+        "round": { "type": "integer" }, "roundAtLeast": { "type": "integer" }, "roundAtMost": { "type": "integer" },
         "meter": { "type": "string" }, "signal": { "type": "string" }, "below": { "type": "number" }, "above": { "type": "number" },
-        "alternative": { "type": "string" }, "event": { "type": "string" }, "alerted": { "type": "string" }
+        "alternative": { "type": "string" }, "event": { "type": "string" }, "alerted": { "type": "string" },
+        "agent": { "type": "string" }, "agentLast": { "type": "string" }, "agentEver": { "type": "string" },
+        "lever": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }, "hurt": { "type": "boolean" }
       },
       "additionalProperties": false
     }

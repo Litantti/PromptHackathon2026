@@ -1,24 +1,26 @@
 // ui/wizard.js: "Set up your own company" in eight short steps. Drafts autosave to localStorage.
 import {
-  newDraft, buildScenarioFromDraft, validateStep, defaultAssumptions, moveEffectsPreview, stepsToEffects, parseFactsCsv,
-  METER_TEMPLATES, ACTOR_TEMPLATES, MOVE_TEMPLATES, EVENT_TEMPLATES, ALT_PROFILES, slug,
+  newDraft, buildScenarioFromDraft, validateStep, defaultAssumptions, moveEffectsPreview, stepsToEffects, parseFactsCsv, resolveCare,
+  ALT_PROFILES, AGENT_TEMPLATES, slug,
 } from '../wizard/model.js';
-import { normalizeScenario } from '../core/validate.js';
-import { ACTOR_TYPES, MOVE_CATEGORIES, METER_ROLES } from '../core/templates.js';
+import { normalizeScenario, METER_ROLES } from '../core/validate.js';
+import { CATEGORIES, AGENT_IDS } from '../core/agents.js';
 import { $, $$, esc, store, toast, download, pickFile, signed } from './dom.js';
-import { icon, ACTOR_TYPE_ICON, CATEGORY_ICON } from './icons.js';
+import { icon, AGENT_ICON, CATEGORY_ICON } from './icons.js';
 import { infoBtn } from './info.js';
 
-const KEY = 'srs.wizardDraft.v1';
-const STEPS = ['Company', 'Decision', 'Meters', 'Actors', 'Moves', 'Tripwires', 'Events', 'Review'];
+export const WIZARD_KEY = 'srs.wizardDraft.v2';
+const KEY = WIZARD_KEY;
+const MOVE_CATEGORIES = ['pricing', 'growth', 'service', 'operations', 'people', 'partner', 'cost', 'other'];
+const STEPS = ['Company', 'Decision', 'Meters', 'Six agents', 'Later cards', 'Tripwires', 'Events', 'Review'];
 const STEP_HELP = [
   'Who is playing. Only the name is required.',
-  'The move you want to test and its alternatives. The first turn starts with this choice.',
+  'The move you want to test and its alternatives. Round 1 starts with this choice; later rounds offer new cards.',
   'What you will watch. Pick 3 to 6. Red line = where it hurts; amber = where you would revisit the decision.',
-  'Who will respond: outside (competitors, customers, regulators, partners) and inside (employees, sales, operations, finance).',
-  'What the team can do each turn besides the decision. Effects come from the templates; edit them if you know better.',
+  'Fill the six agents. Each acts in its own interest after your decision: three outside (competitors, legislation, customers), three inside (employees, sales teams, operations).',
+  'The cards offered after round 1. A card moves up the menu when the agent it answers has just hurt you. Effects come from templates; edit them if you know better.',
   'The assumptions your plan rests on. When a meter crosses one, an alert names the decision it breaks and its owner.',
-  'Surprises that hit at the end of a turn. "Random" picks a turn deterministically.',
+  'Surprises that hit at the end of a round. "Random" picks a round deterministically.',
   'Check, export, and start.',
 ];
 
@@ -84,11 +86,10 @@ function step2() {
     ${field('The decision, as a question', 'decision.question', { req: true, wide: true, help: 'What the leadership team must decide.', ph: 'Should we enter Germany next year?' })}
     ${field('The move being tested', 'decision.move', { wide: true, help: 'The proposal on the table, in one line.', ph: 'Launch in Germany with a local sales team' })}
     ${field('Time horizon', 'decision.horizon', { help: 'e.g. "2027" or "Next 12 months".' })}
-    ${field('Number of turns', 'decision.turns', { numeric: true, help: 'Each turn is one round of moves and reactions. 3 is a good default.' })}
-    ${field('Turn labels', 'decision.turnLabels', { help: 'Comma-separated, e.g. "Q1, Q2, Q3". Empty = Round 1, Round 2…', ph: 'Q1 2027, Q2 2027, Q3 2027' })}
-    ${field('Moves per turn', 'decision.movesPerTurn', { numeric: true, help: 'How many moves the team may make each turn besides the decision.' })}
+    ${field('Number of rounds', 'decision.rounds', { numeric: true, help: 'Each round is one decision followed by six agent reactions. 3 or 4 work best.' })}
+    ${field('Round labels', 'decision.roundLabels', { help: 'Comma-separated, e.g. "Q1, Q2, Q3". Empty = Round 1, Round 2…', ph: 'Q1 2027, Q2 2027, Q3 2027' })}
   </div>
-  <h3 class="wz-sub">Alternatives (2–4) ${infoBtn({ title: 'Alternatives', what: 'The options for the decision. The team picks one in the first turn. The effect template gives each a sensible default; choose "Custom" to set effects yourself in the Moves step later.' })}</h3>
+  <h3 class="wz-sub">Alternatives (2–4) ${infoBtn({ title: 'Alternatives', what: 'The options for the opening decision. The team picks one in round 1. The effect template gives each a sensible default; choose "Custom" for no default effects.' })}</h3>
   ${errFor('decision.alternatives')}
   <div class="alts">${alts.map((a, i) => `<div class="alt-row">
       ${field(`Option ${i + 1}`, `decision.alternatives.${i}.name`, { ph: 'Name' })}
@@ -109,31 +110,62 @@ function step3() {
         ${field('Min', `meters.${i}.min`, { numeric: true, help: 'Bottom of the bar.' })}${field('Max', `meters.${i}.max`, { numeric: true, help: 'Top of the bar.' })}
         ${field('Weight', `meters.${i}.weight`, { numeric: true, help: 'Importance in the final score (default 1).' })}
         ${select('Direction', `meters.${i}.higherIsBetter`, [['true', 'Higher is better'], ['false', 'Lower is better']])}
-        ${select('Kind', `meters.${i}.role`, METER_ROLES.map((r) => [r, r]), { help: 'Tells the generic reactions which actors care about this meter.' })}
+        ${select('Kind', `meters.${i}.role`, METER_ROLES.map((r) => [r, r]), { help: 'Lets the generic agent behaviour find the meter an agent cares about.' })}
       </div>`}</div>`).join('')}</div>
     <button type="button" class="ghost" data-act="add-meter">${icon('plus')} Add a custom meter</button>`;
 }
+function careRows(i, a) {
+  const ms = liveMeters();
+  const rows = (a.cares || []).map((c, j) => {
+    const cur = resolveCare(ms, c) || '';
+    return `<div class="care-row">
+      <label class="care-meter"><span class="sr-only">Meter</span><select data-path="agents.${i}.cares.${j}.meter" data-rerender="1" aria-label="Meter it cares about">${ms.map((m) => `<option value="${esc(m.id)}" ${m.id === cur ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+      <label class="care-w"><span class="sr-only">Weight</span><input type="text" inputmode="decimal" data-path="agents.${i}.cares.${j}.weight" data-num="1" value="${esc(c.weight ?? '')}" aria-label="Weight"></label>
+      <label class="care-d"><span class="sr-only">Wants</span><select data-path="agents.${i}.cares.${j}.wants" data-rerender="1" aria-label="Wants it to go"><option value="up" ${c.wants !== 'down' ? 'selected' : ''}>wants it up</option><option value="down" ${c.wants === 'down' ? 'selected' : ''}>wants it down</option></select></label>
+      <button type="button" class="iconbtn danger" data-act="del-care" data-i="${i}" data-j="${j}" aria-label="Remove">${icon('trash')}</button>
+      ${errFor(`agents.${i}.cares.${j}.weight`)}</div>`;
+  }).join('');
+  return `<div class="cares">${rows || '<p class="hint">Nothing yet: the mood will stay at 50.</p>'}<button type="button" class="ghost small" data-act="add-care" data-i="${i}">${icon('plus')} Add a meter it cares about</button></div>`;
+}
+function leverRows(i, a) {
+  const ms = liveMeters();
+  return `<div class="levers">${(a.levers || []).map((l, j) => `<div class="lever-row ${l.on === false ? 'off' : ''}">
+      <div class="lv-head">${toggleBox(`agents.${i}.levers.${j}.on`, l.on !== false, '')}<b>${esc(l.name || l.kind)}</b><span class="tag">${esc(l.kind)}</span></div>
+      ${l.on === false ? '' : `${field('Name', `agents.${i}.levers.${j}.name`)}<div class="chips">${effectChips(moveEffectsPreview(ms, l))}</div>${effectEditor(`agents.${i}.levers.${j}`, l)}`}
+    </div>`).join('')}${errFor(`agents.${i}.levers`)}</div>`;
+}
 function step4() {
-  return `${errFor('actors')}<div class="cardgrid">${W.draft.actors.map((a, i) => `<div class="wcard ${a.on === false ? 'off' : ''}">
-      <div class="wc-head">${icon(ACTOR_TYPE_ICON[a.type] || 'dot')}<b>${esc(a.name || 'New actor')}</b><span class="tag">${esc(a.type)}</span>${toggleBox(`actors.${i}.on`, a.on !== false, 'Use')}</div>
-      ${a.on === false ? '' : `<div class="fgrid small">
-        ${field('Name', `actors.${i}.name`, { help: 'Use real names: "Kostbar", "Our 12 key accounts", "Works council".' })}
-        ${field('Goal', `actors.${i}.goal`, { help: 'What they want. Used in their reactions.' })}
-        ${field('Cares about', `actors.${i}.cares`)}${field('Levers', `actors.${i}.levers`, { help: 'What they can do, comma-separated.' })}
-        ${select('Type', `actors.${i}.type`, ACTOR_TYPES.map((t) => [t, t]), { help: 'Decides which generic reactions this actor uses.' })}
-      </div>`}</div>`).join('')}</div>
-    <button type="button" class="ghost" data-act="add-actor">${icon('plus')} Add an actor</button>`;
+  return `<p class="hint">Exactly six agents, one per slot. Use real names: "Tallgrass", "Our 12 key accounts", "Works council". The templates give sensible objectives and levers.</p>
+    <div class="agentgrid">${W.draft.agents.map((a, i) => {
+      const cat = CATEGORIES.find((c) => c.id === a.category);
+      return `<div class="wcard agentcard ${esc(cat.side)}">
+        <div class="wc-head">${icon(AGENT_ICON[a.category])}<b>${esc(cat.label)}</b><span class="tag">${esc(cat.side)}</span>${infoBtn({ title: cat.label, what: cat.help })}
+          <button type="button" class="ghost small" data-act="reset-agent" data-i="${i}" title="Reset this agent to its template">Reset</button></div>
+        <div class="fgrid small">
+          ${field('Name', `agents.${i}.name`, { help: 'Who exactly this is in your company\'s world.' })}
+          ${field('Objective', `agents.${i}.objective`, { wide: true, help: 'One sentence. The agent picks the action that best serves this, even when it hurts you.' })}
+          ${field('What it can see (one line each)', `agents.${i}.notes`, { wide: true, rows: 2, help: 'Private information only this agent knows. In live AI mode it is the only company knowledge the agent gets, plus the state and the actions before it.' })}
+          ${field('Fact ids it can use (comma-separated)', `agents.${i}.factIds`, { wide: true, help: 'Optional: ids from the facts you import in the last step.', ph: 'e.g. churn_2026, rival_price_gap' })}
+        </div>
+        <h4 class="wz-mini">Cares about ${infoBtn({ title: 'Cares about', what: 'Weighted meters. The mood meter on the table is 100 × the weighted average of how good each meter is for this agent. Rivals want your win rate down; your own people want morale up.' })}</h4>
+        ${careRows(i, a)}
+        <h4 class="wz-mini">Levers ${infoBtn({ title: 'Levers', what: 'What the agent can do. Each lever moves its meters by at most 2.5× the effect shown (that is the limit enforced in code, also for live AI).' })}</h4>
+        ${leverRows(i, a)}
+        ${errFor(`agents.${i}.name`)}${errFor(`agents.${i}.objective`)}
+      </div>`;
+    }).join('')}</div>`;
 }
 function step5() {
   const ms = liveMeters();
   return `${errFor('moves')}<div class="cardgrid">${W.draft.moves.map((m, i) => `<div class="wcard ${m.on === false ? 'off' : ''}">
-      <div class="wc-head">${icon(m.icon || CATEGORY_ICON[m.category] || 'dot')}<b>${esc(m.name || 'New move')}</b><span class="tag">${esc(m.category)}</span>${toggleBox(`moves.${i}.on`, m.on !== false, 'Use')}</div>
+      <div class="wc-head">${icon(m.icon || CATEGORY_ICON[m.category] || 'dot')}<b>${esc(m.name || 'New card')}</b><span class="tag">${esc(m.category)}</span>${toggleBox(`moves.${i}.on`, m.on !== false, 'Use')}</div>
       ${m.on === false ? `<p class="hint">${esc(m.summary || '')}</p>` : `<div class="fgrid small">
         ${field('Name', `moves.${i}.name`)}${field('Cost', `moves.${i}.cost`, { help: 'Shown on the card, e.g. "EUR 2M" or "Customer goodwill".' })}
         ${field('One line', `moves.${i}.summary`, { wide: true })}
-        ${select('Category', `moves.${i}.category`, MOVE_CATEGORIES.filter((c) => c !== 'decision').map((c) => [c, c]), { help: 'Decides which actors react to it.' })}
+        ${select('Category', `moves.${i}.category`, MOVE_CATEGORIES.map((c) => [c, c]), { help: 'Used for the likely push-back shown in the card\'s ⓘ.' })}
+        ${select('Answers', `moves.${i}.answers`, [['', 'No one in particular'], ...CATEGORIES.map((c) => [c.id, c.label])], { help: 'The card moves up the menu when this agent hurt you in the previous round.' })}
       </div><div class="chips">${effectChips(moveEffectsPreview(ms, m).concat(m.deltas ? [] : stepsToEffects(ms, m.later, { delay: 1 })))}</div>${effectEditor(`moves.${i}`, m)}`}</div>`).join('')}</div>
-    <button type="button" class="ghost" data-act="add-move">${icon('plus')} Add a custom move</button>`;
+    <button type="button" class="ghost" data-act="add-move">${icon('plus')} Add a custom card</button>`;
 }
 function step6() {
   const ms = liveMeters();
@@ -150,11 +182,11 @@ function step6() {
 }
 function step7() {
   const ms = liveMeters();
-  const n = Number(W.draft.decision.turns) || 3;
+  const n = Number(W.draft.decision.rounds) || 3;
   return `<div class="cardgrid">${W.draft.events.map((e, i) => `<div class="wcard ${e.on === false ? 'off' : ''}">
       <div class="wc-head">${icon('news')}<b>${esc(e.name || 'New event')}</b>${toggleBox(`events.${i}.on`, e.on !== false, 'Use')}</div>
       ${e.on === false ? `<p class="hint">${esc(e.summary || '')}</p>` : `<div class="fgrid small">
-        ${field('Name', `events.${i}.name`)}${select('When', `events.${i}.turn`, [...Array.from({ length: n }, (_, t) => [String(t + 1), `End of turn ${t + 1}`]), ['random', 'Random turn']])}
+        ${field('Name', `events.${i}.name`)}${select('When', `events.${i}.turn`, [...Array.from({ length: n }, (_, t) => [String(t + 1), `End of round ${t + 1}`]), ['random', 'Random round']])}
         ${field('One line', `events.${i}.summary`, { wide: true })}
       </div><div class="chips">${effectChips(moveEffectsPreview(ms, e))}</div>${effectEditor(`events.${i}`, e)}`}</div>`).join('')}</div>
     <button type="button" class="ghost" data-act="add-event">${icon('plus')} Add an event</button>`;
@@ -167,10 +199,10 @@ function step8() {
   return `<div class="review">
     <div class="rv-grid">
       <div class="rv"><span class="rv-n">${esc(scn.company.name)}</span><span class="rv-l">${esc(scn.decision.question || 'No question yet')}</span></div>
-      <div class="rv"><span class="rv-n">${scn.decision.alternatives.length}</span><span class="rv-l">alternatives</span></div>
+      <div class="rv"><span class="rv-n">${scn.decisions[0].options.length}</span><span class="rv-l">alternatives</span></div>
       <div class="rv"><span class="rv-n">${count('meters')}</span><span class="rv-l">meters</span></div>
-      <div class="rv"><span class="rv-n">${count('actors')}</span><span class="rv-l">actors</span></div>
-      <div class="rv"><span class="rv-n">${count('moves') - scn.decision.alternatives.length}</span><span class="rv-l">moves</span></div>
+      <div class="rv"><span class="rv-n">${count('agents')}</span><span class="rv-l">agents</span></div>
+      <div class="rv"><span class="rv-n">${(scn.decisions[1]?.options.length || 1) - 1}</span><span class="rv-l">later cards</span></div>
       <div class="rv"><span class="rv-n">${count('assumptions')}</span><span class="rv-l">tripwires</span></div>
       <div class="rv"><span class="rv-n">${count('events')}</span><span class="rv-l">events</span></div>
       <div class="rv"><span class="rv-n">${(W.draft.facts || []).length}</span><span class="rv-l">imported facts</span></div>
@@ -251,8 +283,10 @@ function bind(root) {
     if (act === 'add-alt') d.decision.alternatives.push({ name: '', summary: '', profile: 'custom' });
     if (act === 'del-alt') d.decision.alternatives.splice(i, 1);
     if (act === 'add-meter') d.meters.push({ id: uniq('meter', d.meters), name: 'New meter', icon: 'gauge', role: 'growth', unit: '', start: 50, min: 0, max: 100, red: 30, amber: 40, good: 70, higherIsBetter: true, on: true });
-    if (act === 'add-actor') d.actors.push({ id: uniq('actor', d.actors), type: 'other', name: 'New actor', goal: '', cares: '', levers: '', on: true });
-    if (act === 'add-move') d.moves.push({ id: uniq('move', d.moves), category: 'other', icon: 'dot', name: 'New move', cost: '', summary: '', fx: {}, deltas: {}, on: true });
+    if (act === 'add-care') { const ag = d.agents[i]; ag.cares = ag.cares || []; ag.cares.push({ meter: liveMeters()[0]?.id, weight: 0.2, wants: 'up' }); }
+    if (act === 'del-care') d.agents[i].cares.splice(Number(b.dataset.j), 1);
+    if (act === 'reset-agent') { if (!confirm('Reset this agent to its template?')) return; const fresh = newDraft().agents.find((x) => x.category === d.agents[i].category); d.agents[i] = fresh; }
+    if (act === 'add-move') d.moves.push({ id: uniq('card', d.moves), category: 'other', icon: 'dot', name: 'New card', cost: '', summary: '', answers: '', fx: {}, deltas: {}, on: true });
     if (act === 'add-asm') d.assumptions.push({ meterId: liveMeters()[0]?.id, statement: '', owner: '', threshold: '' });
     if (act === 'del-asm') d.assumptions.splice(i, 1);
     if (act === 'add-event') d.events.push({ id: uniq('event', d.events), name: 'New event', turn: 2, summary: '', fx: {}, deltas: {}, on: true });

@@ -1544,6 +1544,15 @@
    "group": "Incentive plan 2027"
   },
   {
+   "id": "pipe.win_rate_12m",
+   "label": "US win rate, last 12 months (won / closed deals)",
+   "value": 40.6,
+   "unit": "%",
+   "source_file": "us_pipeline_deals.csv",
+   "note": "88 of 217 closed deals since 2025-11-24.",
+   "group": "Pipeline and competitors"
+  },
+  {
    "id": "pipe.2025h1",
    "label": "US lost deals 2025H1: price / lead time / total",
    "value": "12 / 9 / 50",
@@ -1748,6 +1757,24 @@
    "unit": "fitters",
    "source_file": "brno_assembly_hours_weekly.csv",
    "note": "Down from 26.",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.tampere_latest",
+   "label": "Tampere headcount (HQ, engineering and final assembly; end Nov 2026, planned)",
+   "value": 1147,
+   "unit": "people",
+   "source_file": "headcount_monthly.csv",
+   "note": "Final assembly of pumps; the only other plant besides Brno.",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.us_service_latest",
+   "label": "US field service engineers (end Nov 2026, planned)",
+   "value": 27,
+   "unit": "people",
+   "source_file": "headcount_monthly.csv",
+   "note": "US hiring freeze since 2025-10-01; 29 at the start of 2026.",
    "group": "Headcount"
   }
  ]
