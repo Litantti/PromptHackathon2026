@@ -539,8 +539,14 @@ function renderEvent(record) {
       <div class="ev-line">${esc(e.summary || '')}</div>
       <div class="chips">${e.applied.map((ap) => applyChip(scn, ap)).join('')}</div></div>`).join('') : '';
   if (record.signals.length) {
-    $('#signals').innerHTML = `<div class="signals"><div class="sig-title">Tripwires on watched signals ${infoBtn({ title: 'Watched signals', what: 'Indicators the plan said to watch, with the level at which to revisit the decision. They are not scored.' })}</div>
-      ${record.signals.map((x) => { const d = signalOf(scn, x.signal); return `<div class="sig ${x.fired ? 'fired' : ''}"><span class="sig-name">${esc(d.name)}</span><span class="sig-val">${esc(withUnit(x.value, d))}</span><span class="sig-rule">revisit ${esc(thresholdText(scn, scn.assumptions.find((a) => a.id === x.assumption)))}</span><span class="status">${x.fired ? 'FIRED' : 'quiet'}</span></div>`; }).join('')}</div>`;
+    $('#signals').innerHTML = `<div class="signals"><div class="sig-title">Tripwires on watched signals ${infoBtn({ title: 'Watched signals', what: 'Indicators the plan said to watch, with the level at which to revisit the decision. They are not scored.', lines: ['The coloured chip is the instrument\'s own reading (holding, weakened, not holding). The last column is the plan\'s tripwire: it can stay quiet while its own instrument already says "not holding".'] })}</div>
+      ${record.signals.map((x) => {
+    const d = signalOf(scn, x.signal);
+    const a = scn.assumptions.find((y) => y.id === x.assumption);
+    const gap = x.band === 'not holding' && !x.fired;
+    const bandChip = x.band ? `<span class="band ${x.band.replace(' ', '-')}" title="${esc(d.bands?.text || '')}">${esc(x.band)}</span>` : '<span></span>';
+    return `<div class="sig ${x.fired ? 'fired' : ''} ${gap ? 'gap' : ''}"><span class="sig-name">${esc(d.name)}</span><span class="sig-val">${esc(withUnit(x.value, d))}</span>${bandChip}<span class="sig-rule">revisit ${esc(thresholdText(scn, a))}</span><span class="status">${x.fired ? 'FIRED' : 'quiet'}</span>${gap ? `<span class="sig-gap">Its own instrument says not holding, but the tripwire waits for ${esc(thresholdText(scn, a))}.</span>` : ''}</div>`;
+  }).join('')}</div>`;
   } else $('#signals').innerHTML = '';
 }
 function addTimeline(record) {

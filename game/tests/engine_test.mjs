@@ -4,7 +4,7 @@
 import { normalizeScenario } from '../js/core/validate.js';
 import { createGame, playRound, beginRound, actFor, finishRound, currentDecision, validateChoice, score, simulatePath, isOver } from '../js/core/engine.js';
 import { normalizeAction, agentContext, AGENT_IDS } from '../js/core/agents.js';
-import { buildSummary, searchPaths } from '../js/core/summary.js';
+import { buildSummary, searchPaths, inWorld } from '../js/core/summary.js';
 import { buildScenarioFromDraft, newDraft } from '../js/wizard/model.js';
 
 const rd = typeof readFile === 'function' ? readFile : read;
@@ -120,6 +120,22 @@ check(sum.other.score.total > sum.you.score.total, 'the simulated alternative be
 check(sum.chain && sum.chain.links >= 1 && sum.chain.nodes.length >= 4, 'summary names a chain reaction that hurt');
 check(sum.winner.top && sum.winner.top.gain > 0, 'summary names the agent that gained most');
 check(sum.surprises.length === 3 && sum.signals.length >= 6 && sum.decisions.length >= 4 && sum.divergence, 'summary has surprises, signals, decision points, divergence');
+
+// Compare and strengthen, the two worlds, the tripwire audit and the euro view.
+const cmp = sum.compare;
+out(`   compare: ${cmp.rows.map((r) => `${r.id} ${r.cells.map((c) => `${c.world} ${c.worst.score}-${c.best.score}`).join(' / ')}`).join(' · ')}`);
+check(cmp.rows.length === 4 && cmp.worlds.length === 2, 'every opening is compared in both worlds');
+check(cmp.noRegret.some((x) => x.id === 'brno_fix'), 'the Brno fix is a no-regret move');
+check(cmp.flips, 'the top opening changes without the tariff deal');
+check(cmp.rows.find((r) => r.id === 'budget_sea').asWritten.score === prop.sc.total, 'the proposal row shows the proposal as written');
+const noDeal = simulatePath(inWorld(vireon, vireon.worlds[1]), vireon.proposedPath);
+check(!noDeal.flags.deal && noDeal.signals.duty === 15, 'in the no-deal world the deal is never announced');
+const duty = sum.audit.signals.find((x) => x.id === 'duty-tripwire');
+check(duty && duty.tone === 'bad' && !duty.fired && duty.band === 'not holding', 'audit: the duty tripwire never fires although its own instrument says not holding');
+check(sum.audit.stale.some((x) => x.name === 'Brno capacity'), 'audit: the Brno record said Armed while the data was below the line');
+check(sum.before.length === 3 && sum.before[0].kind === 'strengthen', 'three things before you commit');
+check(sum.gap.length > 0 && Math.abs(sum.gap.reduce((a, g) => a + g.points, 0) - (sum.other.score.total - sum.you.score.total)) <= 3, 'score gap parts roughly add up to the difference');
+check(sum.euros.some((e) => e.id === 'margin') && sum.euros.every((e) => Number.isFinite(e.eur)), 'euro view has finite run-rates');
 
 // determinism
 check(JSON.stringify(simulatePath(vireon, vireon.proposedPath).meters) === JSON.stringify(prop.s.meters), 'rule-based play is deterministic');

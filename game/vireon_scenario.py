@@ -173,6 +173,7 @@ def build(facts):
     FIX = {"played": "brno_fix"}
     ASM = {"played": "us_assembly"}
     DEAL = {"flag": "deal"}
+    NODEAL = {"flag": "world", "is": "nodeal"}  # the alternative world the board summary also tests
     REN_DISC = {"flag": "renewals", "is": "discount"}
     PARTNER_LIVE = ALL({"played": "us_assembly"}, NOT({"playedNow": "us_assembly"}))
     BRNO_SHORT = {"meter": "brno", "below": F["brno.threshold"]}
@@ -264,10 +265,15 @@ def build(facts):
          "formula": "Spearhead spend adds points; slow hiring, local-content rules, regional rivals and a sales team pulled to the US take them away. Lines are game assumptions.",
          "facts": ["mkt.sea_growth_pct", "mkt.sea_abs_growth", "hc.singapore_latest", "evt.sea_competitor"]},
     ]
+    def bands(iid):
+        """The instrument's own bands (instruments.csv): weakened from, not holding from, and which way is worse."""
+        w, n = fx["inst.%s.weakened" % iid], fx["inst.%s.not_holding" % iid]
+        return {"worsens": n["worsens"], "weakened": w["value"], "notHolding": n["value"], "text": "%s %s" % (w["note"], n["note"]), "facts": [w["id"], n["id"]]}
+
     sc["signals"] = [
-        {"id": "duty", "name": "US duty rate on EU pumps", "unit": "%", "decimals": 1, "start": F["duty.latest"], "explanation": "Effective US duty rate on EU dosing-pump imports (USITC, monthly).", "facts": ["duty.latest", "duty.threshold"]},
-        {"id": "prob", "name": "Tariff-end probability", "unit": "%", "decimals": 0, "start": F["prob.latest"], "explanation": "Prediction market: US tariffs on EU goods end within 12 months.", "facts": ["prob.latest", "prob.threshold"]},
-        {"id": "lop", "name": "Lost on price (12 mo)", "unit": "%", "decimals": 1, "start": F["lop.t12_latest"], "explanation": "Share of lost US deals with price as the reason, trailing 12 months.", "facts": ["lop.t12_latest", "lop.month_latest", "lop.threshold"]},
+        {"id": "duty", "name": "US duty rate on EU pumps", "unit": "%", "decimals": 1, "start": F["duty.latest"], "explanation": "Effective US duty rate on EU dosing-pump imports (USITC, monthly).", "facts": ["duty.latest", "duty.threshold"], "bands": bands("us-duty-rate")},
+        {"id": "prob", "name": "Tariff-end probability", "unit": "%", "decimals": 0, "start": F["prob.latest"], "explanation": "Prediction market: US tariffs on EU goods end within 12 months.", "facts": ["prob.latest", "prob.threshold"], "bands": bands("tariffs-end-probability")},
+        {"id": "lop", "name": "Lost on price (12 mo)", "unit": "%", "decimals": 1, "start": F["lop.t12_latest"], "explanation": "Share of lost US deals with price as the reason, trailing 12 months.", "facts": ["lop.t12_latest", "lop.month_latest", "lop.threshold"], "bands": bands("lost-on-price")},
     ]
 
     # ---------------------------------------------------------------- the player's options
@@ -476,7 +482,7 @@ def build(facts):
             lever("investigation", "investigation", "Open an investigation", "Scrutiny of pricing or the partner model.", [("winrate", -3, 0), ("margin", -2, 0)]),
             lever("delay", "delay", "Delay the decision", "Not this quarter.", [("sea", -4, 0)]),
         ],
-        "rules": [rule("l_announce", ALL(T(2), NOT(DEAL)), "deal_announce", "US–EU tariff deal announced, ratification pending",
+        "rules": [rule("l_announce", ALL(T(2), NOT(DEAL), NOT(NODEAL)), "deal_announce", "US–EU tariff deal announced, ratification pending",
                        "We have an agreement in principle. The duty falls once it is ratified.", "Announcing now gives the US leverage before the deal text is final.",
                        [], facts_=["prob.latest", "prob.threshold", "duty.threshold", "tariff.sep_previous"], chain="tariff deal announced")]
                  + deal_rules + [
@@ -697,11 +703,14 @@ def build(facts):
         {"id": "budget-intact", "statement": "The full spearhead budget stays available for the plan (game assumption).", "owner": "", "meter": "budget",
          "threshold": tb - F["budget.smallest_line"], "direction": "below", "decision": dec_title("spearhead-southeast-asia"), "facts": ["budget.total", "budget.smallest_line"]},
         {"id": "duty-tripwire", "statement": "Revisit if the US duty rate on EU dosing pumps falls below %g%%." % F["duty.threshold"], "owner": "", "signal": "duty",
-         "threshold": F["duty.threshold"], "direction": "below", "decision": dec_title("spearhead-southeast-asia"), "recordedStatus": F["dec.spearhead-southeast-asia"], "facts": ["duty.threshold", "asm.us-tariffs-stay-high"]},
+         "threshold": F["duty.threshold"], "direction": "below", "decision": dec_title("spearhead-southeast-asia"), "recordedStatus": F["dec.spearhead-southeast-asia"], "facts": ["duty.threshold", "asm.us-tariffs-stay-high", "inst.us-duty-rate.not_holding"],
+         "better": "Revisit when a US–EU tariff deal is announced, or when the duty falls below %g%% (the instrument's own 'not holding' line). A deal returns the duty to %g%%, which is never below %g%%." % (F["inst.us-duty-rate.not_holding"], d5, F["duty.threshold"])},
         {"id": "prob-tripwire", "statement": "Revisit if the probability that US tariffs end within 12 months rises above %g%%." % F["prob.threshold"], "owner": "", "signal": "prob",
-         "threshold": F["prob.threshold"], "direction": "above", "decision": dec_title("spearhead-southeast-asia"), "facts": ["prob.threshold", "prob.latest"]},
+         "threshold": F["prob.threshold"], "direction": "above", "decision": dec_title("spearhead-southeast-asia"), "facts": ["prob.threshold", "prob.latest", "inst.tariffs-end-probability.weakened"],
+         "better": "Revisit above %g%% (the instrument's 'weakened' line). In the game the market prices an announced deal at %d%%, under the %g%% trigger." % (F["inst.tariffs-end-probability.weakened"], R["DEAL_PROB_ANNOUNCED"], F["prob.threshold"])},
         {"id": "lop-tripwire", "statement": "Revisit if the share of US deals lost on price falls below %g%%." % F["lop.threshold"], "owner": "", "signal": "lop",
-         "threshold": F["lop.threshold"], "direction": "below", "decision": dec_title("spearhead-southeast-asia"), "facts": ["lop.threshold", "lop.t12_latest", "lop.month_latest"]},
+         "threshold": F["lop.threshold"], "direction": "below", "decision": dec_title("spearhead-southeast-asia"), "facts": ["lop.threshold", "lop.t12_latest", "lop.month_latest", "inst.lost-on-price.not_holding"],
+         "better": "Revisit below %g%% (the instrument's own 'not holding' line) on a 3-month average: the 12-month figure still reads %.1f%% two months after the duty falls." % (F["inst.lost-on-price.not_holding"], lop_q3)},
     ]
 
     # ---------------------------------------------------------------- summary content
@@ -771,6 +780,59 @@ def build(facts):
         "facts": ["case.today", "tariff.sep_current", "orders.margin_5", "orders.margin_15", "orders.count", "orders.total_list", "orders.pp_count", "brno.required_per_week", "brno.latest_actual_hours", "evt.fitters_resign", "ren.latest_rate", "ren.threshold", "mkt.sea_growth_pct"],
     }
     sc["scoring"] = {"weights": {m["id"]: 1 for m in sc["meters"]}}
+
+    # ---------------------------------------------------------------- worlds the board summary compares
+    # The game is played in the first world. The summary re-runs every path in the others, so a ranking that
+    # depends on the tariff deal shows up as such.
+    sc["worlds"] = [
+        {"id": "deal", "label": "Tariff deal announced in Q2", "flags": {},
+         "note": "As played: a US-EU deal is announced in Q2 and the duty falls back to %g%% from %s." % (d5, nice_date(R["DEAL_EFFECTIVE"]))},
+        {"id": "nodeal", "label": "No tariff deal in 2027", "flags": {"world": "nodeal"},
+         "note": "The prediction market gave a deal within 12 months %d%% on the case date (high in 2026: %d%%)." % (F["prob.latest"], F["prob.max_2026"])},
+    ]
+
+    # ---------------------------------------------------------------- euros: rough annual run-rate per meter unit
+    sc["money"] = {
+        "note": "Rough annual run-rates at last year's volumes, from the case data. Not a forecast.",
+        "meters": {
+            "margin": {"eurPerUnit": F["rev.us_separators_12m"] * 1e6 / 100, "per": "percentage point of US separator margin",
+                       "basis": "US separator net revenue EUR %.1fM over the last 12 months" % F["rev.us_separators_12m"], "facts": ["rev.us_separators_12m"]},
+            "winrate": {"eurPerUnit": F["pipe.closed_12m"] / 100 * F["pipe.avg_deal_12m"], "per": "point of US win rate (list value of deals)",
+                        "basis": "%d closed US deals a year at EUR %.0fk on average" % (F["pipe.closed_12m"], F["pipe.avg_deal_12m"] / 1e3), "facts": ["pipe.closed_12m", "pipe.avg_deal_12m"]},
+            "renewals": {"eurPerUnit": ren[3]["V"] / 100, "per": "point of Q3 service renewals (annual service value)",
+                         "basis": "EUR %.1fM a year of service contracts due in Q3 2027" % (ren[3]["V"] / 1e6), "facts": ["ren.window3_value"]},
+            "budget": {"eurPerUnit": 1e6, "per": "EUR M of growth budget", "basis": "The budget meter is already in EUR M", "facts": ["budget.total"]},
+        },
+    }
+
+    # ---------------------------------------------------------------- decision record (Atenos schema: decisions / assumptions / instruments)
+    owners = {"decision": "Elina Kallio (CEO)", "pricing": "Jonas Lehto (CCO)", "operations": "Aino Niemi (COO)", "service": "Oskari Laine (EVP Lifecycle Services)",
+              "people": "Elina Kallio (CEO)", "partner": "Jonas Lehto (CCO)", "growth": "Elina Kallio (CEO)"}
+    for d_ in sc["decisions"]:
+        for o in d_["options"]:
+            o.setdefault("owner", owners.get(o["category"], ""))
+            o.setdefault("impact", "high" if o["category"] == "decision" else "medium")
+            o.setdefault("reversibility", "partly reversible" if o["id"] in ("incentives", "budget_sea_pay", "us_assembly") else "reversible")
+    inst_rows = []
+    for sig, iid, asm_id in (("duty", "us-duty-rate", "duty-tripwire"), ("prob", "tariffs-end-probability", "prob-tripwire"), ("lop", "lost-on-price", "lop-tripwire")):
+        row = fx["inst." + iid]["row"]
+        a = next(x for x in sc["assumptions"] if x["id"] == asm_id)
+        inst_rows.append({"instrument_id": iid, "assumption_id": "us-tariffs-stay-high", "question": row["question"], "look_at": row["look_at"], "unit": row["unit"],
+                          "cadence": row["cadence"], "holding": row["holding"], "weakened": row["weakened"], "not_holding": row["not_holding"],
+                          "revisit_when": a["better"], "data_file": row["data_file"]})
+    sc["ledger"] = {
+        "decisionId": "spearhead-2027",
+        "informationBasis": "Response Simulation rehearsal of the spearhead proposal against six agents, built from the Vireon case data (case date %s)." % F["case.today"],
+        "newAssumptions": [
+            {"assumption_id": "pay-follows-spearhead", "statement": "The 2027 incentive plan pays sales for the chosen spearhead market.", "owner": "Elina Kallio (CEO)",
+             "basis": "Rehearsal: with the current plan, %d of 6 pay components pull away from Southeast Asia and sales chase the US." % sum(1 for _, sc_, _ in comps if sc_["sea"] < 0)},
+            {"assumption_id": "brno-ships-us-orders", "statement": "Brno gives %d assembly hours a week to US orders until the last open order ships." % F["brno.required_per_week"], "owner": "Aino Niemi (COO)",
+             "basis": "Weekly sheet %d h/week against %d needed; %d orders ship late without a fix." % (actual, F["brno.required_per_week"], len(slip_nofix))},
+            {"assumption_id": "protected-four-stay", "statement": "The %d customers who asked for price protection renew their service contracts." % F["orders.pp_count"], "owner": "Oskari Laine (EVP Lifecycle Services)",
+             "basis": "EUR %.0fk a year of service renews in Dec, Dec, Jun and Sep; a surcharge without protection makes them lapse in the rehearsal." % (F["pp.service_value_total"] / 1e3)},
+        ],
+        "instruments": inst_rows,
+    }
 
     # Facts travel with the scenario (source = CSV file).
     sc["facts"] = [{"id": x["id"], "label": x["label"], "value": x["value"], "unit": x["unit"], "source": x["source_file"], "note": x["note"], "group": x["group"]} for x in facts]

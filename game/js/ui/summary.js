@@ -44,6 +44,57 @@ function winnerSection(scn, w) {
       <details class="mood-table"><summary>All six moods</summary><table class="cmp"><thead><tr><th>Agent</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
 }
 
+// ------------------------------------------------------------------ before you commit
+function beforeSection(d) {
+  if (!d.before.length) return '';
+  return `<section class="before"><h2>Before you commit</h2><ol class="before-list">${d.before.map((x) => `<li class="bc ${esc(x.kind)}"><b>${esc(x.title)}</b><span>${esc(x.line)}</span></li>`).join('')}</ol></section>`;
+}
+
+// ------------------------------------------------------------------ compare and strengthen
+function compareSection(scn, d) {
+  const c = d.compare;
+  const w0 = c.worlds[0];
+  const w1 = c.worlds[1];
+  const pathCell = (cell) => `<b>${cell.score}</b> <span class="small muted">${esc(cell.names.slice(1).join(' → '))}</span>`;
+  const rows = c.rows.map((r) => `<tr class="${r.played ? 'played' : ''}">
+      <th>${esc(r.name)}${r.proposed ? ' <span class="tag">proposal</span>' : ''}${r.played ? ' <span class="tag you">your opening</span>' : ''}${r.asWritten ? `<div class="small muted">As written: ${r.asWritten.score}</div>` : ''}</th>
+      <td>${pathCell(r.cells[0].best)}</td>
+      <td>${pathCell(r.cells[0].worst)}</td>
+      ${w1 ? `<td>${pathCell(r.cells[1].best)}</td>` : ''}</tr>`).join('');
+  const tops = c.tops.map((t) => `${t.world.label}: <b>${esc(t.opening)}</b> (${t.score})`).join(' · ');
+  return `<section>
+    <h2>Compare and strengthen ${infoBtn({ title: 'Compare and strengthen', what: 'Every opening card is played out with every possible follow-up (rule-based agents), so you see how strong each option can be made, how badly it can go, and whether the ranking survives a different world.', lines: c.worlds.map((w) => `${w.label}: ${w.note || ''}`) }, 'About the comparison')}</h2>
+    <p class="lead small">The spread inside each option is usually larger than the gap between options: the follow-up moves decide more than the opening.</p>
+    <table class="cmp compare"><thead><tr><th>Opening</th><th>Strongest follow-up<div class="small muted">${esc(w0.label)}</div></th><th>Weakest follow-up</th>${w1 ? `<th>Strongest follow-up<div class="small muted">${esc(w1.label)}</div></th>` : ''}</tr></thead><tbody>${rows}</tbody></table>
+    ${c.noRegret.length ? `<p class="noregret">${icon('check', 'tiny')} <b>No-regret move${c.noRegret.length > 1 ? 's' : ''}:</b> ${esc(c.noRegret.map((x) => x.name).join(', '))}. It is in the strongest path of every opening${c.worlds.length > 1 ? ' in every world' : ''}.</p>` : ''}
+    ${c.worlds.length > 1 ? `<p class="${c.flips ? 'flips' : 'muted'} small">${c.flips ? `${icon('alert', 'tiny')} <b>The top option changes with the world.</b> ` : 'The top option is the same in every world. '}${tops}</p>` : ''}
+  </section>`;
+}
+
+// ------------------------------------------------------------------ tripwire audit
+function auditSection(scn, d) {
+  const a = d.audit;
+  if (!a.signals.length && !a.stale.length && !a.unowned.length) return '';
+  const rows = a.signals.map((x) => `<tr class="${esc(x.tone)}"><td>${esc(x.name)} ${infoBtn({ title: x.name, what: x.statement, lines: [`Its instrument: ${x.bandText}`, `Owner: ${x.owner || 'none'}`], facts: x.facts })}</td>
+      <td>${esc(x.value)} ${x.band ? `<span class="band ${x.band.replace(' ', '-')}">${esc(x.band)}</span>` : ''}</td>
+      <td>${esc(x.threshold)}</td><td>${esc(x.verdict)}</td><td class="small">${esc(x.better || '—')}</td></tr>`).join('');
+  const stale = a.stale.map((x) => `<li><b>${esc(x.name)}:</b> the decision record said "${esc(x.record)}" while the data was already below the line in the first quarter.</li>`).join('');
+  return `<section>
+    <h2>Tripwire audit ${infoBtn({ title: 'Tripwire audit', what: 'Would the plan\'s own tripwires have warned the leadership team in time? Each signal is read against its instrument\'s bands (holding, weakened, not holding) from the case data, and against the trigger written into the decision.' }, 'About the tripwire audit')}</h2>
+    ${rows ? `<table class="cmp audit"><thead><tr><th>Tripwire</th><th>End value · its own instrument</th><th>Trigger</th><th>Did it warn in time?</th><th>Better tripwire</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+    ${stale || a.unowned.length ? `<ul class="audit-notes">${stale}${a.unowned.length ? `<li><b>${a.unowned.length} tripwire${a.unowned.length > 1 ? 's have' : ' has'} no owner:</b> ${esc(a.unowned.join(' · '))}</li>` : ''}</ul>` : ''}
+  </section>`;
+}
+
+// ------------------------------------------------------------------ in euros
+function eurosSection(scn, d) {
+  if (!d.euros.length) return '';
+  const fmt = (v) => `${v >= 0 ? '+' : '−'}EUR ${num(Math.abs(v) / 1e6, 2)}M`;
+  const rows = d.euros.map((e) => `<tr><th>${esc(e.name)}</th><td>${esc(signed(e.delta, meterOf(scn, e.id).decimals ?? 0))}</td><td class="${e.eur > 0 ? 'better' : 'worse'}">${esc(fmt(e.eur))} a year</td><td class="small muted">${esc(`EUR ${num(e.rate / 1e3)}k per ${e.per}; ${e.basis}`)}</td></tr>`).join('');
+  return `<div class="euros"><h3>In euros: ${esc(d.other.label.toLowerCase())} minus your path ${infoBtn({ title: 'In euros', what: scn.money?.note || '', lines: ['Only meters with a euro basis in the case data are translated. Index meters (traction, alignment) and capacity hours have none, so read this next to the table above, not instead of it.'], facts: d.euros.flatMap((e) => e.facts) }, 'About the euro view')}</h3>
+    <table class="cmp"><thead><tr><th>Meter</th><th>Difference</th><th>Run-rate</th><th>Basis</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function html(scn, d, mode) {
   const you = d.you;
   const oth = d.other;
@@ -69,11 +120,18 @@ function html(scn, d, mode) {
       </div>
     </div>
 
+    ${beforeSection(d)}
+
     <section class="sum-score">
       <div class="score-big"><span class="score-num">${you.score.total}</span><span class="score-of">/100</span>${infoBtn({ title: 'How the score works', what: d.formula, lines: parts }, 'Score formula')}</div>
-      <div class="score-vs"><div><b>Your path</b></div><div class="muted">vs ${esc(oth.label)}: <b>${oth.score.total}</b> ${infoBtn({ title: oth.label, what: oth.note, lines: ['The search uses the same deterministic rules (rule-based agents), so it can be replayed.', mode === 'ai' ? 'Your own run used live AI agents; the comparison path uses rule-based agents.' : ''].filter(Boolean) })}</div></div>
+      <div class="score-vs"><div><b>Your path</b></div><div class="muted">vs ${esc(oth.label)}: <b>${oth.score.total}</b> ${infoBtn({ title: oth.label, what: oth.note, lines: ['The search uses the same deterministic rules (rule-based agents), so it can be replayed.', mode === 'ai' ? 'Your own run used live AI agents; the comparison path uses rule-based agents.' : ''].filter(Boolean) })}</div>
+        ${d.gap.length ? `<div class="gap small">Where the ${Math.abs(oth.score.total - you.score.total)} points come from: ${d.gap.map((g) => `<span class="gap-part ${g.points > 0 ? 'pos' : 'neg'}">${esc(g.name)} ${g.points > 0 ? '+' : '−'}${num(Math.abs(g.points))}</span>`).join(' ')}</div>` : ''}</div>
       <p class="print-only small">${esc(d.formula)} ${esc(parts.join(' · '))}</p>
     </section>
+
+    ${compareSection(scn, d)}
+
+    ${auditSection(scn, d)}
 
     <section>
       <h2>Your path vs ${esc(oth.label.toLowerCase())}</h2>
@@ -81,6 +139,7 @@ function html(scn, d, mode) {
       <table class="cmp"><thead><tr><th></th><th>Your path</th><th>${esc(oth.label)}</th></tr></thead>
         <tbody><tr><th>Score</th><td class="${you.score.total > oth.score.total ? 'better' : you.score.total < oth.score.total ? 'worse' : ''}">${you.score.total}</td><td class="${oth.score.total > you.score.total ? 'better' : oth.score.total < you.score.total ? 'worse' : ''}">${oth.score.total}</td></tr>
         ${rows}${moveRows}</tbody></table>
+      ${eurosSection(scn, d)}
     </section>
 
     <section>
@@ -101,7 +160,7 @@ function html(scn, d, mode) {
     <section>
       <h2>Signals to watch</h2>
       <table class="cmp"><thead><tr><th>Signal</th><th>Revisit when</th><th>End value</th><th>Status</th><th>Owner</th></tr></thead><tbody>
-      ${d.signals.map((x) => `<tr><td>${esc(x.name)} ${infoBtn({ title: x.name, what: x.statement, lines: [x.decision ? `Decision: ${x.decision}` : ''].filter(Boolean), facts: x.facts })}<span class="print-only small"> ${esc(x.statement)}</span></td><td>${esc(x.threshold)}</td><td>${esc(x.value)}</td><td><span class="status ${x.fired ? 'fired' : 'quiet'}">${x.fired ? 'Tripped' : 'OK'}</span></td><td class="small">${esc(x.owner)}</td></tr>`).join('')}
+      ${d.signals.map((x) => `<tr><td>${esc(x.name)} ${infoBtn({ title: x.name, what: x.statement, lines: [x.decision ? `Decision: ${x.decision}` : '', x.better ? `Better tripwire: ${x.better}` : ''].filter(Boolean), facts: x.facts })}<span class="print-only small"> ${esc(x.statement)}</span></td><td>${esc(x.threshold)}</td><td>${esc(x.value)}${x.band ? ` <span class="band ${x.band.replace(' ', '-')}">${esc(x.band)}</span>` : ''}</td><td><span class="status ${x.fired ? 'fired' : 'quiet'}">${x.fired ? 'Tripped' : 'OK'}</span></td><td class="small">${esc(x.owner)}</td></tr>`).join('')}
       </tbody></table>
     </section>
 

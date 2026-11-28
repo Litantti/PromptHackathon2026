@@ -228,9 +228,19 @@ export function breachedAtStart(scn) {
   return (scn.assumptions || []).filter((a) => breached(a, valueOf(s, a))).map((a) => ({ assumption: a.id, value: valueOf(s, a) }));
 }
 
+// An instrument's own reading of its value, when the signal carries bands (holding / weakened / not holding).
+// "below" bands are strict (below 6 = not holding); "above" bands include the line (70 or more = not holding).
+export function bandStatus(def, v) {
+  const b = def?.bands;
+  if (!b || v === null || v === undefined) return null;
+  const past = (x) => (b.worsens === 'below' ? v < x : v >= x);
+  return past(b.notHolding) ? 'not holding' : past(b.weakened) ? 'weakened' : 'holding';
+}
+
 export function signalStatus(scn, w) {
   return (scn.assumptions || []).filter((a) => a.signal).map((a) => ({
     assumption: a.id, signal: a.signal, value: w.signals[a.signal], threshold: a.threshold, direction: a.direction, fired: breached(a, w.signals[a.signal]),
+    band: bandStatus(signalOf(scn, a.signal), w.signals[a.signal]),
   }));
 }
 

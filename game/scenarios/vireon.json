@@ -384,7 +384,17 @@
    "facts": [
     "duty.latest",
     "duty.threshold"
-   ]
+   ],
+   "bands": {
+    "worsens": "below",
+    "weakened": 12.0,
+    "notHolding": 6.0,
+    "text": "Holding: 12 or more; weakened: 6 to 12. Not holding: below 6.",
+    "facts": [
+     "inst.us-duty-rate.weakened",
+     "inst.us-duty-rate.not_holding"
+    ]
+   }
   },
   {
    "id": "prob",
@@ -396,7 +406,17 @@
    "facts": [
     "prob.latest",
     "prob.threshold"
-   ]
+   ],
+   "bands": {
+    "worsens": "above",
+    "weakened": 40.0,
+    "notHolding": 70.0,
+    "text": "Holding: below 40; weakened: 40 to 70. Not holding: 70 or more.",
+    "facts": [
+     "inst.tariffs-end-probability.weakened",
+     "inst.tariffs-end-probability.not_holding"
+    ]
+   }
   },
   {
    "id": "lop",
@@ -409,7 +429,17 @@
     "lop.t12_latest",
     "lop.month_latest",
     "lop.threshold"
-   ]
+   ],
+   "bands": {
+    "worsens": "below",
+    "weakened": 35.0,
+    "notHolding": 25.0,
+    "text": "Holding: 35 or more; weakened: 25 to 35. Not holding: below 25.",
+    "facts": [
+     "inst.lost-on-price.weakened",
+     "inst.lost-on-price.not_holding"
+    ]
+   }
   }
  ],
  "decisions": [
@@ -466,7 +496,10 @@
       "employees": "New Singapore hires get no commission for 6 months.",
       "legislation": "Indonesia and Thailand are drafting local-content rules."
      },
-     "icon": "flag"
+     "icon": "flag",
+     "owner": "Elina Kallio (CEO)",
+     "impact": "high",
+     "reversibility": "reversible"
     },
     {
      "id": "budget_sea_pay",
@@ -515,7 +548,10 @@
       "sales": "The sales director's own bonus is rewritten.",
       "legislation": "Indonesia and Thailand are drafting local-content rules."
      },
-     "icon": "flag"
+     "icon": "flag",
+     "owner": "Elina Kallio (CEO)",
+     "impact": "high",
+     "reversibility": "partly reversible"
     },
     {
      "id": "budget_us",
@@ -561,7 +597,10 @@
       "competitors": "Tallgrass, Keelson and Bramwell defend a market they already dominate.",
       "legislation": "The 15% tariff stays while talks drag on."
      },
-     "icon": "flag"
+     "icon": "flag",
+     "owner": "Elina Kallio (CEO)",
+     "impact": "high",
+     "reversibility": "reversible"
     },
     {
      "id": "budget_split",
@@ -615,7 +654,10 @@
       "sales": "The Singapore half gets whatever time the bonus leaves.",
       "operations": "Two growth stories, one stretched Brno plant."
      },
-     "icon": "flag"
+     "icon": "flag",
+     "owner": "Elina Kallio (CEO)",
+     "impact": "high",
+     "reversibility": "reversible"
     }
    ]
   },
@@ -692,7 +734,10 @@
        },
        "add": 60
       }
-     ]
+     ],
+     "owner": "Aino Niemi (COO)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "incentives",
@@ -772,7 +817,10 @@
        },
        "add": 10
       }
-     ]
+     ],
+     "owner": "Elina Kallio (CEO)",
+     "impact": "medium",
+     "reversibility": "partly reversible"
     },
     {
      "id": "pp_grant",
@@ -829,7 +877,10 @@
        },
        "add": 15
       }
-     ]
+     ],
+     "owner": "Oskari Laine (EVP Lifecycle Services)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "us_surcharge",
@@ -909,7 +960,10 @@
        },
        "add": 10
       }
-     ]
+     ],
+     "owner": "Jonas Lehto (CCO)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "us_hold",
@@ -994,7 +1048,10 @@
        },
        "add": 25
       }
-     ]
+     ],
+     "owner": "Jonas Lehto (CCO)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "us_assembly",
@@ -1098,7 +1155,10 @@
        },
        "add": 20
       }
-     ]
+     ],
+     "owner": "Aino Niemi (COO)",
+     "impact": "medium",
+     "reversibility": "partly reversible"
     },
     {
      "id": "ren_discount",
@@ -1196,7 +1256,10 @@
        },
        "add": 20
       }
-     ]
+     ],
+     "owner": "Oskari Laine (EVP Lifecycle Services)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "hr_reneg",
@@ -1244,7 +1307,10 @@
        },
        "add": 25
       }
-     ]
+     ],
+     "owner": "Jonas Lehto (CCO)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "shift_us",
@@ -1308,7 +1374,10 @@
        },
        "add": 40
       }
-     ]
+     ],
+     "owner": "Elina Kallio (CEO)",
+     "impact": "medium",
+     "reversibility": "reversible"
     },
     {
      "id": "hold",
@@ -1319,7 +1388,10 @@
      "description": "No new move this round. Policies already in place carry on.",
      "effects": [],
      "fallback": true,
-     "icon": "pause"
+     "icon": "pause",
+     "owner": "",
+     "impact": "medium",
+     "reversibility": "reversible"
     }
    ]
   }
@@ -1840,6 +1912,12 @@
        {
         "not": {
          "flag": "deal"
+        }
+       },
+       {
+        "not": {
+         "flag": "world",
+         "is": "nodeal"
         }
        }
       ]
@@ -4218,8 +4296,10 @@
    "recordedStatus": "Armed: 15.1% on 2026-11-04",
    "facts": [
     "duty.threshold",
-    "asm.us-tariffs-stay-high"
-   ]
+    "asm.us-tariffs-stay-high",
+    "inst.us-duty-rate.not_holding"
+   ],
+   "better": "Revisit when a US–EU tariff deal is announced, or when the duty falls below 6% (the instrument's own 'not holding' line). A deal returns the duty to 5%, which is never below 5%."
   },
   {
    "id": "prob-tripwire",
@@ -4231,8 +4311,10 @@
    "decision": "International growth: Southeast Asia as the 2027 spearhead market",
    "facts": [
     "prob.threshold",
-    "prob.latest"
-   ]
+    "prob.latest",
+    "inst.tariffs-end-probability.weakened"
+   ],
+   "better": "Revisit above 40% (the instrument's 'weakened' line). In the game the market prices an announced deal at 62%, under the 70% trigger."
   },
   {
    "id": "lop-tripwire",
@@ -4245,8 +4327,10 @@
    "facts": [
     "lop.threshold",
     "lop.t12_latest",
-    "lop.month_latest"
-   ]
+    "lop.month_latest",
+    "inst.lost-on-price.not_holding"
+   ],
+   "better": "Revisit below 25% (the instrument's own 'not holding' line) on a 3-month average: the 12-month figure still reads 39.7% two months after the duty falls."
   }
  ],
  "insights": [
@@ -4445,6 +4529,125 @@
    "winrate": 1,
    "sea": 1
   }
+ },
+ "worlds": [
+  {
+   "id": "deal",
+   "label": "Tariff deal announced in Q2",
+   "flags": {},
+   "note": "As played: a US-EU deal is announced in Q2 and the duty falls back to 5% from 1 Aug 2027."
+  },
+  {
+   "id": "nodeal",
+   "label": "No tariff deal in 2027",
+   "flags": {
+    "world": "nodeal"
+   },
+   "note": "The prediction market gave a deal within 12 months 27% on the case date (high in 2026: 32%)."
+  }
+ ],
+ "money": {
+  "note": "Rough annual run-rates at last year's volumes, from the case data. Not a forecast.",
+  "meters": {
+   "margin": {
+    "eurPerUnit": 136952.0,
+    "per": "percentage point of US separator margin",
+    "basis": "US separator net revenue EUR 13.7M over the last 12 months",
+    "facts": [
+     "rev.us_separators_12m"
+    ]
+   },
+   "winrate": {
+    "eurPerUnit": 394230.00008699996,
+    "per": "point of US win rate (list value of deals)",
+    "basis": "217 closed US deals a year at EUR 182k on average",
+    "facts": [
+     "pipe.closed_12m",
+     "pipe.avg_deal_12m"
+    ]
+   },
+   "renewals": {
+    "eurPerUnit": 17290.0,
+    "per": "point of Q3 service renewals (annual service value)",
+    "basis": "EUR 1.7M a year of service contracts due in Q3 2027",
+    "facts": [
+     "ren.window3_value"
+    ]
+   },
+   "budget": {
+    "eurPerUnit": 1000000.0,
+    "per": "EUR M of growth budget",
+    "basis": "The budget meter is already in EUR M",
+    "facts": [
+     "budget.total"
+    ]
+   }
+  }
+ },
+ "ledger": {
+  "decisionId": "spearhead-2027",
+  "informationBasis": "Response Simulation rehearsal of the spearhead proposal against six agents, built from the Vireon case data (case date 2026-11-23).",
+  "newAssumptions": [
+   {
+    "assumption_id": "pay-follows-spearhead",
+    "statement": "The 2027 incentive plan pays sales for the chosen spearhead market.",
+    "owner": "Elina Kallio (CEO)",
+    "basis": "Rehearsal: with the current plan, 5 of 6 pay components pull away from Southeast Asia and sales chase the US."
+   },
+   {
+    "assumption_id": "brno-ships-us-orders",
+    "statement": "Brno gives 462 assembly hours a week to US orders until the last open order ships.",
+    "owner": "Aino Niemi (COO)",
+    "basis": "Weekly sheet 368 h/week against 462 needed; 3 orders ship late without a fix."
+   },
+   {
+    "assumption_id": "protected-four-stay",
+    "statement": "The 4 customers who asked for price protection renew their service contracts.",
+    "owner": "Oskari Laine (EVP Lifecycle Services)",
+    "basis": "EUR 544k a year of service renews in Dec, Dec, Jun and Sep; a surcharge without protection makes them lapse in the rehearsal."
+   }
+  ],
+  "instruments": [
+   {
+    "instrument_id": "us-duty-rate",
+    "assumption_id": "us-tariffs-stay-high",
+    "question": "Effective US duty rate on EU dosing-pump imports",
+    "look_at": "USITC import data, public",
+    "unit": "percent of customs value",
+    "cadence": "monthly",
+    "holding": "12 or more",
+    "weakened": "6 to 12",
+    "not_holding": "below 6",
+    "revisit_when": "Revisit when a US–EU tariff deal is announced, or when the duty falls below 6% (the instrument's own 'not holding' line). A deal returns the duty to 5%, which is never below 5%.",
+    "data_file": "us_duty_rate_eu_dosing_pumps_monthly.csv"
+   },
+   {
+    "instrument_id": "tariffs-end-probability",
+    "assumption_id": "us-tariffs-stay-high",
+    "question": "Probability that US tariffs on EU goods end within 12 months",
+    "look_at": "Prediction market price, public",
+    "unit": "percent probability",
+    "cadence": "daily",
+    "holding": "below 40",
+    "weakened": "40 to 70",
+    "not_holding": "70 or more",
+    "revisit_when": "Revisit above 40% (the instrument's 'weakened' line). In the game the market prices an announced deal at 62%, under the 70% trigger.",
+    "data_file": "us_tariffs_end_probability_daily.csv"
+   },
+   {
+    "instrument_id": "lost-on-price",
+    "assumption_id": "us-tariffs-stay-high",
+    "question": "Share of lost US deals with price as the loss reason",
+    "look_at": "Joint pipeline with Harbor Ridge, internal",
+    "unit": "percent of lost deals",
+    "cadence": "monthly",
+    "holding": "35 or more",
+    "weakened": "25 to 35",
+    "not_holding": "below 25",
+    "revisit_when": "Revisit below 25% (the instrument's own 'not holding' line) on a 3-month average: the 12-month figure still reads 39.7% two months after the duty falls.",
+    "data_file": "us_lost_deals_price_share_monthly.csv"
+   }
+  ]
  },
  "facts": [
   {
@@ -4700,12 +4903,48 @@
    "group": "Decisions, assumptions, tripwires"
   },
   {
+   "id": "inst.tariff-rate.weakened",
+   "label": "Instrument band, weakened from: What tariff does the US charge on EU process equipment?",
+   "value": 10.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Holding: below 10; weakened: 10 to 15.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.tariff-rate.not_holding",
+   "label": "Instrument band, not holding from: What tariff does the US charge on EU process equipment?",
+   "value": 15.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Not holding: 15 or more.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
    "id": "inst.brno-assembly-hours",
    "label": "Instrument: How many assembly hours a week does the Brno plant give to US orders?",
    "value": 400.0,
    "unit": "hours per week",
    "source": "instruments.csv",
    "note": "Revisit when: Below 400 hours a week. Holding: 400 or more; weakened: 300 to 400; not holding: below 300. Cadence: every 31 days.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.brno-assembly-hours.weakened",
+   "label": "Instrument band, weakened from: How many assembly hours a week does the Brno plant give to US orders?",
+   "value": 400.0,
+   "unit": "hours per week",
+   "source": "instruments.csv",
+   "note": "Holding: 400 or more; weakened: 300 to 400.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.brno-assembly-hours.not_holding",
+   "label": "Instrument band, not holding from: How many assembly hours a week does the Brno plant give to US orders?",
+   "value": 300.0,
+   "unit": "hours per week",
+   "source": "instruments.csv",
+   "note": "Not holding: below 300.",
    "group": "Decisions, assumptions, tripwires"
   },
   {
@@ -4718,12 +4957,48 @@
    "group": "Decisions, assumptions, tripwires"
   },
   {
+   "id": "inst.renewals.weakened",
+   "label": "Instrument band, weakened from: What share of US lifecycle service contracts renewed at list price?",
+   "value": 90.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Holding: 90 or more; weakened: 80 to 90.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.renewals.not_holding",
+   "label": "Instrument band, not holding from: What share of US lifecycle service contracts renewed at list price?",
+   "value": 80.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Not holding: below 80.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
    "id": "inst.us-duty-rate",
    "label": "Instrument: Effective US duty rate on EU dosing-pump imports",
    "value": 5.0,
    "unit": "percent of customs value",
    "source": "instruments.csv",
    "note": "Revisit when: Below 5% (proposal). Holding: 12 or more; weakened: 6 to 12; not holding: below 6. Cadence: monthly.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.us-duty-rate.weakened",
+   "label": "Instrument band, weakened from: Effective US duty rate on EU dosing-pump imports",
+   "value": 12.0,
+   "unit": "percent of customs value",
+   "source": "instruments.csv",
+   "note": "Holding: 12 or more; weakened: 6 to 12.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.us-duty-rate.not_holding",
+   "label": "Instrument band, not holding from: Effective US duty rate on EU dosing-pump imports",
+   "value": 6.0,
+   "unit": "percent of customs value",
+   "source": "instruments.csv",
+   "note": "Not holding: below 6.",
    "group": "Decisions, assumptions, tripwires"
   },
   {
@@ -4736,12 +5011,48 @@
    "group": "Decisions, assumptions, tripwires"
   },
   {
+   "id": "inst.tariffs-end-probability.weakened",
+   "label": "Instrument band, weakened from: Probability that US tariffs on EU goods end within 12 months",
+   "value": 40.0,
+   "unit": "percent probability",
+   "source": "instruments.csv",
+   "note": "Holding: below 40; weakened: 40 to 70.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.tariffs-end-probability.not_holding",
+   "label": "Instrument band, not holding from: Probability that US tariffs on EU goods end within 12 months",
+   "value": 70.0,
+   "unit": "percent probability",
+   "source": "instruments.csv",
+   "note": "Not holding: 70 or more.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
    "id": "inst.lost-on-price",
    "label": "Instrument: Share of lost US deals with price as the loss reason",
    "value": 20.0,
    "unit": "percent of lost deals",
    "source": "instruments.csv",
    "note": "Revisit when: Below 20% (proposal). Holding: 35 or more; weakened: 25 to 35; not holding: below 25. Cadence: monthly.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.lost-on-price.weakened",
+   "label": "Instrument band, weakened from: Share of lost US deals with price as the loss reason",
+   "value": 35.0,
+   "unit": "percent of lost deals",
+   "source": "instruments.csv",
+   "note": "Holding: 35 or more; weakened: 25 to 35.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.lost-on-price.not_holding",
+   "label": "Instrument band, not holding from: Share of lost US deals with price as the loss reason",
+   "value": 25.0,
+   "unit": "percent of lost deals",
+   "source": "instruments.csv",
+   "note": "Not holding: below 25.",
    "group": "Decisions, assumptions, tripwires"
   },
   {
@@ -5645,6 +5956,15 @@
    "group": "Revenue"
   },
   {
+   "id": "rev.us_separators_12m",
+   "label": "US separator net revenue, last 12 months",
+   "value": 13.6952,
+   "unit": "EUR M",
+   "source": "revenue_margin_monthly.csv",
+   "note": "One point of US separator margin is worth about 1% of this a year (2025-12 to 2026-11).",
+   "group": "Revenue"
+  },
+  {
    "id": "rev.us_share_pct",
    "label": "US share of group revenue, last 12 months",
    "value": 14.4129,
@@ -5822,6 +6142,24 @@
    "unit": "%",
    "source": "us_pipeline_deals.csv",
    "note": "88 of 217 closed deals since 2025-11-24.",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.closed_12m",
+   "label": "US closed deals, last 12 months",
+   "value": 217,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "Won and lost since 2025-11-24.",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.avg_deal_12m",
+   "label": "Average US deal (list value), last 12 months",
+   "value": 181672.8111,
+   "unit": "EUR",
+   "source": "us_pipeline_deals.csv",
+   "note": "One win-rate point = 1% of the closed deals at this average value.",
    "group": "Pipeline and competitors"
   },
   {
