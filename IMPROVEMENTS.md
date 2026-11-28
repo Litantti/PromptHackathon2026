@@ -178,6 +178,6 @@ function bestFrom(scn, first) {
 
 - **Where do the numbers come from?** ⓘ and Facts: 193 facts from the CSV files, with the model constants listed under `rules`.
 - **What does the AI do that the rules don't?** It speaks in character from its own facts, answers questions, writes the decision record and reacts to situations that have no rule (within the lever limits).
-- **Why 34/100?** Show the score breakdown. The better question is which conditions take 34 to 52.
+- **Why 34/100?** Show the score breakdown. The better question is which conditions take 34 to 58: the same market, with 2027 pay rewritten in December, the surcharge and the Brno temps.
 - **Why only three quarters?** We play from December to September, because the organisers' data covers service renewals for this period and all four customers who asked for price protection renew within it.
 - **How does a leadership team use this?** A 60-minute meeting: the briefing; three rounds of prediction → decision → reveal → discussion; the board summary; and the export to the decision ledger.
