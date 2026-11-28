@@ -100,27 +100,11 @@ All 64 paths, played with the game's own engine (rule-based):
 
 ### Limits of the model
 
-Say these out loud in the pitch.
-
 - This is not a forecast. The effect sizes are documented model assumptions, listed under `rules` in the scenario.
 - The AI proposes and the code sets the limits: every AI action is validated and clamped to the lever limits.
 - Team alignment and Brno capacity are drivers, not outcomes. Alignment is partly counted twice, because its consequences also show up in the sales agent's actions. Do not reweight the model at the last minute; show the score breakdown instead.
 - In play, the tariff deal is always announced in Q2. The prediction market gave a deal within 12 months 27% on the case date, which is why the summary also runs a world with no deal.
 
-## Pitch (3 min)
-
-1. **Problem (20 s):** the leadership team is about to approve the SEA proposal with €6M.
-2. **Demo (90 s, saved AI run):** the decision, the agents' reactions and the domino chain. One live question to an agent.
-3. **What the rehearsal revealed (40 s):** 5 of the 6 parts of the incentive plan pull away from SEA, Brno is "Armed" on an old reading, the duty tripwire does not fire even when the tariff ends, and tripwires have no owner.
-4. **Outcome (30 s):** a strengthened decision (SEA + rewriting the incentive plan in December + Brno temp fitters), tripwires that actually fire, and an export to the decision ledger.
-
-## Likely questions from the judges
-
-- **Where do the numbers come from?** The info buttons and the Facts drawer: 193 facts from the CSV files, with the model constants listed under `rules`.
-- **What does the AI do that the rules do not?** It speaks in character from its own facts, answers questions, remembers earlier quarters and reacts to situations that have no rule, within the lever limits.
-- **Why 34/100?** Show the score breakdown. The better question is which conditions take 34 to 58: the same market, with 2027 pay rewritten in December, the surcharge and the Brno temps.
-- **Why only three quarters?** We play from December to September, because the organisers' data covers service renewals for this period, and all four customers who asked for price protection renew within it.
-- **How does a leadership team use this?** In a 60-minute meeting: the briefing; three rounds of call → decision → reveal → discussion; the board summary; and the export to the decision ledger.
 
 ## Under the hood
 
@@ -150,10 +134,10 @@ Rule-based play needs nothing else. Live AI and Ask need Claude Code installed a
 
 ## Left out on purpose
 
-- Splitting the competitors into three separate agents.
-- A real-time mode where every member of the leadership team answers on their own device.
-- AI-generated scenarios from free text.
-- Reweighting the model.
+- **Splitting the competitors into three separate agents.** The one competitor seat already speaks for Tallgrass, Keelson and Bramwell. Each new agent needs its own levers and rules to write and balance, a seat on the board, and one more Live AI call every round.
+- **A real-time mode where every member of the leadership team answers on their own device.** It needs shared state on a server and hosting that holds up during the demo. Call it first gives the same calibration on one device.
+- **AI-generated scenarios from free text.** Every number in the game traces back to the case data. A generated scenario would bring numbers that trace back to nothing. The setup wizard already builds new scenarios by hand.
+- **Reweighting the model.** The ranking moves when the weights move. Changing them late would fit the model to the answer we want; the score breakdown shows the weights openly instead.
 
 ## Still open
 
