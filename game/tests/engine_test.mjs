@@ -4,7 +4,7 @@
 import { normalizeScenario } from '../js/core/validate.js';
 import { createGame, playRound, beginRound, actFor, finishRound, currentDecision, validateChoice, score, simulatePath, isOver } from '../js/core/engine.js';
 import { normalizeAction, agentContext, AGENT_IDS } from '../js/core/agents.js';
-import { buildSummary, searchPaths, inWorld } from '../js/core/summary.js';
+import { buildSummary, searchPaths, inWorld, calibration } from '../js/core/summary.js';
 import { buildScenarioFromDraft, newDraft } from '../js/wizard/model.js';
 
 const rd = typeof readFile === 'function' ? readFile : read;
@@ -136,6 +136,18 @@ check(sum.audit.stale.some((x) => x.name === 'Brno capacity'), 'audit: the Brno 
 check(sum.before.length === 3 && sum.before[0].kind === 'strengthen', 'three things before you commit');
 check(sum.gap.length > 0 && Math.abs(sum.gap.reduce((a, g) => a + g.points, 0) - (sum.other.score.total - sum.you.score.total)) <= 3, 'score gap parts roughly add up to the difference');
 check(sum.euros.some((e) => e.id === 'margin') && sum.euros.every((e) => Number.isFinite(e.eur)), 'euro view has finite run-rates');
+
+// Live AI memory: earlier quarters are in the context; outside agents do not see the company's internal moves.
+const memState = playRound(vireon, playRound(vireon, createGame(vireon), 'budget_sea').state, 'us_surcharge').state;
+const ctxOut = agentContext(vireon, memState, vireon.agents.find((a) => a.id === 'competitors'));
+const ctxIn = agentContext(vireon, memState, vireon.agents.find((a) => a.id === 'operations'));
+check(ctxOut.previousRounds.length === 2 && ctxOut.previousRounds[0].playerDecision === 'SEA spearhead (EUR 6M)', 'agents remember the earlier quarters');
+check(!ctxOut.previousRounds.some((r) => r.actions.some((a) => ['employees', 'sales', 'operations'].includes(a.agent))) && !('knockOns' in ctxOut.previousRounds[0]), 'outside agents do not see internal moves');
+check(ctxIn.previousRounds.some((r) => r.actions.some((a) => a.agent === 'sales')), 'inside agents see the internal moves');
+
+// Calibration of the calls made before each reveal.
+const cal = calibration({ history: [{ round: 1, call: { conf: 90, hitAgent: false, hitMeter: true } }, { round: 2, call: { conf: 90, hitAgent: false, hitMeter: null } }] });
+check(cal.n === 3 && cal.hits === 1 && Math.abs(cal.brier - (0.01 + 0.81 + 0.81) / 3) < 1e-9 && cal.over, 'calibration: hit rate, Brier score and overconfidence');
 
 // determinism
 check(JSON.stringify(simulatePath(vireon, vireon.proposedPath).meters) === JSON.stringify(prop.s.meters), 'rule-based play is deterministic');

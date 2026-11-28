@@ -224,7 +224,7 @@ function agentProfileInfo(a) {
 function seatHtml(a) {
   const cat = categoryOf(a.id);
   return `<div class="seat ${esc(a.side)}" data-agent="${esc(a.id)}">
-    <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span>${agentProfileInfo(a)}</div>
+    <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span><button type="button" class="askbtn" data-ask="${esc(a.id)}" aria-label="Ask ${esc(agentLabel(a))} a question" title="Ask this agent a question">Ask</button>${agentProfileInfo(a)}</div>
     <div class="mood" data-mood><span class="mood-bar"><span class="mood-fill" data-mood-fill></span></span><span class="mood-val" data-mood-val></span><span class="mood-delta" data-mood-delta></span>
       ${infoBtn({ title: `${agentLabel(a)}: their position`, what: 'How well the game is going for this agent, 0–100. It is computed from the meters it cares about, so a rival is happy when your win rate is low.', lines: a.cares.map((c) => `${meterShort(G.scn, c.meter)}: weight ${c.weight}, ${c.wants === 'down' ? 'happier when it falls' : 'happier when it rises'}`) }, `How ${agentLabel(a)}'s position is computed`)}</div>
     <div class="bubble waiting" data-bubble><span class="muted">Waiting for your decision…</span></div>
@@ -356,6 +356,7 @@ function optionCard(o) {
 }
 function renderDecision() {
   const { scn, s } = G;
+  renderPredict();
   const list = $('#optList');
   if (isOver(scn, s)) {
     $('#decTitle').textContent = 'The game is over';
@@ -384,6 +385,48 @@ function renderDecision() {
   $('#selInfo').textContent = G.selection ? (err || optionById(scn, G.selection).name) : 'Pick one card to decide';
   $('#commitBtn').disabled = !!err || G.busy;
 }
+// ------------------------------------------------------------------ predict before the reveal (calibration)
+// Optional: before the agents act, the team calls who will cost them most and which meter takes the biggest hit,
+// with a confidence. The calls are scored after the reveal and summed up at the end (hit rate, Brier score).
+const CONF = [50, 70, 90];
+function renderPredict() {
+  const box = $('#predict');
+  if (!box) return;
+  const { scn, s } = G;
+  if (isOver(scn, s) || G.view) { box.innerHTML = ''; return; }
+  const p = G.pred || (G.pred = { agent: '', meter: '', conf: 70, open: true });
+  const off = G.busy ? 'disabled' : '';
+  box.innerHTML = `<details class="predict" ${p.open ? 'open' : ''}><summary>Call it first <span class="muted small">(optional)</span> ${infoBtn({ title: 'Call it before the reveal', what: 'Write down what you expect before the agents act. After the reveal you see whether you were right, and the board summary scores your calls (hit rate and Brier score).', lines: ['In a leadership team, everyone calls it alone first and the spread is shown before anyone talks: it counters anchoring and groupthink, and shows whose mental model differs.'] }, 'About calling it first')}</summary>
+    <div class="pr-grid">
+      <label>Who will cost you most this round?<select id="prAgent" ${off}><option value="">No call</option>${scn.agents.map((a) => `<option value="${esc(a.id)}" ${p.agent === a.id ? 'selected' : ''}>${esc(agentLabel(a))}</option>`).join('')}</select></label>
+      <label>Which meter takes the biggest hit?<select id="prMeter" ${off}><option value="">No call</option>${scn.meters.map((m) => `<option value="${esc(m.id)}" ${p.meter === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+      <fieldset class="pr-conf"><legend>How sure are you?</legend>${CONF.map((c) => `<label><input type="radio" name="prConf" value="${c}" ${p.conf === c ? 'checked' : ''} ${off}> ${c}%</label>`).join('')}</fieldset>
+    </div></details>`;
+  const d = box.querySelector('details');
+  d.addEventListener('toggle', () => { p.open = d.open; });
+  $('#prAgent').onchange = (e) => { p.agent = e.target.value; };
+  $('#prMeter').onchange = (e) => { p.meter = e.target.value; };
+  box.querySelectorAll('input[name="prConf"]').forEach((r) => r.addEventListener('change', () => { p.conf = Number(r.value); }));
+}
+// Score this round's call against what happened: the most damaging agent action and the meter that fell most for you.
+function scoreCall(record) {
+  const p = G.pred;
+  if (!p || (!p.agent && !p.meter)) return null;
+  const worstAct = record.actions.filter((a) => a.impact < 0).sort((a, b) => a.impact - b.impact)[0];
+  const worstMeter = record.situation.moved.filter((m) => m.impact < 0).sort((a, b) => a.impact - b.impact)[0];
+  const call = { conf: p.conf, agent: p.agent || null, meter: p.meter || null, actualAgent: worstAct?.agent || null, actualMeter: worstMeter?.id || null };
+  call.hitAgent = call.agent ? call.agent === call.actualAgent : null;
+  call.hitMeter = call.meter ? call.meter === call.actualMeter : null;
+  G.pred = { agent: '', meter: '', conf: p.conf, open: p.open };
+  return call;
+}
+function callHtml(scn, c) {
+  if (!c) return '';
+  const name = (id, kind) => (id ? (kind === 'agent' ? agentLabel(agentOf(scn, id)) : meterOf(scn, id).name) : 'nothing');
+  const part = (label, mine, actual, hit, kind) => (mine ? `<li class="${hit ? 'hit' : 'miss'}">${hit ? icon('check', 'tiny') : icon('close', 'tiny')} ${label}: you said <b>${esc(name(mine, kind))}</b>${hit ? '' : `, it was <b>${esc(name(actual, kind))}</b>`}</li>` : '');
+  return `<div class="callres"><div class="b-title">Your call (${c.conf}% sure)</div><ul>${part('Costliest agent', c.agent, c.actualAgent, c.hitAgent, 'agent')}${part('Biggest hit', c.meter, c.actualMeter, c.hitMeter, 'meter')}</ul></div>`;
+}
+
 function choose(id) {
   if (G.busy || G.view) return;
   G.selection = G.selection === id ? null : id;
@@ -478,6 +521,7 @@ export async function commit() {
   // World update: deterministic code applies the effects; world rules (e.g. finance tightening) follow.
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: world update`;
   const { state, record } = finishRound(scn, begun);
+  record.call = scoreCall(record);
   for (const f of record.worldRules) { toast(`${f.label}: ${f.text}`); await sleep(STEP_MS * 0.6); }
   snap(record.afterAgents.meters);
   for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
@@ -538,7 +582,7 @@ function renderSituation(record) {
     return `<li><span class="cause ${esc(b.cat || 'agent')}">${esc(who)}</span> ${esc(b.text)}${b.meter ? ` → ${esc(meterShort(scn, b.meter))} ${esc(signed(b.delta, meterOf(scn, b.meter).decimals ?? 0))}` : ''}</li>`;
   }).join('');
   $('#sitSub').textContent = roundLabel(scn, record.round);
-  box.innerHTML = `${rows ? `<ul class="changes">${rows}</ul>` : '<p class="muted">The meters barely moved.</p>'}
+  box.innerHTML = `${callHtml(scn, record.call)}${rows ? `<ul class="changes">${rows}</ul>` : '<p class="muted">The meters barely moved.</p>'}
     ${because ? `<div class="because"><div class="b-title">Biggest causes ${infoBtn({ title: 'Biggest causes', what: 'What cost you most this round, whatever the source: your decision, news, an agent or a knock-on effect, with the meter each one hit hardest.', lines: ['Each meter above shows its change split by source, so a new quarter that resets a number is not read as the agents\' doing.'] })}</div><ul>${because}</ul></div>` : ''}`;
 }
 function resetEvent(text = '') {
@@ -631,8 +675,61 @@ export function exitHistory() {
   return true;
 }
 
+// ------------------------------------------------------------------ ask an agent
+// One question to one agent, answered in character from that agent's own context (its private facts, the state and
+// what it could observe in earlier quarters). Live AI answers are cached by the server, so a demo replays them offline.
+const ASK_SUGGESTIONS = ['What would make you change course?', 'What do you expect us to do next quarter, and how would you answer?', 'What do you know that we do not?'];
+async function fetchAnswer(agent, question) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 70000);
+  try {
+    const r = await fetch('api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ scenario: G.scn.id, question, context: agentContext(G.scn, G.s, agent) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `server returned ${r.status}`);
+    return j.answer;
+  } finally { clearTimeout(timer); }
+}
+function openAsk(agentId) {
+  const agent = agentOf(G.scn, agentId);
+  const cached = () => G.cache?.asks || {};
+  const live = !!CTX.aiAvailable;
+  $('#modalBox').innerHTML = `<h2 id="modalTitle">Ask ${esc(agentLabel(agent))}</h2>
+    <p class="muted small">${esc(agent.objective)} The answer comes in character, from this agent's own facts and what it has seen so far. ${live ? 'Live AI.' : 'Live AI is off here: saved answers replay; new questions need <code>python3 game/server.py</code> with Claude Code logged in.'}</p>
+    <div class="ask-suggest">${ASK_SUGGESTIONS.map((q) => `<button type="button" class="ghost small" data-q="${esc(q)}">${esc(q)}${cached()[`${agentId}::${q}`] ? ' ✓' : ''}</button>`).join('')}</div>
+    <form class="ask-form"><input id="askInput" type="text" maxlength="300" placeholder="Type a question for ${esc(agentLabel(agent))}" aria-label="Your question"><button type="submit" class="primary">Ask</button></form>
+    <div id="askLog" class="ask-log" aria-live="polite"></div>
+    <button type="button" class="modal-close" aria-label="Close">${icon('close')}</button>`;
+  $('#modal').classList.remove('hidden');
+  const close = () => $('#modal').classList.add('hidden');
+  $('#modalBox').querySelector('.modal-close').onclick = close;
+  $('#modal').onclick = (e) => { if (e.target.id === 'modal') close(); };
+  const ask = async (question) => {
+    const q = question.trim();
+    if (!q) return;
+    const log = $('#askLog');
+    const item = document.createElement('div');
+    item.className = 'ask-item';
+    item.innerHTML = `<div class="ask-q">${esc(q)}</div><div class="ask-a muted">${icon('gear', 'spin')} Thinking in its own interest…</div>`;
+    log.prepend(item);
+    const saved = cached()[`${agentId}::${q}`];
+    let answer = saved || null;
+    let note = saved ? 'Saved answer' : '';
+    if (!answer && live) {
+      try { answer = await fetchAnswer(agent, q); note = 'Live AI'; G.cache = G.cache || {}; G.cache.asks = { ...(G.cache.asks || {}), [`${agentId}::${q}`]: answer }; } catch (err) { note = `Live AI unavailable (${err.message})`; }
+    }
+    item.querySelector('.ask-a').className = `ask-a${answer ? '' : ' muted'}`;
+    item.querySelector('.ask-a').innerHTML = answer ? `“${esc(answer)}”<span class="ask-src">${esc(note)}</span>` : esc(note || 'No saved answer for this question. Start the local server with Claude Code logged in to ask new questions.');
+  };
+  $('#modalBox').querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q)));
+  $('#modalBox').querySelector('.ask-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = $('#askInput'); ask(inp.value); inp.value = ''; });
+  $('#askInput').focus();
+}
+
 document.addEventListener('click', (e) => {
   if (!G || G.busy) return;
+  const askB = e.target.closest('[data-ask]');
+  if (askB) { openAsk(askB.dataset.ask); return; }
   const fromTurns = !!e.target.closest('#turns');
   if (e.target.closest('[data-now]')) {
     if (!backToNow()) return;

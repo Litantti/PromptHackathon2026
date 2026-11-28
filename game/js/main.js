@@ -111,7 +111,7 @@ async function saveRound(scn, key, actions) {
 
 async function play(scn, quickPath = null) {
   APP.scenario = scn;
-  const cache = APP.mode === 'replay' ? await loadCache(scn) : null;
+  const cache = await loadCache(scn); // saved AI rounds replay only in replay mode; saved "ask" answers work in any mode
   setBrand(scn);
   setFactLookup((id) => (scn.facts || []).find((f) => f.id === id));
   renderDrawer();

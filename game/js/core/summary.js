@@ -106,6 +106,24 @@ export function tripwireAudit(scn, s) {
   return { signals, unowned, stale };
 }
 
+// ------------------------------------------------------------------ calibration: the team's calls before each reveal
+// Each call is a forecast that it happens with the stated confidence; Brier = mean((p − outcome)²), 0 is perfect.
+export function calibration(s) {
+  const calls = [];
+  for (const h of s.history) {
+    const c = h.call;
+    if (!c) continue;
+    if (c.hitAgent !== null && c.hitAgent !== undefined) calls.push({ round: h.round, kind: 'agent', p: c.conf / 100, hit: c.hitAgent });
+    if (c.hitMeter !== null && c.hitMeter !== undefined) calls.push({ round: h.round, kind: 'meter', p: c.conf / 100, hit: c.hitMeter });
+  }
+  if (!calls.length) return null;
+  const hits = calls.filter((c) => c.hit).length;
+  const conf = calls.reduce((a, c) => a + c.p, 0) / calls.length;
+  const brier = calls.reduce((a, c) => a + (c.p - (c.hit ? 1 : 0)) ** 2, 0) / calls.length;
+  const rate = hits / calls.length;
+  return { n: calls.length, hits, rate, conf, brier, over: conf - rate >= 0.15, under: rate - conf >= 0.15 };
+}
+
 // ------------------------------------------------------------------ before you commit (the three things to do)
 function beforeCommit(scn, playerPath, cmp, audit) {
   const out = [];
@@ -277,7 +295,7 @@ export function buildSummary(scn, finalState, playerPath) {
   const compare = compareOpenings(scn, playerPath);
   const audit = tripwireAudit(scn, finalState);
   return {
-    you, other, divergence, compare, audit,
+    you, other, divergence, compare, audit, calibration: calibration(finalState),
     before: beforeCommit(scn, playerPath, compare, audit),
     gap: scoreGap(scn, you.state.meters, other.state.meters),
     euros: inEuros(scn, you.state.meters, other.state.meters),

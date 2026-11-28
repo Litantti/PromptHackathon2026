@@ -94,6 +94,20 @@ function auditSection(scn, d) {
   </section>`;
 }
 
+// ------------------------------------------------------------------ your calls (calibration)
+function callsSection(d) {
+  const c = d.calibration;
+  if (!c) return '';
+  const verdict = c.over ? 'You were more sure than right: that is overconfidence, the bias the rehearsal exists to catch.'
+    : c.under ? 'You were right more often than you were sure: trust your read a little more.'
+      : 'Your confidence matched your hit rate: well calibrated.';
+  return `<section>
+    <h2>Your calls before each reveal ${infoBtn({ title: 'Calibration', what: 'Each call is a forecast that it happens, with your stated confidence. The Brier score is the mean of (confidence − outcome)²: 0 is perfect, 0.25 is what always saying 50% earns.', lines: ['In a real leadership meeting, keep these calls and score them again against what actually happens.'] }, 'About calibration')}</h2>
+    <div class="calib"><span><span class="big">${c.hits}/${c.n}</span> right (${num(c.rate * 100)}%)</span><span>average confidence <b>${num(c.conf * 100)}%</b></span><span>Brier score <b>${num(c.brier, 2)}</b></span></div>
+    <p class="muted">${esc(verdict)}</p>
+  </section>`;
+}
+
 // ------------------------------------------------------------------ decision record (case-data schema)
 function ledgerSection(rec) {
   if (!rec.decisions.length) return '';
@@ -152,6 +166,8 @@ function html(scn, d, mode) {
     ${compareSection(scn, d)}
 
     ${auditSection(scn, d)}
+
+    ${callsSection(d)}
 
     <section>
       <h2>Your path vs ${esc(oth.label.toLowerCase())}</h2>

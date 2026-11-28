@@ -21,6 +21,8 @@ Endpoints
   POST /api/agent    -> one agent's action as JSON (or {"error": "..."} with status 502)
                         body = the context built by js/core/agents.js agentContext(): the agent's own private
                         information, the state, the player's decision and the actions already taken this round.
+  POST /api/ask      -> {"answer": "..."}: "Ask an agent". body = {"scenario": id, "question": "...", "context": agentContext()};
+                        the agent answers in character from its own context; answers are cached for offline replay.
   POST /api/cache    -> {"scenario": id, "key": "optionA>optionB", "actions": {agentId: rawAction}}
                         merges one round of a live run into game/cache/<scenario>.json (and cache/index.json) so the
                         demo can replay it offline with any static file server.
@@ -72,7 +74,19 @@ SYSTEM = (
     "about why this serves you; 'effects' lists the meters your action moves, each delta within that lever's min/max for that "
     "meter (positive raises the meter's value), at most three; 'reacts_to' lists ids from canReactTo (use 'player' when you react "
     "to the player's decision); 'fact_ids' lists only fact ids from your private facts that you used; use only numbers that appear "
-    "in your input. Choosing the 'hold' lever with no effects is allowed when nothing is worth doing."
+    "in your input. Choosing the 'hold' lever with no effects is allowed when nothing is worth doing. "
+    "'previousRounds' is what you could observe in earlier quarters (your own moves are marked 'you'): keep your story "
+    "consistent with it and build on it rather than repeating a move for no reason. A lever's min/max is the outer limit, "
+    "not the default: size each delta to what this situation and your facts justify, remembering that your moves also cost "
+    "you (a price cut costs your own margin, a lapse costs a customer its supplier)."
+)
+
+ASK_SYSTEM = (
+    "You are one agent in a strategic response simulation; the input JSON says who you are, what you want, what only you "
+    "know, the state of play and what you could observe in earlier quarters. A member of the company's leadership team asks "
+    "you a question. Answer in character, in the first person, in at most three sentences of plain English. Use only facts "
+    "and numbers that appear in the input; if the input does not say, say that you cannot tell. You act in your own "
+    "interest and owe the company no loyalty, but you answer honestly about what you would do and why. No lists, no markdown."
 )
 
 
@@ -103,20 +117,21 @@ def _parse_json(text):
     return json.loads(text[a:b + 1])
 
 
-def call_claude(ctx):
+def _run_claude(system, prompt, label):
+    """One `claude -p` call in an empty folder, without tools or MCP servers. Returns the parsed result message."""
     if not LIVE_AI:
         raise RuntimeError("Live AI is off on this server")
     os.makedirs(WORK_DIR, exist_ok=True)
     cmd = [CLAUDE_BIN, "-p", "--output-format", "json", "--model", AGENT_MODEL,
-           "--system-prompt", SYSTEM + " " + JSON_RULE, "--strict-mcp-config",
+           "--system-prompt", system, "--strict-mcp-config",
            "--no-session-persistence", "--tools", ""]
     t0 = time.time()
     try:
-        proc = subprocess.run(cmd, input=build_prompt(ctx), capture_output=True, text=True,
+        proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
                               timeout=TIMEOUT_S, cwd=WORK_DIR, env=_clean_env())
     except subprocess.TimeoutExpired:
         raise RuntimeError("Claude did not answer within %d s" % TIMEOUT_S)
-    sys.stderr.write("agent %s: claude -p took %.1f s\n" % (ctx.get("agent", {}).get("id", "?") if isinstance(ctx.get("agent"), dict) else "?", time.time() - t0))
+    sys.stderr.write("%s: claude -p took %.1f s\n" % (label, time.time() - t0))
     try:
         out = json.loads(proc.stdout)
     except ValueError:
@@ -125,14 +140,56 @@ def call_claude(ctx):
         out = next((m for m in reversed(out) if isinstance(m, dict) and m.get("type") == "result"), {})
     if out.get("is_error") or proc.returncode != 0:
         raise RuntimeError("claude -p: " + str(out.get("result") or out.get("subtype") or proc.stderr)[:300])
+    return out
+
+
+def call_claude(ctx):
+    agent_id = ctx.get("agent", {}).get("id", "?") if isinstance(ctx.get("agent"), dict) else "?"
+    out = _run_claude(SYSTEM + " " + JSON_RULE, build_prompt(ctx), "agent " + agent_id)
     if isinstance(out.get("structured_output"), dict):
         return out["structured_output"]
     return _parse_json(out.get("result"))
 
 
+def ask_agent(payload):
+    """'Ask an agent': one question to one agent, answered in character from that agent's own context."""
+    question = str(payload.get("question") or "").strip()
+    ctx = payload.get("context")
+    if not question or len(question) > 300 or not isinstance(ctx, dict):
+        raise ValueError("ask needs a question (at most 300 characters) and the agent's context")
+    prompt = "Input JSON:\n" + json.dumps(ctx, ensure_ascii=False) + "\n\nQuestion from the leadership team: " + question
+    agent_id = ctx.get("agent", {}).get("id", "?") if isinstance(ctx.get("agent"), dict) else "?"
+    answer = str(_run_claude(ASK_SYSTEM, prompt, "ask " + agent_id).get("result") or "").strip()
+    if not answer:
+        raise RuntimeError("empty answer")
+    return answer[:900]
+
+
 # ------------------------------------------------------------------ cache of live runs (replayed offline)
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 SAFE_KEY = re.compile(r"^[A-Za-z0-9_.:>-]{1,600}$")
+
+
+def _update_cache(scenario, change):
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    path = os.path.join(CACHE_DIR, scenario + ".json")
+    with _cache_lock:
+        data = {"version": 1, "scenario": scenario, "model": MODEL, "rounds": {}}
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        change(data)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+        index_path = os.path.join(CACHE_DIR, "index.json")
+        index = {}
+        if os.path.exists(index_path):
+            with open(index_path, encoding="utf-8") as f:
+                index = json.load(f)
+        index[scenario] = {"rounds": len(data.get("rounds", {})), "asks": len(data.get("asks", {})), "model": MODEL}
+        with open(index_path, "w", encoding="utf-8") as f:
+            json.dump(index, f, indent=1)
+    return data
 
 
 def save_round(scenario, key, actions):
@@ -141,25 +198,15 @@ def save_round(scenario, key, actions):
     for agent_id, action in actions.items():
         if not SAFE_ID.match(agent_id) or not isinstance(action, dict):
             raise ValueError("bad action for " + str(agent_id)[:40])
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    path = os.path.join(CACHE_DIR, scenario + ".json")
-    with _cache_lock:
-        data = {"version": 1, "scenario": scenario, "model": MODEL, "rounds": {}}
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        data["rounds"][key] = {"actions": actions}
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1, ensure_ascii=False)
-        index_path = os.path.join(CACHE_DIR, "index.json")
-        index = {}
-        if os.path.exists(index_path):
-            with open(index_path, encoding="utf-8") as f:
-                index = json.load(f)
-        index[scenario] = {"rounds": len(data["rounds"]), "model": MODEL}
-        with open(index_path, "w", encoding="utf-8") as f:
-            json.dump(index, f, indent=1)
+    data = _update_cache(scenario, lambda d: d.setdefault("rounds", {}).__setitem__(key, {"actions": actions}))
     return len(data["rounds"])
+
+
+def save_ask(scenario, agent_id, question, answer):
+    """Answers are cached by agent and exact question, so a demo can replay them offline."""
+    if not SAFE_ID.match(scenario or "") or not SAFE_ID.match(agent_id or ""):
+        raise ValueError("bad ask entry")
+    _update_cache(scenario, lambda d: d.setdefault("asks", {}).__setitem__(agent_id + "::" + question, answer))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -184,9 +231,9 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if self.path.startswith("/api/agent") and not LIVE_AI:
+        if (self.path.startswith("/api/agent") or self.path.startswith("/api/ask")) and not LIVE_AI:
             return self._json(503, {"error": "Live AI is off on this server"})
-        if not (self.path.startswith("/api/agent") or self.path.startswith("/api/cache")):
+        if not (self.path.startswith("/api/agent") or self.path.startswith("/api/cache") or self.path.startswith("/api/ask")):
             return self._json(404, {"error": "not found"})
         n = int(self.headers.get("Content-Length") or 0)
         if n <= 0 or n > MAX_BODY:
@@ -195,6 +242,14 @@ class Handler(SimpleHTTPRequestHandler):
             payload = json.loads(self.rfile.read(n).decode("utf-8"))
             if self.path.startswith("/api/cache"):
                 return self._json(200, {"saved": save_round(payload.get("scenario"), payload.get("key"), payload.get("actions"))})
+            if self.path.startswith("/api/ask"):
+                answer = ask_agent(payload)
+                agent_id = (payload.get("context") or {}).get("agent", {}).get("id", "")
+                try:
+                    save_ask(payload.get("scenario"), agent_id, str(payload.get("question")).strip(), answer)
+                except (ValueError, OSError):
+                    pass  # an answer that cannot be cached is still shown
+                return self._json(200, {"answer": answer})
             return self._json(200, call_claude(payload))
         except Exception as e:  # the browser falls back to the rule-based behaviour
             return self._json(502, {"error": str(e)[:400]})
