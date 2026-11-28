@@ -5,7 +5,7 @@ import { currentDecision, isOver } from './core/engine.js';
 import { $, $$, esc, store, toast, pickFile, download, sleep, factValueText } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { infoBtn, initInfo, setFactLookup, closeInfo } from './ui/info.js';
-import { startGame, commit, next, currentGame } from './ui/board.js';
+import { startGame, commit, next, currentGame, exitHistory } from './ui/board.js';
 import { renderSummary } from './ui/summary.js';
 import { openWizard, WIZARD_KEY } from './ui/wizard.js';
 import { buildScenarioFromDraft, newDraft } from './wizard/model.js';
@@ -203,9 +203,10 @@ async function boot() {
   $('#commitBtn').onclick = commit;
   $('#nextBtn').onclick = next;
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.defaultPrevented) return; // an open ⓘ popover handles Esc first
     if (!$('#modal').classList.contains('hidden')) $('#modal').classList.add('hidden');
     else if ($('#drawer').classList.contains('open')) toggleDrawer(false);
+    else if (!$('#screen-game').classList.contains('hidden')) exitHistory();
   });
 
   const idx = await fetch('scenarios/index.json').then((r) => r.json());

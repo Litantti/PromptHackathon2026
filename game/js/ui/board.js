@@ -16,7 +16,7 @@ let CTX = null;   // app context: { mode, aiAvailable, cache, onFinish(state, pa
 
 export function startGame(scn, ctx) {
   CTX = ctx;
-  G = { scn, s: createGame(scn), selection: null, busy: false, path: [], shown: {}, quick: ctx.quickPath || null, links: [], moods: {}, cache: ctx.cache || null, lastRecord: null };
+  G = { scn, s: createGame(scn), selection: null, busy: false, path: [], shown: {}, quick: ctx.quickPath || null, links: [], moods: {}, cache: ctx.cache || null, lastRecord: null, view: null };
   G.shown = { ...G.s.meters };
   G.moods = { ...G.s.startAgentScores };
   $('#alerts').innerHTML = '';
@@ -35,6 +35,7 @@ export function startGame(scn, ctx) {
     lines: ['Outside: competitors, legislation, customers. Inside: employees, sales teams, operations.', 'Mood = how well the round went for that agent, from the meters it cares about.', 'A thin arrow shows who an agent is reacting to.'],
   }, 'How the six agents work');
   renderMeters(true);
+  setMetersTag(null);
   renderSeats();
   renderTurns();
   renderDecision();
@@ -57,11 +58,25 @@ function applyChip(scn, ap) {
 const SOURCE_TEXT = { rules: 'Scenario rule table', template: 'Generic rule-based template', ai: 'Live AI (validated, effects clamped to the lever limits)', cache: 'Saved AI run (replayed offline)', 'rules-fallback': 'Rule-based fallback (the AI reply was unusable)' };
 
 // ------------------------------------------------------------------ top: rounds + meters
+// Played quarters are buttons that open the history view; the current quarter is marked with
+// aria-current; quarters not played yet are grey and inert.
 function renderTurns() {
   const { scn, s } = G;
-  $('#turns').innerHTML = scn.decision.roundLabels.map((l, i) => `<span class="turnpill ${i + 1 === s.round ? 'active' : i + 1 < s.round ? 'done' : ''}">${esc(l)}</span>`).join('');
+  const over = isOver(scn, s);
+  const off = G.busy ? 'disabled' : '';
+  const pills = scn.decision.roundLabels.map((l, i) => {
+    const r = i + 1;
+    if (r < s.round) {
+      const viewed = G.view === r;
+      return `<button type="button" class="turnpill done${viewed ? ' viewed' : ''}" data-view-round="${r}" aria-pressed="${viewed}" title="${viewed ? 'Back to now' : `Look back at ${esc(l)}`}" ${off}>${esc(l)}</button>`;
+    }
+    if (r === s.round && !over) return `<button type="button" class="turnpill active" data-now aria-current="step" title="The quarter you are deciding now" ${off}>${esc(l)}</button>`;
+    return `<span class="turnpill future" aria-disabled="true" title="Not played yet">${esc(l)}</span>`;
+  }).join('');
+  const note = G.view ? `<span class="viewnote" role="status">Viewing ${esc(roundLabel(scn, G.view))} · <button type="button" class="linkbtn" data-now>Back to now</button></span>` : '';
+  $('#turns').innerHTML = pills + note;
   const t = Math.min(s.round, scn.decision.rounds);
-  $('#turnSub').textContent = isOver(scn, s) ? 'Game over' : (scn.decision.roundNotes?.[t - 1] || roundLabel(scn, t));
+  $('#turnSub').textContent = over ? 'Game over' : (scn.decision.roundNotes?.[t - 1] || roundLabel(scn, t));
 }
 
 function meterInfo(m) {
@@ -80,10 +95,10 @@ function renderMeters(build = false) {
   const wrap = $('#meters');
   wrap.style.setProperty('--n', scn.meters.length);
   if (build) {
-    wrap.innerHTML = scn.meters.map((m) => `
+    wrap.innerHTML = '<div class="meters-tag hidden" id="metersTag" aria-live="polite"></div>' + scn.meters.map((m) => `
       <div class="meter" data-id="${esc(m.id)}">
         <div class="m-head">${icon(m.icon, 'm-ic')}<span class="m-name">${esc(m.name)}</span>${meterInfo(m)}</div>
-        <div class="m-val"><span data-val></span></div>
+        <div class="m-val"><span data-val></span><span class="m-delta" data-delta></span></div>
         <div class="bar"><div class="fill" data-fill></div>${m.amber !== undefined ? '<div class="tick amber" data-amber></div>' : ''}${m.red !== undefined ? '<div class="tick red" data-red></div>' : ''}</div>
       </div>`).join('');
   }
@@ -121,6 +136,28 @@ function tween(node, m, to) {
   requestAnimationFrame(step);
 }
 function snap(meters) { for (const k of Object.keys(meters)) { G.shown[k] = meters[k]; updateMeter(k, meters[k]); } }
+// History view: change over the viewed quarter on each meter, and a label on the meter strip.
+function setMeterDeltas(from, to) {
+  for (const m of G.scn.meters) {
+    const d = document.querySelector(`.meter[data-id="${m.id}"]`);
+    const node = d?.querySelector('[data-delta]');
+    if (!node) continue;
+    if (!from || !to) { node.textContent = ''; node.className = 'm-delta'; continue; }
+    const delta = to[m.id] - from[m.id];
+    const flat = Math.abs(delta) < 10 ** -((m.decimals ?? 0) + 1);
+    const good = m.higherIsBetter ? delta > 0 : delta < 0;
+    node.textContent = flat ? '±0' : `${delta > 0 ? '▲' : '▼'} ${signed(delta, m.decimals ?? 0)}`;
+    node.className = `m-delta ${flat ? 'flat' : good ? 'good' : 'bad'}`;
+    d.setAttribute('aria-label', `${d.getAttribute('aria-label')}, change over the quarter ${flat ? 'none' : signed(delta, m.decimals ?? 0)}`);
+  }
+}
+function setMetersTag(text) {
+  const tag = $('#metersTag');
+  $('#meters').classList.toggle('viewing', !!text);
+  if (!tag) return;
+  tag.classList.toggle('hidden', !text);
+  tag.innerHTML = text ? `${icon('clock', 'tiny')} ${esc(text)} <span class="muted">· change over the quarter</span>` : '';
+}
 function nudge(effects) {
   for (const e of effects) {
     const m = meterOf(G.scn, e.meter);
@@ -266,7 +303,7 @@ function optionInfo(o) {
 function optionCard(o) {
   const sel = G.selection === o.id;
   return `<div class="opt ${sel ? 'selected' : ''}">
-      <button type="button" class="opt-main" data-opt="${esc(o.id)}" ${G.busy ? 'disabled' : ''} aria-pressed="${sel}">
+      <button type="button" class="opt-main" data-opt="${esc(o.id)}" ${G.busy || G.view ? 'disabled' : ''} aria-pressed="${sel}">
         <span class="mv-ic">${icon(o.icon || CATEGORY_ICON[o.category] || 'dot')}</span>
         <span class="mv-body"><span class="mv-name">${esc(o.name)}</span><span class="mv-cost">${esc(o.cost)}</span><span class="mv-line">${esc(o.summary)}</span></span>
         ${o.isNew ? '<span class="badge new">new</span>' : ''}
@@ -292,12 +329,18 @@ function renderDecision() {
   $('#decContext').innerHTML = `${esc(dec.context)}${esc(gone)}`;
   list.innerHTML = dec.options.map(optionCard).join('');
   $$('[data-opt]', list).forEach((b) => b.addEventListener('click', () => choose(b.dataset.opt)));
+  list.classList.toggle('locked', !!G.view);
+  if (G.view) {
+    $('#selInfo').innerHTML = `Viewing ${esc(roundLabel(scn, G.view))}: the cards are locked. <button type="button" class="linkbtn" data-now>Back to now</button>`;
+    $('#commitBtn').disabled = true;
+    return;
+  }
   const err = G.selection ? validateChoice(scn, s, G.selection) : 'Pick one card';
   $('#selInfo').textContent = G.selection ? (err || optionById(scn, G.selection).name) : 'Pick one card to decide';
   $('#commitBtn').disabled = !!err || G.busy;
 }
 function choose(id) {
-  if (G.busy) return;
+  if (G.busy || G.view) return;
   G.selection = G.selection === id ? null : id;
   renderDecision();
 }
@@ -340,9 +383,11 @@ async function fetchAgent(context) {
 export async function commit() {
   const { scn, s } = G;
   const optionId = G.selection;
-  if (G.busy || !optionId || validateChoice(scn, s, optionId)) return null;
+  if (G.busy || G.view || !optionId || validateChoice(scn, s, optionId)) return null;
   G.busy = true;
   renderDecision();
+  renderTurns();
+  markTimeline();
   $('#alerts').innerHTML = '';
   $('#domino').className = 'domino muted';
   $('#domino').textContent = 'The agents are acting…';
@@ -403,9 +448,10 @@ export async function commit() {
   renderEvent(record);
   for (const al of record.eventAlerts) $('#alerts').appendChild(alertNode(al));
   addTimeline(record);
-  renderTurns();
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: done`;
   G.busy = false;
+  renderTurns();
+  markTimeline();
   G.selection = null;
   const nb = $('#nextBtn');
   if (isOver(scn, state)) {
@@ -468,10 +514,80 @@ function addTimeline(record) {
   const li = document.createElement('li');
   const alerts = [...record.alerts, ...record.eventAlerts].filter((a) => a.kind !== 'already');
   const hot = record.actions.filter((a) => a.impact < 0).sort((a, b) => a.impact - b.impact)[0];
-  li.innerHTML = `<span class="tl-turn">${esc(roundLabel(scn, record.round))}</span>
+  li.innerHTML = `<button type="button" class="tl-row" data-view-round="${record.round}" aria-pressed="false" title="Look back at ${esc(roundLabel(scn, record.round))}">
+    <span class="tl-turn">${esc(roundLabel(scn, record.round))}</span>
     <span class="tl-moves">${esc(record.option.name)}</span>
-    <span class="tl-meta">${hot ? `<span class="tl-hit">${esc(agentLabel(agentOf(scn, hot.agent)))}: ${esc(hot.chain)}</span>` : ''}${alerts.length ? `<span class="tl-alert">${icon('alert')} ${alerts.length} tripwire${alerts.length > 1 ? 's' : ''}</span>` : ''}${record.events.map((e) => `<span class="tl-event">${icon('news')} ${esc(e.name)}</span>`).join('')}</span>`;
+    <span class="tl-meta">${hot ? `<span class="tl-hit">${esc(agentLabel(agentOf(scn, hot.agent)))}: ${esc(hot.chain)}</span>` : ''}${alerts.length ? `<span class="tl-alert">${icon('alert')} ${alerts.length} tripwire${alerts.length > 1 ? 's' : ''}</span>` : ''}${record.events.map((e) => `<span class="tl-event">${icon('news')} ${esc(e.name)}</span>`).join('')}</span></button>`;
   $('#timeline').appendChild(li);
 }
+function markTimeline() {
+  for (const b of $$('#timeline [data-view-round]')) {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.viewRound) === G.view));
+    b.disabled = G.busy;
+  }
+}
+
+// ------------------------------------------------------------------ history: look back at a played quarter
+// Everything shown comes from the round's saved record; nothing is recomputed. While viewing, the
+// decision cards are locked. "Now" is the board as it stood after the last played round.
+function renderRecordView(record, now = false) {
+  const { scn } = G;
+  resetBubbles();
+  for (const a of record.actions) showAction(a);
+  for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
+  $('#alerts').innerHTML = '';
+  for (const al of [...record.alerts, ...record.eventAlerts]) $('#alerts').appendChild(alertNode(al));
+  renderDomino(record);
+  renderSituation(record);
+  renderEvent(record);
+  $('#reactSub').textContent = now ? `${roundLabel(scn, record.round)}: done` : `${roundLabel(scn, record.round)}: you chose “${record.option.name}”`;
+}
+function viewRound(r) {
+  if (!G || G.busy) return;
+  const record = G.s.history.find((h) => h.round === r);
+  if (!record) return;
+  G.view = r;
+  renderRecordView(record);
+  snap(record.metersEnd);
+  setMeterDeltas(record.metersStart, record.metersEnd);
+  setMetersTag(`End of ${roundLabel(G.scn, r)}`);
+  renderTurns();
+  markTimeline();
+  renderDecision();
+}
+function backToNow() {
+  if (!G || !G.view) return false;
+  G.view = null;
+  if (G.lastRecord) renderRecordView(G.lastRecord, true);
+  snap(G.s.meters);
+  setMeterDeltas(null);
+  setMetersTag(null);
+  renderTurns();
+  markTimeline();
+  renderDecision();
+  return true;
+}
+// Esc from main.js: leave the history view (true if there was one to leave).
+export function exitHistory() {
+  if (!backToNow()) return false;
+  ($('#turns .turnpill[data-now]') || $('#turns .turnpill'))?.focus();
+  return true;
+}
+
+document.addEventListener('click', (e) => {
+  if (!G || G.busy) return;
+  const fromTurns = !!e.target.closest('#turns');
+  if (e.target.closest('[data-now]')) {
+    if (!backToNow()) return;
+    (fromTurns ? ($('#turns .turnpill[data-now]') || $('#turns .turnpill')) : $('#optList [data-opt]'))?.focus();
+    return;
+  }
+  const q = e.target.closest('[data-view-round]');
+  if (!q || q.disabled) return;
+  const r = Number(q.dataset.viewRound);
+  if (G.view === r) backToNow(); else viewRound(r);
+  // The pills are redrawn: keep keyboard focus on the quarter that was pressed.
+  if (fromTurns) $(`#turns [data-view-round="${r}"]`)?.focus();
+});
 
 window.addEventListener('resize', () => { if (G) drawArrows(); });
