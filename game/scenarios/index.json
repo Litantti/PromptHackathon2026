@@ -1,0 +1,7 @@
+{
+  "presets": [
+    { "id": "vireon", "file": "vireon.json", "name": "Vireon", "tagline": "Industrial equipment maker: Southeast Asia or the US, while a tariff bites. Built from the Vireon data files.", "icon": "factory" },
+    { "id": "nordlys", "file": "nordlys.json", "name": "Nordlys Payroll", "tagline": "SaaS company entering Germany. Fictional example.", "icon": "server" },
+    { "id": "harborpine", "file": "harborpine.json", "name": "Harbor & Pine Grocers", "tagline": "Grocery chain raising prices after a cost shock. Fictional example.", "icon": "cart" }
+  ]
+}

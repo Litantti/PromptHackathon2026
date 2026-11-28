@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "id": "nordlys",
+  "preset": true,
+  "company": {
+    "name": "Nordlys Payroll",
+    "industry": "B2B SaaS: payroll and HR software",
+    "size": "EUR 38M ARR, 260 employees",
+    "markets": ["Finland", "Sweden", "Norway"],
+    "description": "Fictional example. Nordic payroll software for mid-sized companies, considering its first big market outside the Nordics."
+  },
+  "decision": {
+    "question": "How should Nordlys enter Germany in 2027?",
+    "move": "Launch in Germany with a local sales team",
+    "context": "German payroll rules differ by state and data must be handled under strict privacy rules.",
+    "alternatives": [
+      { "id": "direct", "name": "Direct launch", "summary": "Own sales team and a localized product.", "moveId": "alt_direct" },
+      { "id": "partner", "name": "Partner-led", "summary": "Sell through payroll bureaus.", "moveId": "alt_partner" },
+      { "id": "wait", "name": "Wait a year", "summary": "Deepen the Nordics first.", "moveId": "alt_wait" }
+    ],
+    "horizon": "2027",
+    "turns": 3,
+    "turnLabels": ["Q1 2027", "Q2 2027", "Q3 2027"],
+    "movesPerTurn": 2,
+    "chooseInTurn": 1
+  },
+  "meters": [
+    { "id": "arr_growth", "name": "ARR growth", "icon": "trend", "role": "growth", "unit": "%", "decimals": 1,
+      "start": 18, "min": 0, "max": 40, "red": 10, "amber": 15, "good": 30, "higherIsBetter": true,
+      "explanation": "Annual recurring revenue growth, year on year.",
+      "why": "Investors value Nordlys on growth; Germany is meant to lift it.",
+      "formula": "Start 18% plus the effects of moves, reactions and events.", "facts": ["arr", "arr_growth"] },
+    { "id": "nrr", "name": "Net revenue retention", "icon": "heart", "role": "customer", "unit": "%", "decimals": 0,
+      "start": 106, "min": 90, "max": 120, "red": 100, "amber": 103, "good": 112, "higherIsBetter": true,
+      "explanation": "Revenue kept and expanded from existing customers.",
+      "why": "Home customers fund the expansion. If they leave, the plan stalls.",
+      "facts": ["nrr"] },
+    { "id": "runway", "name": "Cash runway", "icon": "wallet", "role": "cash", "unit": "months", "decimals": 1,
+      "start": 22, "min": 0, "max": 36, "red": 12, "amber": 18, "good": 30, "higherIsBetter": true,
+      "explanation": "Months of cash at the current burn.",
+      "why": "Below 12 months the board must raise money on worse terms.",
+      "facts": ["cash", "burn"] },
+    { "id": "capacity", "name": "Core roadmap capacity", "icon": "gear", "role": "operations", "unit": "%", "decimals": 0,
+      "start": 70, "min": 30, "max": 100, "red": 50, "amber": 60, "good": 85, "higherIsBetter": true,
+      "explanation": "Share of engineering time still on the core product.",
+      "why": "Localization and compliance work pull engineers off what home customers need.",
+      "facts": ["engineers"] },
+    { "id": "morale", "name": "Team morale", "icon": "people", "role": "people", "unit": "eNPS", "decimals": 0,
+      "start": 22, "min": -50, "max": 60, "red": 0, "amber": 10, "good": 40, "higherIsBetter": true,
+      "explanation": "Employee net promoter score.",
+      "why": "Key engineers leave first when morale drops.",
+      "facts": ["enps"] }
+  ],
+  "signals": [
+    { "id": "residency", "name": "Data-residency rule likelihood", "unit": "%", "decimals": 0, "start": 30,
+      "explanation": "Analyst estimate that German regulators require Germany-hosted payroll data.", "facts": ["residency"] }
+  ],
+  "moves": [
+    { "id": "alt_direct", "name": "Direct launch", "category": "decision", "icon": "flag", "alternative": "direct",
+      "cost": "EUR 6M over 18 months", "summary": "Own Berlin office, sales team, localized product.",
+      "description": "Open a Berlin office with eight sales staff and localize the product for German payroll.",
+      "facts": ["de_market", "burn"],
+      "effects": [
+        { "meter": "runway", "delta": -4, "actor": "cfo", "label": "Launch burn" },
+        { "meter": "capacity", "delta": -10, "actor": "engineers", "label": "Localization work" },
+        { "meter": "arr_growth", "delta": 3, "delay": 1, "label": "First German customers" },
+        { "meter": "arr_growth", "delta": 3, "delay": 2, "label": "German pipeline converts" }
+      ] },
+    { "id": "alt_partner", "name": "Partner-led launch", "category": "decision", "icon": "handshake", "alternative": "partner",
+      "cost": "25% revenue share", "summary": "Payroll bureaus resell; small Nordlys team.",
+      "description": "Payroll bureaus (Steuerberater) resell Nordlys to their clients for a 25% revenue share.",
+      "facts": ["bureaus"],
+      "effects": [
+        { "meter": "runway", "delta": -1.5, "actor": "cfo", "label": "Partner programme" },
+        { "meter": "capacity", "delta": -5, "label": "Partner integrations" },
+        { "meter": "arr_growth", "delta": 1.5, "delay": 1, "label": "Bureau clients sign" },
+        { "meter": "arr_growth", "delta": 2, "delay": 2, "label": "More bureaus join" }
+      ] },
+    { "id": "alt_wait", "name": "Wait a year", "category": "decision", "icon": "pause", "alternative": "wait",
+      "cost": "No launch cost", "summary": "Deepen the Nordics; revisit Germany in 2028.",
+      "description": "Keep the team on the Nordic product and revisit Germany next year.",
+      "facts": ["nrr"],
+      "effects": [ { "meter": "nrr", "delta": 2, "label": "Focus on home customers" }, { "meter": "arr_growth", "delta": -1, "label": "No new market" } ] },
+    { "id": "localize", "name": "Localize the payroll engine", "category": "operations", "icon": "wrench", "once": true,
+      "cost": "8 engineers for 2 quarters", "summary": "German tax and social-security rules in the product.",
+      "description": "Build German tax, church-tax and social-security rules. Needed for any serious German sales.",
+      "facts": ["engineers"],
+      "effects": [ { "meter": "capacity", "delta": -8, "actor": "engineers", "label": "Localization team" },
+                   { "meter": "arr_growth", "delta": 2, "delay": 1, "when": { "not": { "alternative": "wait" } }, "label": "Product fits German buyers" },
+                   { "meter": "capacity", "delta": 6, "delay": 2, "label": "Localization done" } ] },
+    { "id": "hire_de", "name": "Hire a German sales team", "category": "growth", "icon": "people", "once": true,
+      "cost": "EUR 1.2M a year", "summary": "Six native-speaking account executives.",
+      "description": "Six account executives in Berlin and Munich.",
+      "facts": ["burn"],
+      "effects": [ { "meter": "runway", "delta": -1.5, "label": "Salaries" }, { "meter": "arr_growth", "delta": 1.5, "delay": 1, "label": "Local pipeline" } ] },
+    { "id": "price_low", "name": "Price 15% below Lohnwerk", "category": "pricing", "icon": "tag",
+      "cost": "Lower German price", "summary": "Undercut the incumbent to win first logos.",
+      "description": "List German prices 15% below Lohnwerk's published prices.",
+      "facts": ["lohnwerk"],
+      "effects": [ { "meter": "arr_growth", "delta": 1.5, "label": "Price-led wins" }, { "meter": "nrr", "delta": -1, "actor": "home_customers", "label": "Nordic customers notice" } ] },
+    { "id": "eu_hosting", "name": "Move to Germany-hosted servers", "category": "operations", "icon": "server", "once": true, "sets": { "germanHosting": true },
+      "cost": "EUR 0.4M + 2 engineers", "summary": "Host German customer data in Frankfurt.",
+      "description": "Run a separate Frankfurt region so German payroll data never leaves Germany.",
+      "facts": ["residency"],
+      "effects": [ { "meter": "capacity", "delta": -4, "label": "Infrastructure work" }, { "meter": "runway", "delta": -0.5, "label": "Hosting cost" } ] },
+    { "id": "home_cs", "name": "Customer-success push at home", "category": "service", "icon": "heart",
+      "cost": "EUR 0.3M", "summary": "Named success managers for top Nordic accounts.",
+      "description": "Every Nordic customer above EUR 50k ARR gets a named success manager.",
+      "facts": ["nrr"],
+      "effects": [ { "meter": "nrr", "delta": 2, "label": "Fewer downgrades" }, { "meter": "runway", "delta": -0.3, "label": "Success managers" } ] },
+    { "id": "hiring_freeze", "name": "Freeze hiring at home", "category": "cost", "icon": "lock",
+      "cost": "Saves EUR 0.9M a quarter", "summary": "No new Nordic hires for six months.",
+      "description": "Pause hiring in the Nordics to fund Germany.",
+      "facts": ["burn"],
+      "effects": [ { "meter": "runway", "delta": 2, "label": "Lower burn" }, { "meter": "morale", "delta": -6, "actor": "engineers", "label": "Teams stretched" }, { "meter": "capacity", "delta": -3, "label": "Open roles stay open" } ] },
+    { "id": "equity", "name": "Refresh equity for key engineers", "category": "people", "icon": "pen", "once": true,
+      "cost": "1.5% dilution", "summary": "Retention grants for the top 40 engineers.",
+      "description": "New option grants vesting over three years for the 40 most critical engineers.",
+      "facts": ["enps"],
+      "effects": [ { "meter": "morale", "delta": 8, "label": "Retention grants" } ] }
+  ],
+  "actors": [
+    { "id": "lohnwerk", "name": "Lohnwerk AG", "type": "competitor", "side": "outside", "goal": "Keep the German mid-market",
+      "cares": "Market share, renewals", "levers": ["Discounts", "Bundling", "Bureau relationships"],
+      "reactions": [
+        { "when": { "all": [ { "turn": 1 }, { "alternative": "direct" } ] }, "quote": "New logos get six months free. Welcome to Germany.",
+          "detail": "Lohnwerk protects its base with a free-period offer aimed at Nordlys's first prospects.", "facts": ["lohnwerk"],
+          "effects": [ { "meter": "arr_growth", "delta": -1.5, "label": "Free-period offer" } ] },
+        { "when": { "all": [ { "turn": 2 }, { "alternative": "partner" } ] }, "quote": "We'll pay bureaus more to stay with us.",
+          "detail": "Lohnwerk raises its own bureau commissions to keep the partners loyal.", "facts": ["bureaus", "lohnwerk"],
+          "effects": [ { "meter": "arr_growth", "delta": -1, "label": "Bureau loyalty bonus" } ] },
+        { "when": { "turn": 3 }, "quote": "We're shipping our own Nordic module.",
+          "detail": "Lohnwerk announces a Nordic payroll module for German groups with Nordic subsidiaries.", "facts": ["lohnwerk"],
+          "effects": [ { "meter": "nrr", "delta": -1, "label": "Group customers hesitate" } ] }
+      ] },
+    { "id": "de_buyers", "name": "German mid-market buyers", "type": "customer", "side": "outside", "goal": "Payroll that is correct every month",
+      "cares": "Compliance, local support, price", "levers": ["Buying or not", "References"], "watches": "arr_growth",
+      "reactions": [
+        { "when": { "playedNow": "price_low" }, "quote": "Cheaper gets a meeting, not a contract.",
+          "detail": "Buyers take the meeting but ask for German references and local support first.", "facts": ["de_market"],
+          "effects": [ { "meter": "arr_growth", "delta": 0.5, "label": "More first meetings" } ] }
+      ] },
+    { "id": "home_customers", "name": "Nordic customers", "type": "customer", "side": "outside", "goal": "Get their roadmap requests shipped",
+      "cares": "Feature requests, support response", "levers": ["Renewals", "Upgrades"], "watches": "nrr",
+      "reactions": [
+        { "when": { "meter": "capacity", "below": 60 }, "quote": "Our feature requests sit untouched.",
+          "detail": "With engineering pulled onto Germany, Nordic requests slip a quarter.", "facts": ["nrr", "engineers"],
+          "effects": [ { "meter": "nrr", "delta": -2, "label": "Downgrades at renewal" } ] }
+      ] },
+    { "id": "regulator", "name": "German data-protection authorities", "type": "regulator", "side": "outside", "goal": "Protect employee data",
+      "cares": "Where payroll data is stored and who can access it", "levers": ["Guidance", "Audits", "Fines"],
+      "reactions": [
+        { "when": { "all": [ { "event": "data_rule" }, { "not": { "flag": "germanHosting" } }, { "not": { "alternative": "wait" } } ] },
+          "quote": "Payroll data must stay on German servers.",
+          "detail": "New customers' works councils block contracts until data is hosted in Germany.", "facts": ["residency"],
+          "effects": [ { "meter": "arr_growth", "delta": -2, "label": "Deals blocked by works councils" } ] }
+      ] },
+    { "id": "bureaus", "name": "Payroll bureaus", "type": "partner", "side": "outside", "goal": "Serve their clients with less manual work",
+      "cares": "Margin, ease of use", "levers": ["Which software they recommend"],
+      "reactions": [
+        { "when": { "all": [ { "turn": 1 }, { "alternative": "partner" } ] }, "quote": "We'll bring clients if the margin is fair.",
+          "detail": "Twelve bureaus sign up for a pilot.", "facts": ["bureaus"], "effects": [ { "meter": "arr_growth", "delta": 1, "label": "Pilot clients" } ] },
+        { "when": { "all": [ { "turn": 1 }, { "alternative": "direct" } ] }, "quote": "Selling direct? Then we recommend Lohnwerk.",
+          "detail": "Bureaus see a direct launch as competition for their clients.", "facts": ["bureaus"], "effects": [ { "meter": "arr_growth", "delta": -1, "label": "Bureaus steer clients away" } ] }
+      ] },
+    { "id": "engineers", "name": "Engineering team", "type": "employees", "side": "inside", "goal": "Build a product they are proud of",
+      "cares": "Focus, workload, equity", "levers": ["Staying or leaving"], "watches": "morale" },
+    { "id": "sales", "name": "Sales team", "type": "sales", "side": "inside", "goal": "Hit quota", "cares": "Commission, territory", "levers": ["Where they spend time"] },
+    { "id": "cfo", "name": "CFO", "type": "finance", "side": "inside", "goal": "Keep 18 months of runway", "cares": "Burn, runway", "levers": ["Budget approvals"], "watches": "runway",
+      "reactions": [
+        { "when": { "meter": "runway", "below": 18 }, "quote": "Under 18 months. I'm slowing every approval.",
+          "detail": "Below 18 months the CFO pauses non-critical spend, which also slows hiring.", "facts": ["cash", "burn"],
+          "effects": [ { "meter": "morale", "delta": -3, "label": "Spending freeze" } ] },
+        { "when": { "turn": 2 }, "quote": "Burn is on plan. I want German revenue by Q3.",
+          "detail": "The board expects first German revenue within two quarters of launch.", "facts": ["burn"] }
+      ] }
+  ],
+  "assumptions": [
+    { "id": "growth", "statement": "ARR growth stays above 15% while we expand.", "owner": "Mia Laakso (CEO)", "meter": "arr_growth", "threshold": 15, "direction": "below", "decision": "Expand into Germany in 2027", "facts": ["arr_growth"] },
+    { "id": "retention", "statement": "Net revenue retention stays above 103%.", "owner": "Jens Holm (VP Customer Success)", "meter": "nrr", "threshold": 103, "direction": "below", "decision": "Fund Germany from Nordic cash flow", "facts": ["nrr"] },
+    { "id": "runway", "statement": "We keep at least 18 months of runway.", "owner": "Sara Niemi (CFO)", "meter": "runway", "threshold": 18, "direction": "below", "decision": "No new funding round in 2027", "facts": ["cash", "burn"] },
+    { "id": "focus", "statement": "At least 60% of engineering stays on the core roadmap.", "owner": "", "meter": "capacity", "threshold": 60, "direction": "below", "decision": "Expand into Germany in 2027", "facts": ["engineers"] },
+    { "id": "hosting", "statement": "Customer data can stay in our Finnish data centre.", "owner": "", "signal": "residency", "threshold": 60, "direction": "above", "decision": "Host all customers in Finland", "facts": ["residency"] }
+  ],
+  "events": [
+    { "id": "lohnwerk_ads", "name": "Lohnwerk launches a switching offer", "turn": 1, "when": { "not": { "alternative": "wait" } },
+      "summary": "Free migration for anyone leaving a Nordic vendor.", "description": "Lohnwerk offers free migration to German companies with Nordic subsidiaries.",
+      "facts": ["lohnwerk"], "effects": [ { "meter": "nrr", "delta": -1, "label": "Group customers tempted" } ] },
+    { "id": "data_rule", "name": "Data-residency guidance tightens", "turn": 2,
+      "summary": "Works councils expect Germany-hosted payroll data.", "description": "A state data-protection authority publishes guidance that employee payroll data should be hosted in Germany.",
+      "facts": ["residency"], "sets": { "residencyRule": true },
+      "effects": [ { "signal": "residency", "set": 85 }, { "meter": "capacity", "delta": -4, "when": { "all": [ { "not": { "flag": "germanHosting" } }, { "not": { "alternative": "wait" } } ] }, "label": "Unplanned hosting work" } ] },
+    { "id": "key_engineer", "name": "Lead payroll engineer resigns", "turn": "random", "when": { "meter": "morale", "below": 20 },
+      "summary": "The person who knows the tax engine leaves.", "description": "A competitor hires the lead engineer behind the tax engine.",
+      "facts": ["engineers", "enps"], "effects": [ { "meter": "capacity", "delta": -6, "label": "Knowledge walks out" }, { "meter": "morale", "delta": -4, "label": "Team shaken" } ] }
+  ],
+  "facts": [
+    { "id": "arr", "label": "Annual recurring revenue", "value": 38, "unit": "EUR M", "source": "Example preset (fictional)" },
+    { "id": "arr_growth", "label": "ARR growth, last 12 months", "value": 18, "unit": "%", "source": "Example preset (fictional)" },
+    { "id": "nrr", "label": "Net revenue retention", "value": 106, "unit": "%", "source": "Example preset (fictional)" },
+    { "id": "cash", "label": "Cash in the bank", "value": 24, "unit": "EUR M", "source": "Example preset (fictional)" },
+    { "id": "burn", "label": "Net burn", "value": 1.1, "unit": "EUR M a month", "source": "Example preset (fictional)", "note": "24 / 1.1 ≈ 22 months of runway." },
+    { "id": "engineers", "label": "Engineers", "value": 95, "unit": "people", "source": "Example preset (fictional)", "note": "70% on the core roadmap today." },
+    { "id": "enps", "label": "Employee NPS", "value": 22, "unit": "", "source": "Example preset (fictional)" },
+    { "id": "de_market", "label": "German mid-market payroll software spend", "value": 1.4, "unit": "EUR B a year", "source": "Example preset (fictional)" },
+    { "id": "lohnwerk", "label": "Lohnwerk share of German mid-market", "value": 31, "unit": "%", "source": "Example preset (fictional)" },
+    { "id": "bureaus", "label": "Payroll bureaus in Germany serving mid-market", "value": 5200, "unit": "bureaus", "source": "Example preset (fictional)" },
+    { "id": "residency", "label": "Analyst estimate: German data-residency requirement", "value": 30, "unit": "% likely", "source": "Example preset (fictional)" }
+  ],
+  "insights": [
+    { "when": { "meter": "capacity", "below": 60 }, "priority": 3, "title": "Germany was paid for with the Nordic roadmap",
+      "line": "Core roadmap capacity fell below 60%.", "detail": "Localization, hosting and partner work all came out of the same engineering team that serves the customers funding the move.", "facts": ["engineers", "nrr"] }
+  ],
+  "decisionPoints": [
+    { "when": "Before launch", "what": "Decide where German payroll data will be hosted.", "facts": ["residency"] },
+    { "when": "Q2 2027", "what": "Board check: first German revenue vs runway.", "facts": ["burn", "cash"] }
+  ],
+  "proposedPath": [["alt_direct", "hire_de", "localize"], ["price_low"], []],
+  "scoring": { "weights": { "arr_growth": 2, "nrr": 1, "runway": 1.5, "capacity": 1, "morale": 1 } }
+}

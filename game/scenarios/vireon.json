@@ -1,0 +1,4232 @@
+{
+ "schemaVersion": 1,
+ "id": "vireon",
+ "preset": true,
+ "company": {
+  "name": "Vireon",
+  "industry": "Industrial pumping, dosing equipment and separators",
+  "size": "About EUR 520 million a year; 2,120 employees",
+  "markets": [
+   "Finland",
+   "Czechia",
+   "Singapore",
+   "United States",
+   "7 European sales offices"
+  ],
+  "description": "Makes dosing pumps and separators for water utilities and food processors. Strategy: grow internationally."
+ },
+ "decision": {
+  "question": "Where should the EUR 6M 2027 spearhead budget go?",
+  "move": "Make Southeast Asia the 2027 spearhead market (sales director's proposal)",
+  "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open.",
+  "alternatives": [
+   {
+    "id": "sea",
+    "name": "Southeast Asia",
+    "summary": "The proposal: all EUR 6M to SEA.",
+    "moveId": "budget_sea"
+   },
+   {
+    "id": "us",
+    "name": "United States",
+    "summary": "Back the bigger market despite the tariff.",
+    "moveId": "budget_us"
+   },
+   {
+    "id": "split",
+    "name": "Split 3M / 3M",
+    "summary": "Half each; tests 'one market grows faster'.",
+    "moveId": "budget_split"
+   }
+  ],
+  "horizon": "Q1–Q3 2027",
+  "turns": 3,
+  "turnLabels": [
+   "Q1 2027",
+   "Q2 2027",
+   "Q3 2027"
+  ],
+  "turnNotes": [
+   "Decisions in Dec 2026; covers Dec 2026 – Mar 2027",
+   "Apr – Jun 2027",
+   "Jul – Sep 2027"
+  ],
+  "movesPerTurn": 2,
+  "chooseInTurn": 1
+ },
+ "settings": {
+  "genericReactions": false
+ },
+ "initialFlags": {
+  "pricing": "hold",
+  "renewals": "list"
+ },
+ "rules": [
+  {
+   "id": "SURCHARGE_FROM",
+   "value": "us.pump_surcharge_pct",
+   "note": "Separator surcharge = the surcharge already on the US pump list"
+  },
+  {
+   "id": "PARTNER_DUTIABLE_SHARE",
+   "value": 0.5,
+   "note": "With a US partner doing final assembly, only EU modules (half of list value) pay duty"
+  },
+  {
+   "id": "PARTNER_FEE_SHARE",
+   "value": 0.03,
+   "note": "US partner assembly fee, share of list value"
+  },
+  {
+   "id": "PARTNER_SETUP_EURM",
+   "value": 0.5,
+   "note": "One-off partner set-up, EUR M, paid from the growth budget"
+  },
+  {
+   "id": "PARTNER_BRNO_SHARE",
+   "value": 0.5,
+   "note": "Brno keeps half the US hours (modules); shown as equivalent extra capacity"
+  },
+  {
+   "id": "TEMP_FITTERS",
+   "value": 2,
+   "note": "Temp fitters hired by the Brno fix"
+  },
+  {
+   "id": "ONBOARD_WEEKS",
+   "value": 4,
+   "note": "Weeks before a temp fitter is productive"
+  },
+  {
+   "id": "FIX_OVERTIME_H",
+   "value": 30,
+   "note": "Overtime hours a week in the quarter the Brno fix is played"
+  },
+  {
+   "id": "BRNO_FIX_COST_EURM",
+   "value": 0.25,
+   "note": "Temp fitters + overtime, EUR M per quarter, from the growth budget"
+  },
+  {
+   "id": "WEEKS_PER_QUARTER",
+   "value": 13,
+   "note": "Weeks in a quarter"
+  },
+  {
+   "id": "RENEWAL_DISCOUNT_PCT",
+   "value": 10,
+   "note": "Discount on every renewal due when discounts are offered; paid from the growth budget"
+  },
+  {
+   "id": "HR_RENEG_COMMISSION_PTS",
+   "value": 1,
+   "note": "Harbor Ridge's price for moving the rebate off the growth budget (waived if the US gets budget)"
+  },
+  {
+   "id": "HR_DEMAND_COMMISSION_PTS",
+   "value": 2,
+   "note": "Turn-3 event: Harbor Ridge asks for more commission if the US gets no budget"
+  },
+  {
+   "id": "TALLGRASS_CUT_PCT",
+   "value": 3,
+   "note": "Turn-3 event: Vireon matches a US list-price cut"
+  },
+  {
+   "id": "DEAL_PROB_ANNOUNCED",
+   "value": 62,
+   "note": "Prediction market after the deal is announced (ratification pending)"
+  },
+  {
+   "id": "DEAL_PROB_Q3",
+   "value": 66,
+   "note": "Prediction market at end of Q3 (still pending)"
+  },
+  {
+   "id": "DEAL_EFFECTIVE",
+   "value": "2027-08-01",
+   "note": "Duty returns to the pre-November separator rate from this date"
+  },
+  {
+   "id": "SALES_PIVOT_PENALTY",
+   "value": 15,
+   "note": "Alignment lost when sales chases the reopening US while pay still points there"
+  },
+  {
+   "id": "ALIGN_AMBER",
+   "value": 60,
+   "note": "Team alignment amber line"
+  },
+  {
+   "id": "ALIGN_RED",
+   "value": 40,
+   "note": "Team alignment red line"
+  }
+ ],
+ "meters": [
+  {
+   "id": "margin",
+   "name": "US margin",
+   "icon": "percent",
+   "role": "finance",
+   "unit": "%",
+   "decimals": 1,
+   "start": 18.0,
+   "min": 0,
+   "max": 40,
+   "red": 18.0,
+   "amber": 24.5,
+   "good": 31.0,
+   "higherIsBetter": true,
+   "explanation": "Margin on US separator shipments this quarter.",
+   "why": "The US tariff decides whether the US is worth the spearhead money; margin is where it shows first.",
+   "formula": "(net − cost of goods − duty) ÷ net; net = list × (1 − 23% commission) × (1 + surcharge). Reproduces 31% at 5% duty and 18% at 15%.",
+   "facts": [
+    "orders.margin_5",
+    "orders.margin_10",
+    "orders.margin_15",
+    "orders.cogs_ratio"
+   ]
+  },
+  {
+   "id": "renewals",
+   "name": "Service renewals",
+   "icon": "heart",
+   "role": "customer",
+   "unit": "%",
+   "decimals": 0,
+   "start": 84.2,
+   "min": 50,
+   "max": 100,
+   "red": 80.0,
+   "amber": 90.0,
+   "good": 95.0,
+   "higherIsBetter": true,
+   "explanation": "Share of US service contracts due this quarter that renew.",
+   "why": "Service is the recurring US revenue the price decisions put at risk.",
+   "formula": "Renewed ÷ due in the quarter. Lapses = round(contracts × lapse rate) + named cases; rate 15.8% at list price, 5.4% with discounts.",
+   "facts": [
+    "ren.latest_rate",
+    "ren.threshold",
+    "ren.discount_lapse_rate",
+    "ren.pre_tariff_lapse_rate"
+   ]
+  },
+  {
+   "id": "brno",
+   "name": "Brno capacity",
+   "icon": "gear",
+   "role": "operations",
+   "unit": "h/wk",
+   "decimals": 0,
+   "start": 410.0,
+   "min": 200,
+   "max": 520,
+   "red": 300.0,
+   "amber": 400.0,
+   "good": 480.0,
+   "higherIsBetter": true,
+   "explanation": "Assembly hours a week Brno gives to US orders. Starts at the decision record's 410.",
+   "why": "The open US orders need 462 h/week to ship on time; late orders go to Tallgrass.",
+   "formula": "Fitters on US orders × 40 h − absence (+ temps, + overtime). Q1 uses the latest actual week.",
+   "facts": [
+    "brno.recorded_reading",
+    "brno.latest_actual_hours",
+    "brno.required_per_week",
+    "brno.hours_per_fitter"
+   ]
+  },
+  {
+   "id": "budget",
+   "name": "Growth budget",
+   "icon": "wallet",
+   "role": "cash",
+   "unit": "EUR M",
+   "decimals": 2,
+   "start": 6.0,
+   "min": 0,
+   "max": 6.0,
+   "red": 4.0,
+   "amber": 5.2,
+   "good": 6.0,
+   "higherIsBetter": true,
+   "explanation": "EUR M of the spearhead budget still free after unplanned draws.",
+   "why": "Unbudgeted fixes come out of the same pot as the spearhead plan.",
+   "formula": "6 − draws (Brno fix, partner set-up, renewal discounts). Amber when the smallest plan line (0.8) is gone; red when the two smallest (2) are.",
+   "facts": [
+    "budget.total",
+    "budget.smallest_line",
+    "budget.two_smallest_lines"
+   ]
+  },
+  {
+   "id": "alignment",
+   "name": "Team alignment",
+   "icon": "people",
+   "role": "people",
+   "unit": "/100",
+   "decimals": 0,
+   "start": 50,
+   "min": 0,
+   "max": 100,
+   "red": 40,
+   "amber": 60,
+   "good": 100,
+   "higherIsBetter": true,
+   "explanation": "How well the 2027 incentive plan pays people for the chosen strategy. 50 until the budget is chosen.",
+   "why": "People follow their pay. A plan nobody is paid to execute stalls.",
+   "formula": "round(50 + 50 × average component score) over 6 incentive-plan rows (+1 pays for it, 0 neutral, −1 pulls elsewhere). SEA 8, split 42, US 83; after a rewrite 83 / 92 / 100.",
+   "facts": [
+    "inc.sales_bonus",
+    "inc.accelerator",
+    "inc.sea_new_hires",
+    "inc.lti",
+    "inc.review"
+   ]
+  }
+ ],
+ "signals": [
+  {
+   "id": "duty",
+   "name": "US duty rate on EU pumps",
+   "unit": "%",
+   "decimals": 1,
+   "start": 15.0,
+   "explanation": "Effective US duty rate on EU dosing-pump imports (USITC, monthly).",
+   "facts": [
+    "duty.latest",
+    "duty.threshold"
+   ]
+  },
+  {
+   "id": "prob",
+   "name": "Tariff-end probability",
+   "unit": "%",
+   "decimals": 0,
+   "start": 27.0,
+   "explanation": "Prediction market: US tariffs on EU goods end within 12 months.",
+   "facts": [
+    "prob.latest",
+    "prob.threshold"
+   ]
+  },
+  {
+   "id": "lop",
+   "name": "Lost on price (12 mo)",
+   "unit": "%",
+   "decimals": 1,
+   "start": 43.0,
+   "explanation": "Share of lost US deals with price as the reason, trailing 12 months.",
+   "facts": [
+    "lop.t12_latest",
+    "lop.month_latest",
+    "lop.threshold"
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "id": "budget_sea",
+   "name": "SEA spearhead (EUR 6M)",
+   "category": "decision",
+   "icon": "flag",
+   "alternative": "sea",
+   "turns": [
+    1
+   ],
+   "cost": "EUR 6M to Southeast Asia",
+   "summary": "Fund the sales director's Southeast Asia plan.",
+   "description": "Sales expansion in Singapore, Jakarta and Ho Chi Minh City; distributors; fairs; application engineering. Southeast Asia grows 10.4% a year.",
+   "facts": [
+    "budget.line1",
+    "budget.line2",
+    "mkt.sea_growth_pct",
+    "mkt.sea_abs_growth"
+   ],
+   "effects": [
+    {
+     "meter": "alignment",
+     "set": 8,
+     "when": {
+      "not": {
+       "playedNow": "incentives"
+      }
+     },
+     "actor": "sales_director",
+     "label": "Incentive plan vs this budget"
+    },
+    {
+     "meter": "alignment",
+     "set": 83,
+     "when": {
+      "playedNow": "incentives"
+     },
+     "actor": "sales_director",
+     "label": "Rewritten plan vs this budget"
+    }
+   ]
+  },
+  {
+   "id": "budget_us",
+   "name": "US spearhead (EUR 6M)",
+   "category": "decision",
+   "icon": "flag",
+   "alternative": "us",
+   "turns": [
+    1
+   ],
+   "cost": "EUR 6M to the US",
+   "summary": "Back the market that adds 2.2x more euros a year.",
+   "description": "The US dosing-pump market adds EUR 92.9M a year vs 43.1M in Southeast Asia, but a 15% tariff applies.",
+   "facts": [
+    "mkt.abs_growth_ratio",
+    "mkt.us_share_trend",
+    "tariff.sep_current"
+   ],
+   "effects": [
+    {
+     "meter": "alignment",
+     "set": 83,
+     "when": {
+      "not": {
+       "playedNow": "incentives"
+      }
+     },
+     "actor": "sales_director",
+     "label": "Incentive plan vs this budget"
+    },
+    {
+     "meter": "alignment",
+     "set": 100,
+     "when": {
+      "playedNow": "incentives"
+     },
+     "actor": "sales_director",
+     "label": "Rewritten plan vs this budget"
+    }
+   ]
+  },
+  {
+   "id": "budget_split",
+   "name": "Split 3M / 3M",
+   "category": "decision",
+   "icon": "flag",
+   "alternative": "split",
+   "turns": [
+    1
+   ],
+   "cost": "EUR 3M each",
+   "summary": "Half to each market.",
+   "description": "Tests the proposal's third assumption: one market grows revenue faster than two.",
+   "facts": [
+    "asm.one-market-focus"
+   ],
+   "effects": [
+    {
+     "meter": "alignment",
+     "set": 42,
+     "when": {
+      "not": {
+       "playedNow": "incentives"
+      }
+     },
+     "actor": "sales_director",
+     "label": "Incentive plan vs this budget"
+    },
+    {
+     "meter": "alignment",
+     "set": 92,
+     "when": {
+      "playedNow": "incentives"
+     },
+     "actor": "sales_director",
+     "label": "Rewritten plan vs this budget"
+    }
+   ]
+  },
+  {
+   "id": "us_hold",
+   "name": "Hold US list prices",
+   "category": "pricing",
+   "icon": "lock",
+   "excludes": [
+    "us_surcharge"
+   ],
+   "sets": {
+    "pricing": "hold"
+   },
+   "cost": "Margin absorbs the duty",
+   "summary": "Keep list price; absorb the 15% duty.",
+   "description": "The July 2026 decision. At 15% duty the separator margin is 18%.",
+   "facts": [
+    "dec.hold-us-prices",
+    "orders.margin_15"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": -8.78,
+     "when": {
+      "all": [
+       {
+        "flag": "pricing",
+        "is": "surcharge"
+       },
+       {
+        "not": {
+         "flag": "pp"
+        }
+       }
+      ]
+     },
+     "actor": "harbor_ridge",
+     "label": "Surcharge removed"
+    },
+    {
+     "meter": "margin",
+     "delta": -5.82,
+     "when": {
+      "all": [
+       {
+        "flag": "pricing",
+        "is": "surcharge"
+       },
+       {
+        "flag": "pp"
+       }
+      ]
+     },
+     "actor": "harbor_ridge",
+     "label": "Surcharge removed"
+    }
+   ]
+  },
+  {
+   "id": "us_surcharge",
+   "name": "Add tariff surcharge",
+   "category": "pricing",
+   "icon": "tag",
+   "excludes": [
+    "us_hold"
+   ],
+   "sets": {
+    "pricing": "surcharge"
+   },
+   "cost": "12% on separator invoices",
+   "summary": "Pass the tariff on with a 12% surcharge.",
+   "description": "Same surcharge the pump list already carries. Restores margin; 4 customers asked for price protection.",
+   "facts": [
+    "us.pump_surcharge_pct",
+    "orders.pp_count",
+    "evt.pp_request"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": 8.78,
+     "when": {
+      "all": [
+       {
+        "not": {
+         "flag": "pricing",
+         "is": "surcharge"
+        }
+       },
+       {
+        "not": {
+         "flag": "pp"
+        }
+       }
+      ]
+     },
+     "actor": "harbor_ridge",
+     "label": "Surcharge on all separator invoices"
+    },
+    {
+     "meter": "margin",
+     "delta": 5.82,
+     "when": {
+      "all": [
+       {
+        "not": {
+         "flag": "pricing",
+         "is": "surcharge"
+        }
+       },
+       {
+        "flag": "pp"
+       }
+      ]
+     },
+     "actor": "harbor_ridge",
+     "label": "Surcharge except the protected four"
+    }
+   ]
+  },
+  {
+   "id": "pp_grant",
+   "name": "Grant price protection to the 4",
+   "category": "service",
+   "icon": "shield",
+   "once": true,
+   "sets": {
+    "pp": true
+   },
+   "cost": "No surcharge on EUR 2.25M of orders",
+   "summary": "The 4 who asked keep list price.",
+   "description": "The four customers who asked keep list price even if others pay a surcharge. Their service renewals come up in Dec, Jun and Sep.",
+   "facts": [
+    "orders.pp_value",
+    "pp.service_value_total"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": -2.96,
+     "when": {
+      "flag": "pricing",
+      "is": "surcharge"
+     },
+     "actor": "pp_customers",
+     "label": "Surcharge waived for the four"
+    }
+   ]
+  },
+  {
+   "id": "brno_fix",
+   "name": "Brno overtime + temp fitters",
+   "category": "operations",
+   "icon": "wrench",
+   "cost": "EUR 0.25M a quarter",
+   "summary": "2 temp fitters + 30 h/week overtime.",
+   "description": "2 temp fitters (productive after 4 weeks) and 30 h/week overtime this quarter. Paid from the growth budget.",
+   "facts": [
+    "brno.hours_per_fitter",
+    "brno.max_overtime",
+    "brno.required_per_week"
+   ],
+   "effects": [
+    {
+     "meter": "brno",
+     "delta": 85.38,
+     "when": {
+      "not": {
+       "playedBefore": "brno_fix"
+      }
+     },
+     "actor": "coo_brno",
+     "label": "Temps (part quarter) + overtime"
+    },
+    {
+     "meter": "brno",
+     "delta": 30,
+     "when": {
+      "playedBefore": "brno_fix"
+     },
+     "actor": "coo_brno",
+     "label": "Overtime this quarter"
+    },
+    {
+     "meter": "brno",
+     "delta": -5.38,
+     "delay": 1,
+     "when": {
+      "turnAtLeast": 3
+     },
+     "actor": "coo_brno",
+     "label": "Temps fully productive; overtime ends"
+    },
+    {
+     "meter": "budget",
+     "delta": -0.25,
+     "when": {
+      "not": {
+       "playedBefore": "brno_fix"
+      }
+     },
+     "actor": "cfo",
+     "label": "Brno fix from the growth budget"
+    }
+   ],
+   "ongoing": [
+    {
+     "meter": "budget",
+     "delta": -0.25,
+     "actor": "cfo",
+     "label": "Temp fitters kept on"
+    }
+   ]
+  },
+  {
+   "id": "us_assembly",
+   "name": "Bring US final assembly forward",
+   "category": "operations",
+   "icon": "factory",
+   "once": true,
+   "cost": "EUR 0.5M set-up + 3% fee",
+   "summary": "US partner assembles from next quarter.",
+   "description": "Live next quarter. Only EU modules (50% of value) pay duty; Brno keeps half the US hours.",
+   "facts": [
+    "tariff.sep_current",
+    "brno.threshold"
+   ],
+   "effects": [
+    {
+     "meter": "budget",
+     "delta": -0.5,
+     "actor": "cfo",
+     "label": "Partner set-up"
+    },
+    {
+     "meter": "margin",
+     "delta": 5.84,
+     "delay": 1,
+     "when": {
+      "flag": "pricing",
+      "is": "hold"
+     },
+     "actor": "coo_brno",
+     "label": "Partner assembly live: less duty, partner fee"
+    },
+    {
+     "meter": "margin",
+     "delta": 5.43,
+     "delay": 1,
+     "when": {
+      "all": [
+       {
+        "flag": "pricing",
+        "is": "surcharge"
+       },
+       {
+        "flag": "pp"
+       }
+      ]
+     },
+     "actor": "coo_brno",
+     "label": "Partner assembly live: less duty, partner fee"
+    },
+    {
+     "meter": "margin",
+     "delta": 5.22,
+     "delay": 1,
+     "when": {
+      "all": [
+       {
+        "flag": "pricing",
+        "is": "surcharge"
+       },
+       {
+        "not": {
+         "flag": "pp"
+        }
+       }
+      ]
+     },
+     "actor": "coo_brno",
+     "label": "Partner assembly live: less duty, partner fee"
+    },
+    {
+     "meter": "brno",
+     "delta": 200.0,
+     "delay": 1,
+     "actor": "coo_brno",
+     "label": "Brno only builds modules (equivalent hours freed)"
+    }
+   ]
+  },
+  {
+   "id": "ren_discount",
+   "name": "Offer renewal discounts",
+   "category": "service",
+   "icon": "percent",
+   "excludes": [
+    "ren_list"
+   ],
+   "sets": {
+    "renewals": "discount"
+   },
+   "cost": "10% off renewals due",
+   "summary": "Trade margin for retention.",
+   "description": "The alternative the June decision rejected. Cost comes from the growth budget.",
+   "facts": [
+    "dec.renew-service-contracts",
+    "ren.pre_tariff_lapse_rate"
+   ],
+   "effects": []
+  },
+  {
+   "id": "ren_list",
+   "name": "Hold list price on renewals",
+   "category": "service",
+   "icon": "lock",
+   "excludes": [
+    "ren_discount"
+   ],
+   "sets": {
+    "renewals": "list"
+   },
+   "cost": "No discount",
+   "summary": "Keep the June decision.",
+   "description": "Q3 renewals were 84.2% against a 90% tripwire.",
+   "facts": [
+    "ren.latest_rate",
+    "dec.renew-service-contracts"
+   ],
+   "effects": []
+  },
+  {
+   "id": "incentives",
+   "name": "Rewrite the 2027 incentive plan",
+   "category": "people",
+   "icon": "pen",
+   "turns": [
+    1
+   ],
+   "once": true,
+   "cost": "Only in the December review",
+   "summary": "Point pay at the chosen spearhead.",
+   "description": "Bonus, accelerator, quotas and new-hire commission follow the chosen market. The executive LTI needs the board.",
+   "facts": [
+    "inc.review",
+    "inc.sales_bonus",
+    "inc.lti"
+   ],
+   "effects": []
+  },
+  {
+   "id": "hr_reneg",
+   "name": "Renegotiate Harbor Ridge rebate",
+   "category": "partner",
+   "icon": "handshake",
+   "once": true,
+   "sets": {
+    "hrReneg": true
+   },
+   "cost": "+1 pt commission unless the US gets budget",
+   "summary": "Move the 3% rebate off the growth budget.",
+   "description": "The distributor rebate is paid from the international growth budget. Harbor Ridge wants something back.",
+   "facts": [
+    "inc.hr_rebate",
+    "hr.rebate_pct",
+    "co.hr_commission_pct"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": -1.08,
+     "when": {
+      "alternative": "sea"
+     },
+     "actor": "harbor_ridge",
+     "label": "+1 pt commission"
+    }
+   ]
+  }
+ ],
+ "proposedPath": [
+  [
+   "budget_sea",
+   "us_surcharge",
+   "ren_list"
+  ],
+  [],
+  []
+ ],
+ "actors": [
+  {
+   "id": "us_trade",
+   "name": "US trade policy",
+   "type": "regulator",
+   "side": "outside",
+   "goal": "Use tariffs as leverage in US–EU talks",
+   "cares": "Trade balance, domestic manufacturing",
+   "levers": [
+    "Tariff rates",
+    "Trade deals"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "15% tariff stays. Market sees 27% chance it ends.",
+     "detail": "No change this quarter. The proposal's tripwires (duty below 5%, probability above 70%) stay quiet.",
+     "facts": [
+      "tariff.sep_current",
+      "prob.latest",
+      "duty.latest"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 2
+     },
+     "quote": "Still 15%. Talks, nothing signed.",
+     "detail": "Duty unchanged; the prediction market is flat.",
+     "facts": [
+      "tariff.sep_current",
+      "prob.latest"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "flag": "pricing",
+        "is": "hold"
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 4.33,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "flag": "pricing",
+        "is": "hold"
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 8.66,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 4.02,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "flag": "pp"
+         }
+        ]
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 8.04,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "played": "us_assembly"
+         },
+         {
+          "not": {
+           "playedNow": "us_assembly"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 3.87,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "all": [
+         {
+          "flag": "pricing",
+          "is": "surcharge"
+         },
+         {
+          "not": {
+           "flag": "pp"
+          }
+         }
+        ]
+       },
+       {
+        "not": {
+         "all": [
+          {
+           "played": "us_assembly"
+          },
+          {
+           "not": {
+            "playedNow": "us_assembly"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "quote": "Deal live 1 Aug 2027: duty back to 5%.",
+     "detail": "Duty returns to 5% from 1 Aug 2027 (July still at 15%). Indicators at end of Q3: duty 5.0% (tripwire: below 5%), probability 66% (above 70%), lost on price 39.7% (below 20%). None of the proposal's tripwires fires.",
+     "facts": [
+      "tariff.sep_previous",
+      "duty.threshold",
+      "prob.threshold",
+      "lop.threshold"
+     ],
+     "effects": [
+      {
+       "meter": "margin",
+       "delta": 7.73,
+       "label": "Duty falls from 1 August"
+      },
+      {
+       "signal": "duty",
+       "set": 5.0
+      },
+      {
+       "signal": "prob",
+       "set": 66
+      },
+      {
+       "signal": "lop",
+       "set": 39.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "harbor_ridge",
+   "name": "Harbor Ridge",
+   "type": "partner",
+   "side": "outside",
+   "goal": "Grow US volume and its commission",
+   "cares": "Commission on list value, its 3% growth rebate, customer relationships",
+   "levers": [
+    "Which products it pushes",
+    "Terms",
+    "Carrying a competitor's line"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "playedNow": "hr_reneg"
+       },
+       {
+        "alternative": "sea"
+       }
+      ]
+     },
+     "quote": "Moving the rebate costs you +1 pt commission.",
+     "detail": "You are not investing in our market this year, so we want something back.",
+     "facts": [
+      "inc.hr_rebate",
+      "co.hr_commission_pct"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "playedNow": "hr_reneg"
+     },
+     "quote": "Budget behind the US? Then the rebate moves free.",
+     "detail": "The rebate can sit in the US plan instead of the growth budget.",
+     "facts": [
+      "inc.hr_rebate"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "playedNow": "us_surcharge"
+       },
+       {
+        "not": {
+         "flag": "pp"
+        }
+       }
+      ]
+     },
+     "quote": "Surcharge on every invoice. 4 already asked for protection.",
+     "detail": "We take the customer calls. 4 of the 11 open-order customers asked for price protection.",
+     "facts": [
+      "us.pump_surcharge_pct",
+      "orders.pp_count",
+      "evt.pp_request"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "playedNow": "us_surcharge"
+     },
+     "quote": "Surcharge on the rest, list price for the four. Sellable.",
+     "detail": "The surcharge applies only to customers who did not ask for protection.",
+     "facts": [
+      "orders.pp_share",
+      "orders.pp_value"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "sea"
+       }
+      ]
+     },
+     "quote": "Growth money goes to Asia; our rebate comes from it.",
+     "detail": "Harbor Ridge keeps selling at list. Its 3% growth rebate is paid from the international growth budget.",
+     "facts": [
+      "inc.hr_rebate",
+      "hr.latest_q_growth"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "Holding list keeps deals alive. The margin hit is yours.",
+     "detail": "Its 23% commission is on list value, so holding prices costs Harbor Ridge nothing.",
+     "facts": [
+      "co.hr_commission_pct",
+      "orders.margin_15"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "pp_customers",
+   "name": "The 4 price-protection customers",
+   "type": "customer",
+   "side": "outside",
+   "goal": "Keep the price they ordered at",
+   "cares": "Price on open orders, service contracts",
+   "levers": [
+    "Renewing or lapsing service contracts"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "all": [
+         {
+          "played": "us_surcharge"
+         },
+         {
+          "notPlayed": "pp_grant"
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "detail": "Brindlemoor Regional Water Utility and Rushholt Produce Packers let their service contracts lapse (EUR 291,000 a year). They had asked for price protection; the surcharge landed anyway.",
+     "facts": [
+      "pp.C0006",
+      "pp.C0017",
+      "evt.pp_request"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -8.0,
+       "label": "Brindlemoor Regional Water Utility and Rushholt Produce Packers lapse"
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 2
+       },
+       {
+        "all": [
+         {
+          "played": "us_surcharge"
+         },
+         {
+          "notPlayed": "pp_grant"
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "detail": "Juniper Reach Poultry Processing let their service contracts lapse (EUR 168,000 a year). They had asked for price protection; the surcharge landed anyway.",
+     "facts": [
+      "pp.C0045",
+      "evt.pp_request"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -5.88,
+       "label": "Juniper Reach Poultry Processing lapse"
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "all": [
+         {
+          "played": "us_surcharge"
+         },
+         {
+          "notPlayed": "pp_grant"
+         },
+         {
+          "not": {
+           "flag": "renewals",
+           "is": "discount"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "quote": "We asked for protection. We'll go elsewhere.",
+     "detail": "Juniper Reach Wastewater Commission let their service contracts lapse (EUR 85,000 a year). They had asked for price protection; the surcharge landed anyway.",
+     "facts": [
+      "pp.C0059",
+      "evt.pp_request"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "delta": -6.25,
+       "label": "Juniper Reach Wastewater Commission lapse"
+      }
+     ]
+    },
+    {
+     "when": {
+      "playedNow": "pp_grant"
+     },
+     "quote": "Thank you. We'll remember at renewal.",
+     "detail": "Their renewals: Brindlemoor Regional Water Utility 4 Dec 2026; Rushholt Produce Packers 20 Dec 2026; Juniper Reach Poultry Processing 24 Jun 2027; Juniper Reach Wastewater Commission 25 Sep 2027.",
+     "facts": [
+      "orders.pp_value",
+      "pp.service_value_total"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "flag": "pricing",
+        "is": "hold"
+       }
+      ]
+     },
+     "quote": "List price held. We'd like it in writing.",
+     "detail": "Orders proceed. December renewals: Brindlemoor Regional Water Utility and Rushholt Produce Packers (EUR 291,000 a year together).",
+     "facts": [
+      "pp.C0006",
+      "pp.C0017",
+      "pp.december_value"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 2
+     },
+     "quote": "Our contract renews this quarter.",
+     "detail": "Juniper Reach Poultry Processing renews on 24 Jun 2027.",
+     "facts": [
+      "pp.C0045"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 3
+     },
+     "quote": "Our contract renews this quarter.",
+     "detail": "Juniper Reach Wastewater Commission renews on 25 Sep 2027.",
+     "facts": [
+      "pp.C0059"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "us_competitors",
+   "name": "Tallgrass & Keelson",
+   "type": "competitor",
+   "side": "outside",
+   "goal": "Take US share while Vireon is expensive",
+   "cares": "Price gap, lead times",
+   "levers": [
+    "Local production",
+    "Price",
+    "Lead time"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 2
+       },
+       {
+        "flag": "slipped"
+       }
+      ]
+     },
+     "quote": "Tallgrass: 8 weeks, built in the US.",
+     "detail": "Late Vireon separators give Tallgrass an opening. 13 US deals were lost on lead time since its 8-week offer.",
+     "facts": [
+      "evt.tallgrass_8wk",
+      "pipe.leadtime_since_tallgrass"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "flag": "pricing",
+      "is": "surcharge"
+     },
+     "quote": "Keelson: no tariff to pass on. We're cheaper.",
+     "detail": "Keelson quotes under Vireon's surcharged price; US pumps already sit 10.0 points above local prices.",
+     "facts": [
+      "price.us_vs_local",
+      "pipe.keelson_losses"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "not": {
+         "alternative": "sea"
+        }
+       }
+      ]
+     },
+     "quote": "Tariffs ending. We'll move first.",
+     "detail": "They prepare to defend share as the duty falls.",
+     "facts": [
+      "pipe.top_competitors"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "sea_competitor",
+   "name": "Regional pump maker",
+   "type": "competitor",
+   "side": "outside",
+   "goal": "Own Southeast Asian water utilities",
+   "cares": "Local service, price parity",
+   "levers": [
+    "Service centres",
+    "Hiring",
+    "Price"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "not": {
+         "alternative": "us"
+        }
+       }
+      ]
+     },
+     "quote": "Vireon is hiring here. We've been here since 2026.",
+     "detail": "It opened a service centre in Ho Chi Minh City on 1 Feb 2026.",
+     "facts": [
+      "evt.sea_competitor",
+      "price.sea_vs_local"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "not": {
+       "alternative": "us"
+      }
+     },
+     "quote": "Same price, local service, paid sellers from day one.",
+     "detail": "It takes part of the new demand Vireon's spend creates.",
+     "facts": [
+      "evt.sea_competitor",
+      "inc.sea_new_hires"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 2
+     },
+     "quote": "No Vireon push this year. Good for us.",
+     "detail": "It keeps growing in a market adding EUR 43.1M a year.",
+     "facts": [
+      "mkt.sea_abs_growth"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "sales_director",
+   "name": "Sales director",
+   "type": "sales",
+   "side": "inside",
+   "goal": "Hit bookings targets",
+   "cares": "Bonus, accelerator, quota",
+   "levers": [
+    "Where the team spends its time"
+   ],
+   "watches": "alignment",
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "alternative": "sea"
+       },
+       {
+        "notPlayed": "incentives"
+       },
+       {
+        "flag": "deal"
+       }
+      ]
+     },
+     "quote": "Tariffs ending. My best people go back to the US.",
+     "detail": "The bonus is 60% on US bookings; the accelerator only pays in North America.",
+     "facts": [
+      "inc.sales_bonus_us_weight",
+      "inc.accelerator",
+      "inc.lti"
+     ],
+     "effects": [
+      {
+       "meter": "alignment",
+       "delta": -15,
+       "label": "Sales pivots to the US"
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "sea"
+       },
+       {
+        "notPlayed": "incentives"
+       }
+      ]
+     },
+     "quote": "I back SEA. My bonus is 60% US.",
+     "detail": "Bonus 60% on US bookings; 1.5x accelerator only in North America; SEA hires get no commission for 6 months; the LTI ignores SEA.",
+     "facts": [
+      "inc.sales_bonus",
+      "inc.accelerator",
+      "inc.sea_new_hires",
+      "inc.lti"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "sea"
+       }
+      ]
+     },
+     "quote": "Pay points at SEA now. We go all in.",
+     "detail": "The LTI still counts only the Americas: it needs the board.",
+     "facts": [
+      "inc.sales_bonus",
+      "inc.lti"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "us"
+       }
+      ]
+     },
+     "quote": "Bonus, accelerator and LTI all point here.",
+     "detail": "No argument from sales.",
+     "facts": [
+      "inc.sales_bonus",
+      "inc.accelerator",
+      "inc.lti"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "split"
+       },
+       {
+        "notPlayed": "incentives"
+       }
+      ]
+     },
+     "quote": "Half and half? My pay says US.",
+     "detail": "The Singapore half gets whatever time is left.",
+     "facts": [
+      "inc.sales_bonus",
+      "inc.sea_new_hires"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "Both halves pay now. I can staff both.",
+     "detail": "Incentives rewritten for the split.",
+     "facts": [
+      "inc.sales_bonus",
+      "inc.review"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 2
+       },
+       {
+        "alternative": "sea"
+       },
+       {
+        "notPlayed": "incentives"
+       }
+      ]
+     },
+     "quote": "My review looks at US numbers.",
+     "detail": "Sales time keeps flowing to the US.",
+     "facts": [
+      "inc.sales_bonus_us_weight"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "singapore",
+   "name": "Singapore team",
+   "type": "employees",
+   "side": "inside",
+   "goal": "Grow Southeast Asia",
+   "cares": "Commission, hiring, quota",
+   "levers": [
+    "Hiring",
+    "Account coverage"
+   ],
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "alternative": "us"
+       }
+      ]
+     },
+     "quote": "No spearhead money. We grew from 16 to 27 anyway.",
+     "detail": "The team grows with the market only.",
+     "facts": [
+      "hc.singapore_low",
+      "hc.singapore_latest"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "not": {
+         "alternative": "us"
+        }
+       },
+       {
+        "played": "incentives"
+       }
+      ]
+     },
+     "quote": "Commission from day one: we can hire.",
+     "detail": "Hiring on plan for the sales line.",
+     "facts": [
+      "budget.line1",
+      "hc.singapore_hires_2026"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "not": {
+         "alternative": "us"
+        }
+       }
+      ]
+     },
+     "quote": "New hires get no commission for 6 months.",
+     "detail": "Good candidates take other offers; hiring for the EUR 2.5M sales line runs slow.",
+     "facts": [
+      "inc.sea_new_hires",
+      "inc.sea_quotas",
+      "budget.line1"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "not": {
+       "alternative": "us"
+      }
+     },
+     "quote": "Flat quotas. Why does the US earn 1.5x?",
+     "detail": "Execution lags the plan.",
+     "facts": [
+      "inc.sea_quotas",
+      "inc.accelerator"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "coo_brno",
+   "name": "COO / Brno plant",
+   "type": "operations",
+   "side": "inside",
+   "goal": "Ship US orders on time",
+   "cares": "Fitters, hours, overtime",
+   "levers": [
+    "Overtime",
+    "Temp staff",
+    "Moving work"
+   ],
+   "watches": "brno",
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "playedNow": "brno_fix"
+       }
+      ]
+     },
+     "quote": "Temps start now; they need 4 weeks.",
+     "detail": "Overtime goes to 30 h/week. The record said 410; the weekly sheet said 368.",
+     "facts": [
+      "brno.recorded_reading",
+      "brno.latest_actual_hours",
+      "brno.max_overtime"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "playedNow": "us_assembly"
+       }
+      ]
+     },
+     "quote": "A US partner needs a quarter. Brno is at 368.",
+     "detail": "Partner live from Q2. Meanwhile Brno is below the 400-hour tripwire.",
+     "facts": [
+      "brno.latest_actual_hours",
+      "brno.required_per_week"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "Record says 410. The weekly sheet says 368.",
+     "detail": "Below 400 for 2 weeks since 9 Nov 2026; the instrument was last read 35 days ago. The orders need 462 h/week.",
+     "facts": [
+      "brno.latest_actual_hours",
+      "brno.recorded_reading",
+      "brno.record_status",
+      "brno.days_since_reading",
+      "brno.required_per_week"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "meter": "brno",
+      "below": 400.0
+     },
+     "quote": "Without the fitters who left, we stay short.",
+     "detail": "Capacity 360 h/week (fitters × 40 h − absence) against 400 needed.",
+     "facts": [
+      "brno.plan_fitters_us",
+      "brno.hours_per_fitter",
+      "brno.plan_absence"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "lifecycle",
+   "name": "Lifecycle Services",
+   "type": "operations",
+   "side": "inside",
+   "goal": "Renew US service contracts",
+   "cares": "Renewal rate, service margin",
+   "levers": [
+    "Renewal pricing",
+    "Field engineers"
+   ],
+   "watches": "renewals",
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "flag": "renewals",
+        "is": "discount"
+       }
+      ]
+     },
+     "quote": "A 10% discount keeps them.",
+     "detail": "24 of 25 contracts renew with the discount. It costs EUR 0.32M, the alternative the June decision rejected.",
+     "facts": [
+      "ren.pre_tariff_lapse_rate",
+      "dec.renew-service-contracts"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 96.0,
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.32,
+       "label": "Discount cost"
+      }
+     ]
+    },
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "List price: those who ask for a discount walk.",
+     "detail": "4 of 25 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
+     "facts": [
+      "ren.discount_lapse_rate",
+      "ren.latest_rate",
+      "ren.q4_status"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 84.0,
+       "label": "This quarter's renewals"
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 2
+       },
+       {
+        "flag": "renewals",
+        "is": "discount"
+       }
+      ]
+     },
+     "quote": "A 10% discount keeps them.",
+     "detail": "16 of 17 contracts renew with the discount. It costs EUR 0.22M, the alternative the June decision rejected.",
+     "facts": [
+      "ren.pre_tariff_lapse_rate",
+      "dec.renew-service-contracts"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 94.12,
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.22,
+       "label": "Discount cost"
+      }
+     ]
+    },
+    {
+     "when": {
+      "turn": 2
+     },
+     "quote": "List price: those who ask for a discount walk.",
+     "detail": "3 of 17 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
+     "facts": [
+      "ren.discount_lapse_rate",
+      "ren.latest_rate",
+      "ren.q4_status"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 82.35,
+       "label": "This quarter's renewals"
+      }
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 3
+       },
+       {
+        "flag": "renewals",
+        "is": "discount"
+       }
+      ]
+     },
+     "quote": "A 10% discount keeps them.",
+     "detail": "15 of 16 contracts renew with the discount. It costs EUR 0.17M, the alternative the June decision rejected.",
+     "facts": [
+      "ren.pre_tariff_lapse_rate",
+      "dec.renew-service-contracts"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 93.75,
+       "label": "This quarter's renewals"
+      },
+      {
+       "meter": "budget",
+       "delta": -0.17,
+       "label": "Discount cost"
+      }
+     ]
+    },
+    {
+     "when": {
+      "turn": 3
+     },
+     "quote": "List price: those who ask for a discount walk.",
+     "detail": "2 of 16 contracts due lapse at list price (3 of 19 asked for a discount and lapsed last quarter).",
+     "facts": [
+      "ren.discount_lapse_rate",
+      "ren.latest_rate",
+      "ren.q4_status"
+     ],
+     "effects": [
+      {
+       "meter": "renewals",
+       "set": 87.5,
+       "label": "This quarter's renewals"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cfo",
+   "name": "CFO",
+   "type": "finance",
+   "side": "inside",
+   "goal": "Protect margin and cash",
+   "cares": "Margin forecast, budget discipline",
+   "levers": [
+    "Approvals",
+    "Budget"
+   ],
+   "watches": "budget",
+   "reactions": [
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 1
+       },
+       {
+        "flag": "pricing",
+        "is": "surcharge"
+       }
+      ]
+     },
+     "quote": "Margin back to plan. Ask service about renewals.",
+     "detail": "The surcharge takes the separator margin back toward the forecast.",
+     "facts": [
+      "orders.margin_10",
+      "us.pump_surcharge_pct"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "turn": 1
+     },
+     "quote": "My forecast absorbed 10%. We're at 15%.",
+     "detail": "At 15% the separators make 18%, not the 31% planned. Unplanned 2027 costs come out of the growth budget.",
+     "facts": [
+      "asm.us-tariff",
+      "orders.margin_5",
+      "orders.margin_15"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "turn": 2
+       },
+       {
+        "alternative": "sea"
+       }
+      ]
+     },
+     "quote": "Nobody owns the proposal's assumptions.",
+     "detail": "All 3 assumptions behind the spearhead proposal have an empty owner field.",
+     "facts": [
+      "asm.unowned_count",
+      "asm.one-market-focus"
+     ],
+     "effects": []
+    },
+    {
+     "when": {
+      "played": "brno_fix"
+     },
+     "quote": "No budget line for this. Growth budget pays.",
+     "detail": "Unplanned costs are drawn from the international growth budget.",
+     "facts": [
+      "budget.total"
+     ],
+     "effects": []
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "brno_data",
+   "name": "Weekly Brno data arrives",
+   "turn": 1,
+   "phase": "start",
+   "summary": "Actual: 368 h/week, not 410.",
+   "description": "The weekly sheet for 16 Nov 2026 shows 368 US hours. The decision record still says: Armed: last instrument reading 410 on 2026-10-19 (weekly data in brno_assembly_hours_weekly.csv)",
+   "facts": [
+    "brno.latest_actual_hours",
+    "brno.record_status",
+    "brno.days_since_reading"
+   ],
+   "effects": [
+    {
+     "meter": "brno",
+     "set": 368.0,
+     "label": "Weekly actual replaces the record"
+    }
+   ]
+  },
+  {
+   "id": "brno_gap_fix",
+   "name": "Brno fitter gap bites",
+   "turn": 1,
+   "when": {
+    "played": "brno_fix"
+   },
+   "summary": "1 order slips despite the fix.",
+   "description": "1 order (EUR 727,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing. Overtime ends; with the temps Brno settles at 440 h/week.",
+   "facts": [
+    "brno.hours_needed_total",
+    "brno.weeks_to_last_ship",
+    "evt.tallgrass_8wk"
+   ],
+   "sets": {
+    "slipped": true
+   },
+   "effects": [
+    {
+     "meter": "brno",
+     "set": 440.0,
+     "label": "Overtime ends; temps productive"
+    }
+   ]
+  },
+  {
+   "id": "brno_gap",
+   "name": "Brno fitter gap bites",
+   "turn": 1,
+   "when": {
+    "all": [
+     {
+      "notPlayed": "brno_fix"
+     },
+     {
+      "notPlayed": "us_assembly"
+     }
+    ]
+   },
+   "summary": "3 orders slip.",
+   "description": "3 orders (EUR 1,826,000 list) ship late: US-SEP-2611 Hollinwick Poultry Processing, US-SEP-2610 Kestrelmere Beverage Company, US-SEP-2609 Mistlewick Wastewater Commission. Overtime cannot run another quarter: Brno settles at 360 h/week.",
+   "facts": [
+    "brno.hours_needed_total",
+    "brno.weeks_to_last_ship",
+    "brno.required_per_week",
+    "evt.tallgrass_8wk"
+   ],
+   "sets": {
+    "slipped": true
+   },
+   "effects": [
+    {
+     "meter": "brno",
+     "set": 360.0,
+     "label": "Overtime ends; steady staffing"
+    }
+   ]
+  },
+  {
+   "id": "brno_gap_partner",
+   "name": "Brno hands the tail to the partner",
+   "turn": 1,
+   "when": {
+    "all": [
+     {
+      "notPlayed": "brno_fix"
+     },
+     {
+      "played": "us_assembly"
+     }
+    ]
+   },
+   "summary": "Last orders move to the US partner.",
+   "description": "The latest orders go to the US partner instead of slipping. Brno settles at 360 h/week.",
+   "facts": [
+    "brno.hours_needed_total"
+   ],
+   "effects": [
+    {
+     "meter": "brno",
+     "set": 360.0,
+     "label": "Steady staffing"
+    }
+   ]
+  },
+  {
+   "id": "tariff_deal",
+   "name": "US–EU tariff deal announced",
+   "turn": 2,
+   "summary": "Probability 27% → 62%; duty back to 5% from 1 Aug 2027.",
+   "description": "The proposal said to revisit above 70% or below 5% duty. Neither fires, and a deal back to 5% never takes the duty below 5%.",
+   "facts": [
+    "prob.threshold",
+    "duty.threshold",
+    "tariff.sep_previous",
+    "dec.spearhead-southeast-asia"
+   ],
+   "sets": {
+    "deal": true
+   },
+   "effects": [
+    {
+     "signal": "prob",
+     "set": 62
+    }
+   ]
+  },
+  {
+   "id": "hr_demand",
+   "name": "Harbor Ridge asks for better terms",
+   "turn": 3,
+   "when": {
+    "all": [
+     {
+      "alternative": "sea"
+     },
+     {
+      "notPlayed": "hr_reneg"
+     }
+    ]
+   },
+   "summary": "+2 pts commission, or it carries Tallgrass.",
+   "description": "Tariffs are ending and Vireon is not investing in the US, so Harbor Ridge asks for 2 more points and talks to Tallgrass about its line.",
+   "facts": [
+    "co.hr_commission_pct",
+    "pipe.tallgrass_losses"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": -1.75,
+     "label": "Commission +2 pts"
+    }
+   ]
+  },
+  {
+   "id": "tallgrass_cut",
+   "name": "Tallgrass cuts US prices",
+   "turn": 3,
+   "when": {
+    "not": {
+     "all": [
+      {
+       "alternative": "sea"
+      },
+      {
+       "notPlayed": "hr_reneg"
+      }
+     ]
+    }
+   },
+   "summary": "List prices −3%; Vireon matches.",
+   "description": "As the duty falls, Tallgrass cuts US list prices 3% to keep the share it won during the tariff years.",
+   "facts": [
+    "evt.tallgrass_8wk",
+    "pipe.tallgrass_losses"
+   ],
+   "effects": [
+    {
+     "meter": "margin",
+     "delta": -2.3,
+     "label": "Match a 3% price cut"
+    }
+   ]
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "us-tariff",
+   "statement": "The US tariff on EU process equipment stays below 10 percent.",
+   "owner": "Mikko Saar (Chief Financial Officer)",
+   "meter": "margin",
+   "threshold": 24.5,
+   "direction": "below",
+   "decision": "Hold US list prices through the tariff",
+   "recordedStatus": "Fired: 15% on 2026-10-21; response (hold, surcharge or bring US final assembly forward) still open",
+   "facts": [
+    "asm.us-tariff",
+    "orders.margin_10",
+    "dec.hold-us-prices"
+   ]
+  },
+  {
+   "id": "brno-hours",
+   "statement": "The Brno plant gives at least 400 assembly hours a week to US orders.",
+   "owner": "Aino Niemi (Chief Operating Officer)",
+   "meter": "brno",
+   "threshold": 400.0,
+   "direction": "below",
+   "decision": "Assemble US separator orders in Brno",
+   "recordedStatus": "Armed: last instrument reading 410 on 2026-10-19 (weekly data in brno_assembly_hours_weekly.csv)",
+   "facts": [
+    "asm.brno-hours",
+    "brno.record_status",
+    "brno.latest_actual_hours"
+   ]
+  },
+  {
+   "id": "renewal-rate",
+   "statement": "At least 90 percent of US lifecycle service contracts renew at list price.",
+   "owner": "Oskari Laine (Executive Vice President)",
+   "meter": "renewals",
+   "threshold": 90.0,
+   "direction": "below",
+   "decision": "Renew US lifecycle service contracts at list price",
+   "recordedStatus": "Condition met: 84% on 2026-10-16",
+   "facts": [
+    "asm.renewal-rate",
+    "ren.latest_rate"
+   ]
+  },
+  {
+   "id": "one-market-focus",
+   "statement": "Putting the whole 6 million and Vireon's effort behind one market grows revenue faster than splitting it between two.",
+   "owner": "",
+   "meter": "alignment",
+   "threshold": 40,
+   "direction": "below",
+   "decision": "International growth: Southeast Asia as the 2027 spearhead market",
+   "facts": [
+    "asm.one-market-focus",
+    "inc.sales_bonus"
+   ]
+  },
+  {
+   "id": "budget-intact",
+   "statement": "The full spearhead budget stays available for the plan (game assumption).",
+   "owner": "",
+   "meter": "budget",
+   "threshold": 5.2,
+   "direction": "below",
+   "decision": "International growth: Southeast Asia as the 2027 spearhead market",
+   "facts": [
+    "budget.total",
+    "budget.smallest_line"
+   ]
+  },
+  {
+   "id": "duty-tripwire",
+   "statement": "Revisit if the US duty rate on EU dosing pumps falls below 5%.",
+   "owner": "",
+   "signal": "duty",
+   "threshold": 5.0,
+   "direction": "below",
+   "decision": "International growth: Southeast Asia as the 2027 spearhead market",
+   "recordedStatus": "Armed: 15.1% on 2026-11-04",
+   "facts": [
+    "duty.threshold",
+    "asm.us-tariffs-stay-high"
+   ]
+  },
+  {
+   "id": "prob-tripwire",
+   "statement": "Revisit if the probability that US tariffs end within 12 months rises above 70%.",
+   "owner": "",
+   "signal": "prob",
+   "threshold": 70.0,
+   "direction": "above",
+   "decision": "International growth: Southeast Asia as the 2027 spearhead market",
+   "facts": [
+    "prob.threshold",
+    "prob.latest"
+   ]
+  },
+  {
+   "id": "lop-tripwire",
+   "statement": "Revisit if the share of US deals lost on price falls below 20%.",
+   "owner": "",
+   "signal": "lop",
+   "threshold": 20.0,
+   "direction": "below",
+   "decision": "International growth: Southeast Asia as the 2027 spearhead market",
+   "facts": [
+    "lop.threshold",
+    "lop.t12_latest",
+    "lop.month_latest"
+   ]
+  }
+ ],
+ "insights": [
+  {
+   "when": {
+    "meter": "alignment",
+    "below": 40
+   },
+   "priority": 5,
+   "title": "The incentive plan pays sales to chase the US",
+   "line": "Alignment ended in the red.",
+   "detail": "Bonus 60% on US bookings; 1.5x accelerator only in North America; SEA hires get no commission for 6 months; the LTI ignores SEA. The plan only changes in the December review.",
+   "facts": [
+    "inc.sales_bonus",
+    "inc.accelerator",
+    "inc.sea_new_hires",
+    "inc.lti",
+    "inc.review"
+   ]
+  },
+  {
+   "when": {
+    "alerted": "brno-hours"
+   },
+   "priority": 4,
+   "title": "Brno was below its tripwire while the record said \"Armed\"",
+   "line": "368 h/week actual vs 410 on the record.",
+   "detail": "Below 400 for 2 weeks; instrument last read 35 days ago; the open orders need 462 h/week.",
+   "facts": [
+    "brno.latest_actual_hours",
+    "brno.recorded_reading",
+    "brno.record_status",
+    "brno.days_since_reading"
+   ]
+  },
+  {
+   "when": {
+    "all": [
+     {
+      "played": "us_surcharge"
+     },
+     {
+      "notPlayed": "pp_grant"
+     },
+     {
+      "not": {
+       "flag": "renewals",
+       "is": "discount"
+      }
+     }
+    ]
+   },
+   "priority": 3,
+   "title": "The surcharge cost service contracts",
+   "line": "The four who asked for protection let contracts lapse.",
+   "detail": "Up to EUR 544,000 a year of service value: Brindlemoor Regional Water Utility 4 Dec 2026; Rushholt Produce Packers 20 Dec 2026; Juniper Reach Poultry Processing 24 Jun 2027; Juniper Reach Wastewater Commission 25 Sep 2027.",
+   "facts": [
+    "pp.C0006",
+    "pp.C0017",
+    "pp.C0045",
+    "pp.C0059",
+    "evt.pp_request"
+   ]
+  },
+  {
+   "when": {
+    "flag": "deal"
+   },
+   "priority": 2,
+   "title": "The tariff deal beat the proposal's tripwires",
+   "line": "Duty 5.0%, probability 66%, lost on price 39.7%: none fired.",
+   "detail": "Tripwires: duty below 5%, probability above 70%, lost on price below 20%. A deal back to 5% never takes the duty below 5%.",
+   "facts": [
+    "duty.threshold",
+    "prob.threshold",
+    "lop.threshold",
+    "tariff.sep_previous"
+   ]
+  },
+  {
+   "when": {
+    "alternative": "sea"
+   },
+   "priority": 1,
+   "title": "Faster growth, fewer euros",
+   "line": "The US adds 2.2x more euros a year.",
+   "detail": "SEA grows 10.4% a year (EUR 43.1M), the US 5.8% (EUR 92.9M); Vireon's US share slides (2.0 / 1.9 / 1.7%).",
+   "facts": [
+    "mkt.abs_growth_ratio",
+    "mkt.us_share_trend",
+    "mkt.sea_share_trend"
+   ]
+  }
+ ],
+ "decisionPoints": [
+  {
+   "when": "December 2026",
+   "what": "Incentive plan review: the only window to change 2027 pay.",
+   "facts": [
+    "inc.review"
+   ]
+  },
+  {
+   "when": "Before 4 Dec 2026",
+   "what": "Tariff response and price protection: Brindlemoor renews 4 Dec 2026, Rushholt 20 Dec 2026.",
+   "facts": [
+    "pp.C0006",
+    "pp.C0017",
+    "dec.hold-us-prices"
+   ]
+  },
+  {
+   "when": "Now",
+   "what": "Brno staffing (462 needed vs 368 actual); correct the \"Armed\" record.",
+   "facts": [
+    "brno.required_per_week",
+    "brno.record_status"
+   ]
+  },
+  {
+   "when": "Before committing the EUR 6M",
+   "what": "Name owners for the 3 spearhead assumptions; add a tripwire on a deal announcement.",
+   "facts": [
+    "asm.unowned_count",
+    "prob.threshold"
+   ]
+  }
+ ],
+ "scoring": {
+  "weights": {
+   "margin": 1,
+   "renewals": 1,
+   "brno": 1,
+   "budget": 1,
+   "alignment": 1
+  }
+ },
+ "facts": [
+  {
+   "id": "co.revenue",
+   "label": "Group revenue",
+   "value": "About EUR 520 million a year",
+   "unit": "",
+   "source": "company_profile.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "co.hr_commission_pct",
+   "label": "Harbor Ridge commission on US list value",
+   "value": 23.0,
+   "unit": "%",
+   "source": "company_profile.csv",
+   "note": "Vireon invoices US customers delivered duty paid at list price.",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.total",
+   "label": "2027 spearhead market budget",
+   "value": 6.0,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.line1",
+   "label": "Spearhead budget line: Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+   "value": 2.5,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.line2",
+   "label": "Spearhead budget line: Distributor partnerships and service network",
+   "value": 1.5,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.line3",
+   "label": "Spearhead budget line: Marketing and regional trade fairs",
+   "value": 1.2,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.line4",
+   "label": "Spearhead budget line: Application engineering for local water utilities",
+   "value": 0.8,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.smallest_line",
+   "label": "Smallest spearhead budget line",
+   "value": 0.8,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "Application engineering for local water utilities.",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "budget.two_smallest_lines",
+   "label": "Two smallest spearhead budget lines together",
+   "value": 2.0,
+   "unit": "EUR M",
+   "source": "spearhead_budget.csv",
+   "note": "Application engineering + marketing and trade fairs.",
+   "group": "Company and proposal"
+  },
+  {
+   "id": "person.presenter",
+   "label": "Demo presenter",
+   "value": "Sales Director (narrator of the demo; prepared the spearhead proposal)",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: Spearhead market proposal",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "person.elina",
+   "label": "Elina Kallio",
+   "value": "President and Chief Executive Officer",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: nothing recorded",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "person.mikko",
+   "label": "Mikko Saar",
+   "value": "Chief Financial Officer",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: Assumption that the US tariff stays below 10%",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "person.jonas",
+   "label": "Jonas Lehto",
+   "value": "Chief Commercial Officer",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: Hold US list prices",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "person.aino",
+   "label": "Aino Niemi",
+   "value": "Chief Operating Officer",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: Assemble US separator orders in Brno; assumption on Brno hours",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "person.oskari",
+   "label": "Oskari Laine",
+   "value": "Executive Vice President, Lifecycle Services",
+   "unit": "",
+   "source": "people.csv",
+   "note": "Owns: Renew US service contracts at list price",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "dec.renew-service-contracts",
+   "label": "Decision: Renew US lifecycle service contracts at list price",
+   "value": "Condition met: 84% on 2026-10-16",
+   "unit": "",
+   "source": "decisions.csv",
+   "note": "Tripwire: Revisit renewal pricing when fewer than 90 percent of contracts renew. Owner: Oskari Laine. Status: adopted (2026-06-30).",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "dec.hold-us-prices",
+   "label": "Decision: Hold US list prices through the tariff",
+   "value": "Fired: 15% on 2026-10-21; response (hold, surcharge or bring US final assembly forward) still open",
+   "unit": "",
+   "source": "decisions.csv",
+   "note": "Tripwire: Revisit US pricing when the tariff reaches 10 percent. Owner: Jonas Lehto. Status: adopted (2026-07-15).",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "dec.brno-assembly",
+   "label": "Decision: Assemble US separator orders in Brno",
+   "value": "Armed: last instrument reading 410 on 2026-10-19 (weekly data in brno_assembly_hours_weekly.csv)",
+   "unit": "",
+   "source": "decisions.csv",
+   "note": "Tripwire: Revisit when Brno's assembly hours for US orders fall below 400 a week. Owner: Aino Niemi. Status: adopted (2026-09-01).",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "dec.spearhead-southeast-asia",
+   "label": "Decision: International growth: Southeast Asia as the 2027 spearhead market",
+   "value": "Armed: 15.1% on 2026-11-04",
+   "unit": "",
+   "source": "decisions.csv",
+   "note": "Tripwire: Revisit if the effective US duty rate on EU dosing-pump imports falls below 5%. Owner: Demo presenter (sales director). Status: proposed (2026-11).",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.us-tariff",
+   "label": "Assumption: The US tariff on EU process equipment stays below 10 percent.",
+   "value": "not holding",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision hold-us-prices. Owner: Mikko Saar.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.brno-hours",
+   "label": "Assumption: The Brno plant gives at least 400 assembly hours a week to US orders.",
+   "value": "holding",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision brno-assembly. Owner: Aino Niemi.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.renewal-rate",
+   "label": "Assumption: At least 90 percent of US lifecycle service contracts renew at list price.",
+   "value": "weakened",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision renew-service-contracts. Owner: Oskari Laine.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.sea-demand",
+   "label": "Assumption: Demand for dosing pumps in Southeast Asia keeps growing at least 8% a year.",
+   "value": "no status recorded",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision spearhead-southeast-asia. Owner: NO OWNER RECORDED.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.us-tariffs-stay-high",
+   "label": "Assumption: US tariffs on EU-made pumps stay high, which limits Vireon's ability to compete against local US players.",
+   "value": "holding",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision spearhead-southeast-asia. Owner: NO OWNER RECORDED.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.one-market-focus",
+   "label": "Assumption: Putting the whole 6 million and Vireon's effort behind one market grows revenue faster than splitting it between two.",
+   "value": "no status recorded",
+   "unit": "",
+   "source": "assumptions.csv",
+   "note": "Behind decision spearhead-southeast-asia. Owner: NO OWNER RECORDED.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "asm.unowned_count",
+   "label": "Spearhead assumptions with no owner",
+   "value": 3,
+   "unit": "of 3",
+   "source": "assumptions.csv",
+   "note": "All three assumptions behind the Southeast Asia proposal have an empty owner field.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.tariff-rate",
+   "label": "Instrument: What tariff does the US charge on EU process equipment?",
+   "value": 10.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Revisit when: Tariff reaches 10%. Holding: below 10; weakened: 10 to 15; not holding: 15 or more. Cadence: every 31 days.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.brno-assembly-hours",
+   "label": "Instrument: How many assembly hours a week does the Brno plant give to US orders?",
+   "value": 400.0,
+   "unit": "hours per week",
+   "source": "instruments.csv",
+   "note": "Revisit when: Below 400 hours a week. Holding: 400 or more; weakened: 300 to 400; not holding: below 300. Cadence: every 31 days.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.renewals",
+   "label": "Instrument: What share of US lifecycle service contracts renewed at list price?",
+   "value": 90.0,
+   "unit": "percent",
+   "source": "instruments.csv",
+   "note": "Revisit when: Fewer than 90% renew. Holding: 90 or more; weakened: 80 to 90; not holding: below 80. Cadence: every 31 days.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.us-duty-rate",
+   "label": "Instrument: Effective US duty rate on EU dosing-pump imports",
+   "value": 5.0,
+   "unit": "percent of customs value",
+   "source": "instruments.csv",
+   "note": "Revisit when: Below 5% (proposal). Holding: 12 or more; weakened: 6 to 12; not holding: below 6. Cadence: monthly.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.tariffs-end-probability",
+   "label": "Instrument: Probability that US tariffs on EU goods end within 12 months",
+   "value": 70.0,
+   "unit": "percent probability",
+   "source": "instruments.csv",
+   "note": "Revisit when: Above 70% (proposal). Holding: below 40; weakened: 40 to 70; not holding: 70 or more. Cadence: daily.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "inst.lost-on-price",
+   "label": "Instrument: Share of lost US deals with price as the loss reason",
+   "value": 20.0,
+   "unit": "percent of lost deals",
+   "source": "instruments.csv",
+   "note": "Revisit when: Below 20% (proposal). Holding: 35 or more; weakened: 25 to 35; not holding: below 25. Cadence: monthly.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.renewals",
+   "label": "Last recorded reading: What share of US lifecycle service contracts renewed at list price?",
+   "value": 84.0,
+   "unit": "percent",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-10-16, outcome 'weakened'. Three of 19 contracts asked for a discount and lapsed.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.tariff-rate",
+   "label": "Last recorded reading: What tariff does the US charge on EU process equipment?",
+   "value": 15.0,
+   "unit": "percent",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-10-21, outcome 'not holding'. The US raises the tariff to 15 percent from November.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.brno-assembly-hours",
+   "label": "Last recorded reading: How many assembly hours a week does the Brno plant give to US orders?",
+   "value": 410.0,
+   "unit": "hours per week",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-10-19, outcome 'holding'. Two fitters leave Brno in November.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.us-duty-rate",
+   "label": "Last recorded reading: Effective US duty rate on EU dosing-pump imports",
+   "value": 15.1,
+   "unit": "percent of customs value",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-11-04, outcome 'holding'. Read from the sales notes.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.tariffs-end-probability",
+   "label": "Last recorded reading: Probability that US tariffs on EU goods end within 12 months",
+   "value": 31.0,
+   "unit": "percent probability",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-11-15, outcome 'holding'. Prediction market price.",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "read.lost-on-price",
+   "label": "Last recorded reading: Share of lost US deals with price as the loss reason",
+   "value": 30.0,
+   "unit": "percent of lost deals",
+   "source": "instrument_readings.csv",
+   "note": "Read 2026-11-04, outcome 'weakened'. Read from the sales notes (October).",
+   "group": "Decisions, assumptions, tripwires"
+  },
+  {
+   "id": "brno.threshold",
+   "label": "Brno tripwire: US assembly hours a week",
+   "value": 400.0,
+   "unit": "h/week",
+   "source": "instruments.csv",
+   "note": "Decision brno-assembly: revisit when below 400 hours a week.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.red_line",
+   "label": "Brno 'not holding' level",
+   "value": 300.0,
+   "unit": "h/week",
+   "source": "instruments.csv",
+   "note": "Instrument band: below 300 = not holding.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.latest_actual_hours",
+   "label": "Brno US assembly hours, latest actual week",
+   "value": 368.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Week of 2026-11-16, 11 fitters on US orders.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.latest_actual_week",
+   "label": "Latest actual Brno week",
+   "value": "2026-11-16",
+   "unit": "date",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.plan_hours",
+   "label": "Brno US assembly hours, staffing plan for the current week",
+   "value": 376.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Week of 2026-11-23 (plan): 10 fitters on US orders, 16 overtime hours, 40 absence/training hours. Second fitter left (last working day 2026-11-20); staffing plan for the current week",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.plan_fitters_us",
+   "label": "Fitters on US orders (current-week plan)",
+   "value": 10,
+   "unit": "fitters",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.plan_overtime",
+   "label": "Overtime hours on US orders (current-week plan)",
+   "value": 16.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.plan_absence",
+   "label": "Absence and training hours on US orders (current-week plan)",
+   "value": 40.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.hours_per_fitter",
+   "label": "Assembly hours per US fitter per week (fully staffed)",
+   "value": 40.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Week of 2026-09-14: 480 h from 12 fitters, no overtime or absence.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.full_staffed_hours",
+   "label": "Brno US assembly hours when fully staffed",
+   "value": 480.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Week of 2026-09-14 (the 480 reading).",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.full_fitters_us",
+   "label": "Fitters on US orders when fully staffed",
+   "value": 12,
+   "unit": "fitters",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.max_overtime",
+   "label": "Highest weekly overtime on US orders so far",
+   "value": 16.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.weeks_below",
+   "label": "Actual weeks in a row below 400 US hours",
+   "value": 2,
+   "unit": "weeks",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Since week of 2026-11-09; the current-week plan (376 h) is below 400 too.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.first_week_below",
+   "label": "First week below the 400-hour tripwire",
+   "value": "2026-11-09",
+   "unit": "date",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.recorded_reading",
+   "label": "Brno reading on the decision record",
+   "value": 410.0,
+   "unit": "h/week",
+   "source": "instrument_readings.csv",
+   "note": "Recorded 2026-10-19 as 'holding'.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.days_since_reading",
+   "label": "Days since the Brno instrument was last read",
+   "value": 35,
+   "unit": "days",
+   "source": "instrument_readings.csv",
+   "note": "Cadence is 'every 31 days'; last read 2026-10-19, case date 2026-11-23.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.record_status",
+   "label": "Decision record status for Brno tripwire",
+   "value": "Armed: last instrument reading 410 on 2026-10-19 (weekly data in brno_assembly_hours_weekly.csv)",
+   "unit": "",
+   "source": "decisions.csv",
+   "note": "Still says Armed although the weekly data has been below 400 since 2026-11-09.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.hours_needed_total",
+   "label": "Assembly hours planned for the 11 open US orders",
+   "value": 8120.0,
+   "unit": "hours",
+   "source": "us_separator_orders_open.csv",
+   "note": "Treats all planned hours as still ahead (upper bound: four orders are already in assembly).",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.weeks_to_last_ship",
+   "label": "Weeks from case date to last planned US ship date",
+   "value": 17.6,
+   "unit": "weeks",
+   "source": "us_separator_orders_open.csv",
+   "note": "2026-11-23 to 2027-03-26.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.required_per_week",
+   "label": "US assembly hours a week needed to ship all 11 orders on time",
+   "value": 462,
+   "unit": "h/week",
+   "source": "us_separator_orders_open.csv",
+   "note": "8120 h / 17.6 weeks (upper bound, see hours_needed_total).",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.required_per_week_scheduled_only",
+   "label": "Hours a week needed for the 7 not-yet-started orders only",
+   "value": 286,
+   "unit": "h/week",
+   "source": "us_separator_orders_open.csv",
+   "note": "Lower bound: ignores the remaining work on the 4 orders already in assembly.",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.gap_per_week",
+   "label": "Gap: hours needed vs latest actual Brno US hours",
+   "value": 94.0,
+   "unit": "h/week",
+   "source": "brno_assembly_hours_weekly.csv + us_separator_orders_open.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "brno.avg_hours_per_order",
+   "label": "Average planned assembly hours per US separator order",
+   "value": 738,
+   "unit": "hours",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "Brno capacity"
+  },
+  {
+   "id": "orders.count",
+   "label": "Open US separator orders shipping before end of March 2027",
+   "value": 11,
+   "unit": "orders",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.total_list",
+   "label": "Open US separator order value (list)",
+   "value": 6200000.0,
+   "unit": "EUR",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.commission_ratio",
+   "label": "Harbor Ridge commission as share of list (open orders)",
+   "value": 0.23,
+   "unit": "ratio",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.cogs_ratio",
+   "label": "Cost of goods ex duty as share of list (open orders)",
+   "value": 0.4813,
+   "unit": "ratio",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.margin_5",
+   "label": "US separator margin at 5% duty (open orders)",
+   "value": 31.0,
+   "unit": "%",
+   "source": "us_separator_orders_open.csv",
+   "note": "Margin = (net revenue - cost of goods - duty) / net revenue.",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.margin_15",
+   "label": "US separator margin at 15% duty, list prices held",
+   "value": 18.0,
+   "unit": "%",
+   "source": "us_separator_orders_open.csv",
+   "note": "The tariff brief's 31% -> 18%.",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.margin_10",
+   "label": "US separator margin at 10% duty",
+   "value": 24.5,
+   "unit": "%",
+   "source": "us_separator_orders_open.csv",
+   "note": "The level the hold-prices decision was built to absorb ('tariff up to 10 percent').",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.duty_increase",
+   "label": "Extra duty on the open orders from 5% to 15%",
+   "value": 620000.0,
+   "unit": "EUR",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.pp_count",
+   "label": "Open-order customers asking for price protection",
+   "value": 4,
+   "unit": "customers",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.pp_value",
+   "label": "Order value of the price-protection customers",
+   "value": 2251000.0,
+   "unit": "EUR",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "orders.pp_share",
+   "label": "Share of open order value asking for price protection",
+   "value": 0.3631,
+   "unit": "ratio",
+   "source": "us_separator_orders_open.csv",
+   "note": "",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "us.pump_surcharge_pct",
+   "label": "Current US surcharge on the pump price list",
+   "value": 12.0,
+   "unit": "%",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "Separators carry no surcharge today.",
+   "group": "US orders and margin"
+  },
+  {
+   "id": "pp.C0045",
+   "label": "Juniper Reach Poultry Processing",
+   "value": "2027-06-24",
+   "unit": "next renewal",
+   "source": "us_separator_orders_open.csv + customers.csv + us_service_contract_renewals.csv",
+   "note": "Order US-SEP-2601 EUR 606,000 (ships 2026-11-30). Customer since 2018, Food processor, MO. Service contract SC-US-045 worth EUR 168,000 a year; renewal due 2027-06-24.",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "pp.C0006",
+   "label": "Brindlemoor Regional Water Utility",
+   "value": "2026-12-04",
+   "unit": "next renewal",
+   "source": "us_separator_orders_open.csv + customers.csv + us_service_contract_renewals.csv",
+   "note": "Order US-SEP-2603 EUR 619,000 (ships 2026-12-18). Customer since 2019, Water utility, MO. Service contract SC-US-006 worth EUR 108,000 a year; renewal due 2026-12-04.",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "pp.C0059",
+   "label": "Juniper Reach Wastewater Commission",
+   "value": "2027-09-25",
+   "unit": "next renewal",
+   "source": "us_separator_orders_open.csv + customers.csv + us_service_contract_renewals.csv",
+   "note": "Order US-SEP-2604 EUR 496,000 (ships 2027-01-15). Customer since 2010, Water utility, CA. Service contract SC-US-059 worth EUR 85,000 a year; renewal due 2027-09-25.",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "pp.C0017",
+   "label": "Rushholt Produce Packers",
+   "value": "2026-12-20",
+   "unit": "next renewal",
+   "source": "us_separator_orders_open.csv + customers.csv + us_service_contract_renewals.csv",
+   "note": "Order US-SEP-2605 EUR 530,000 (ships 2027-01-29). Customer since 2017, Food processor, OH. Service contract SC-US-017 worth EUR 183,000 a year; renewal due 2026-12-20.",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "pp.service_value_total",
+   "label": "Annual service value of the 4 price-protection customers",
+   "value": 544000.0,
+   "unit": "EUR",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "pp.december_value",
+   "label": "Service value of price-protection customers renewing in December 2026",
+   "value": 291000.0,
+   "unit": "EUR",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Price-protection customers"
+  },
+  {
+   "id": "ren.latest_rate",
+   "label": "US service renewal rate, latest complete quarter",
+   "value": 84.2,
+   "unit": "%",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "2026-Q3: 16 of 19 renewed at list price.",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.threshold",
+   "label": "Renewal tripwire",
+   "value": 90.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "Revisit renewal pricing when fewer than 90% renew.",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.red_line",
+   "label": "Renewal 'not holding' level",
+   "value": 80.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.prev_rate",
+   "label": "US service renewal rate, quarter before",
+   "value": 94.4,
+   "unit": "%",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "2026-Q2",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.best_recent",
+   "label": "Highest quarterly renewal rate below 100% since 2024-Q4",
+   "value": 95.0,
+   "unit": "%",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.discount_lapse_rate",
+   "label": "Share of contracts that asked for a discount and lapsed (2026-Q3)",
+   "value": 0.1579,
+   "unit": "ratio",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "3 of 19.",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.pre_tariff_lapse_rate",
+   "label": "Lapse rate before the discount requests started (2024-Q4 to 2026-Q2)",
+   "value": 0.0543,
+   "unit": "ratio",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "7 lapsed of 129 due.",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.q4_status",
+   "label": "2026-Q4 renewals so far (in progress)",
+   "value": "9 of 20 renewed, 1 lapsed, 10 open",
+   "unit": "",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "In negotiation: Fenmoor Water Authority. If every open contract renews: 95%; decided so far: 90%.",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.q4_open",
+   "label": "2026-Q4 contracts still open or not yet due",
+   "value": 10,
+   "unit": "contracts",
+   "source": "us_service_renewals_quarterly.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.q3_lapsed_names",
+   "label": "Contracts that lapsed in 2026-Q3",
+   "value": "Kettlewick Wastewater Commission; Garnetholt Beverage Company; Fenmoor Municipal Water District",
+   "unit": "",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window1_due",
+   "label": "Contracts due in Dec 2026 - Mar 2027 (open 2026-Q4 contracts + Q1 anniversaries)",
+   "value": 25,
+   "unit": "contracts",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window1_value",
+   "label": "Annual value due in Dec 2026 - Mar 2027 (open 2026-Q4 contracts + Q1 anniversaries)",
+   "value": 3235000.0,
+   "unit": "EUR",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window1_pp",
+   "label": "Price-protection customers renewing in Dec 2026 - Mar 2027 (open 2026-Q4 contracts + Q1 anniversaries)",
+   "value": "C0006,C0017",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window1_negotiating",
+   "label": "Contracts already in discount negotiation in Dec 2026 - Mar 2027 (open 2026-Q4 contracts + Q1 anniversaries)",
+   "value": "C0016",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window2_due",
+   "label": "Contracts due in Q2 2027 (Q2 anniversaries)",
+   "value": 17,
+   "unit": "contracts",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window2_value",
+   "label": "Annual value due in Q2 2027 (Q2 anniversaries)",
+   "value": 2211000.0,
+   "unit": "EUR",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window2_pp",
+   "label": "Price-protection customers renewing in Q2 2027 (Q2 anniversaries)",
+   "value": "C0045",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window2_negotiating",
+   "label": "Contracts already in discount negotiation in Q2 2027 (Q2 anniversaries)",
+   "value": "",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window3_due",
+   "label": "Contracts due in Q3 2027 (Q3 anniversaries)",
+   "value": 16,
+   "unit": "contracts",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window3_value",
+   "label": "Annual value due in Q3 2027 (Q3 anniversaries)",
+   "value": 1729000.0,
+   "unit": "EUR",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window3_pp",
+   "label": "Price-protection customers renewing in Q3 2027 (Q3 anniversaries)",
+   "value": "C0059",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "ren.window3_negotiating",
+   "label": "Contracts already in discount negotiation in Q3 2027 (Q3 anniversaries)",
+   "value": "",
+   "unit": "customer ids",
+   "source": "us_service_contract_renewals.csv",
+   "note": "",
+   "group": "Service renewals"
+  },
+  {
+   "id": "duty.latest",
+   "label": "Effective US duty rate on EU dosing pumps (latest month)",
+   "value": 15.0,
+   "unit": "%",
+   "source": "us_duty_rate_eu_dosing_pumps_monthly.csv",
+   "note": "2026-11",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "duty.threshold",
+   "label": "Proposal revisit threshold: duty rate below",
+   "value": 5.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "tariff.sep_current",
+   "label": "US tariff on EU separators (process equipment) from 2026-11-01",
+   "value": 15.0,
+   "unit": "%",
+   "source": "tariff_schedule.csv",
+   "note": "Carve-out ends: 15% on everything shipped from Europe",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "tariff.sep_previous",
+   "label": "US tariff on EU separators Aug-Oct 2026",
+   "value": 5.0,
+   "unit": "%",
+   "source": "tariff_schedule.csv",
+   "note": "Carve-out narrowed",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "tariff.hold_threshold",
+   "label": "Hold-prices tripwire: tariff reaches",
+   "value": 10.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "tariff.sea_range",
+   "label": "Tariff on EU-made pumps in Southeast Asian markets",
+   "value": "0-5",
+   "unit": "%",
+   "source": "tariff_schedule.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "prob.latest",
+   "label": "Probability US tariffs on EU goods end within 12 months (latest)",
+   "value": 27.0,
+   "unit": "%",
+   "source": "us_tariffs_end_probability_daily.csv",
+   "note": "2026-11-23",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "prob.threshold",
+   "label": "Proposal revisit threshold: probability above",
+   "value": 70.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "prob.max_2026",
+   "label": "Highest tariff-end probability in 2026",
+   "value": 32.0,
+   "unit": "%",
+   "source": "us_tariffs_end_probability_daily.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "prob.open",
+   "label": "Tariff-end probability when the market opened",
+   "value": 50.0,
+   "unit": "%",
+   "source": "us_tariffs_end_probability_daily.csv",
+   "note": "2025-05-01",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.t12_latest",
+   "label": "Lost US deals with price as reason, trailing 12 months (to latest closed month)",
+   "value": 43.0,
+   "unit": "%",
+   "source": "us_lost_deals_price_share_monthly.csv",
+   "note": "12 months to 2026-10.",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.month_latest",
+   "label": "Lost on price, latest closed month alone",
+   "value": 30.0,
+   "unit": "%",
+   "source": "us_lost_deals_price_share_monthly.csv",
+   "note": "2026-10 is a one-month dip: the 12 months to 2026-10 are 43.0%, and 2026-11 month-to-date is 42.9%.",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.threshold",
+   "label": "Proposal revisit threshold: lost-on-price share below",
+   "value": 20.0,
+   "unit": "%",
+   "source": "instruments.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.monthly_lost_avg",
+   "label": "Average lost US deals a month (last 12 closed months)",
+   "value": 10.6667,
+   "unit": "deals",
+   "source": "us_lost_deals_price_share_monthly.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.pre_tariff_share",
+   "label": "Lost-on-price share before the 2025 tariffs (Dec 2024 - Apr 2025)",
+   "value": 15.3846,
+   "unit": "%",
+   "source": "us_lost_deals_price_share_monthly.csv",
+   "note": "6 of 39 lost deals.",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "lop.months_below_35",
+   "label": "Months in the last 12 with price share below 35%",
+   "value": 1,
+   "unit": "months",
+   "source": "us_lost_deals_price_share_monthly.csv",
+   "note": "",
+   "group": "Tariff indicators"
+  },
+  {
+   "id": "mkt.us_size",
+   "label": "United States dosing-pump market 2026E",
+   "value": 1695.0,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.us_growth_pct",
+   "label": "United States market growth 2026E",
+   "value": 5.8,
+   "unit": "%",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.us_abs_growth",
+   "label": "United States market growth 2025->2026E in euros",
+   "value": 92.9,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.us_share_trend",
+   "label": "Vireon share of United States dosing pumps 2024 / 2025 / 2026E",
+   "value": "2.0 / 1.9 / 1.7",
+   "unit": "%",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.us_vireon_rev",
+   "label": "Vireon dosing-pump revenue in United States 2026E",
+   "value": 28.1,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.sea_size",
+   "label": "Southeast Asia dosing-pump market 2026E",
+   "value": 458.1,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.sea_growth_pct",
+   "label": "Southeast Asia market growth 2026E",
+   "value": 10.4,
+   "unit": "%",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.sea_abs_growth",
+   "label": "Southeast Asia market growth 2025->2026E in euros",
+   "value": 43.1,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.sea_share_trend",
+   "label": "Vireon share of Southeast Asia dosing pumps 2024 / 2025 / 2026E",
+   "value": "2.9 / 2.9 / 2.9",
+   "unit": "%",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.sea_vireon_rev",
+   "label": "Vireon dosing-pump revenue in Southeast Asia 2026E",
+   "value": 13.4,
+   "unit": "EUR M",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "",
+   "group": "Markets"
+  },
+  {
+   "id": "mkt.abs_growth_ratio",
+   "label": "US market adds this many times more euros a year than Southeast Asia",
+   "value": 2.2,
+   "unit": "x",
+   "source": "dosing_pump_market_annual.csv",
+   "note": "Faster % growth, smaller euro growth.",
+   "group": "Markets"
+  },
+  {
+   "id": "rev.group_12m",
+   "label": "Group net revenue, last 12 months",
+   "value": 526.6875,
+   "unit": "EUR M",
+   "source": "revenue_margin_monthly.csv",
+   "note": "2025-12 to 2026-11.",
+   "group": "Revenue"
+  },
+  {
+   "id": "rev.sea_12m",
+   "label": "Southeast Asia net revenue, last 12 months",
+   "value": 32.0991,
+   "unit": "EUR M",
+   "source": "revenue_margin_monthly.csv",
+   "note": "",
+   "group": "Revenue"
+  },
+  {
+   "id": "rev.us_12m",
+   "label": "US net revenue, last 12 months",
+   "value": 75.9107,
+   "unit": "EUR M",
+   "source": "revenue_margin_monthly.csv",
+   "note": "",
+   "group": "Revenue"
+  },
+  {
+   "id": "rev.us_equipment_12m",
+   "label": "US equipment net revenue, last 12 months",
+   "value": 58.0229,
+   "unit": "EUR M",
+   "source": "revenue_margin_monthly.csv",
+   "note": "",
+   "group": "Revenue"
+  },
+  {
+   "id": "rev.us_share_pct",
+   "label": "US share of group revenue, last 12 months",
+   "value": 14.4129,
+   "unit": "%",
+   "source": "revenue_margin_monthly.csv",
+   "note": "The executive LTI needs the Americas at 25% of group revenue by end of 2028.",
+   "group": "Revenue"
+  },
+  {
+   "id": "hr.rebate_pct",
+   "label": "Harbor Ridge growth rebate",
+   "value": 3.0,
+   "unit": "% of YoY volume growth",
+   "source": "incentive_plan_2027.csv",
+   "note": "Paid from the international growth budget. Check against harbor_ridge_monthly.csv: 2025-Q2 growth of EUR 1,068,936 x 3% = EUR 32,068; recorded EUR 32,068.",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "hr.vol_2026q1",
+   "label": "Harbor Ridge US volume at constant prices, 2026-Q1",
+   "value": 16148200.0,
+   "unit": "EUR",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "Base for the 2027 rebate: the rebate pays on growth above this.",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "hr.vol_2026q2",
+   "label": "Harbor Ridge US volume at constant prices, 2026-Q2",
+   "value": 17921600.0,
+   "unit": "EUR",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "Base for the 2027 rebate: the rebate pays on growth above this.",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "hr.vol_2026q3",
+   "label": "Harbor Ridge US volume at constant prices, 2026-Q3",
+   "value": 15701800.0,
+   "unit": "EUR",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "Base for the 2027 rebate: the rebate pays on growth above this.",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "hr.latest_q_growth",
+   "label": "Harbor Ridge quarterly US volume growth, latest quarter",
+   "value": -5.6,
+   "unit": "%",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "2026-09",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "hr.rebates_paid",
+   "label": "Growth rebates paid to Harbor Ridge since Dec 2024",
+   "value": 32068.0,
+   "unit": "EUR",
+   "source": "harbor_ridge_monthly.csv",
+   "note": "Mostly zero because US volume has been falling.",
+   "group": "Harbor Ridge"
+  },
+  {
+   "id": "inc.sales_bonus",
+   "label": "Sales leadership bonus (Sales director)",
+   "value": "Annual bonus weighted 60% on US bookings growth through Harbor Ridge and 40% on group bookings growth",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.us_entry_bonus",
+   "label": "US entry bonus (Sales director)",
+   "value": "One-time bonus of three months' salary when Vireon opens its own US sales office in 2027",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.accelerator",
+   "label": "New-market accelerator (Regional sales teams)",
+   "value": "1.5x commission applies only to bookings in North America",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.sea_quotas",
+   "label": "Southeast Asia quotas (Singapore, Jakarta and Ho Chi Minh City teams)",
+   "value": "Flat quotas with standard commission and no new-market accelerator",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.sea_new_hires",
+   "label": "Southeast Asia new hires (New hires in Southeast Asia)",
+   "value": "No commission in the first six months",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.lti",
+   "label": "Executive long-term incentive (Leadership team)",
+   "value": "Share awards vest only when the Americas reach 25% of group revenue by end of 2028; Southeast Asia revenue does not count",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.hr_rebate",
+   "label": "Distributor rebate (Harbor Ridge)",
+   "value": "3% rebate on US volume growth, paid from the international growth budget",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.review",
+   "label": "Review (Leadership team)",
+   "value": "Reviewed each December; changed only at the start of a fiscal year",
+   "unit": "",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.sales_bonus_us_weight",
+   "label": "Sales director bonus weight on US bookings",
+   "value": 60,
+   "unit": "%",
+   "source": "incentive_plan_2027.csv",
+   "note": "From 'Annual bonus weighted 60% on US bookings growth'.",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.accelerator_x",
+   "label": "New-market accelerator (North America only)",
+   "value": 1.5,
+   "unit": "x",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.sea_no_commission_months",
+   "label": "Months without commission for new Southeast Asia hires",
+   "value": 6,
+   "unit": "months",
+   "source": "incentive_plan_2027.csv",
+   "note": "",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "inc.lti_americas_target",
+   "label": "Executive LTI vests when the Americas reach",
+   "value": 25,
+   "unit": "% of group revenue",
+   "source": "incentive_plan_2027.csv",
+   "note": "By end of 2028; Southeast Asia revenue does not count.",
+   "group": "Incentive plan 2027"
+  },
+  {
+   "id": "pipe.2025h1",
+   "label": "US lost deals 2025H1: price / lead time / total",
+   "value": "12 / 9 / 50",
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.2025h2",
+   "label": "US lost deals 2025H2: price / lead time / total",
+   "value": "28 / 8 / 65",
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.2026h1",
+   "label": "US lost deals 2026H1: price / lead time / total",
+   "value": "29 / 12 / 65",
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.2026h2",
+   "label": "US lost deals 2026H2: price / lead time / total",
+   "value": "19 / 10 / 47",
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "2026H2 runs to 2026-11-21.",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.leadtime_2026h1",
+   "label": "US deals lost on lead time, 2026H1",
+   "value": 12,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.leadtime_2025h1",
+   "label": "US deals lost on lead time, 2025H1",
+   "value": 9,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.leadtime_since_tallgrass",
+   "label": "US deals lost on lead time since Tallgrass's 8-week offer",
+   "value": 13,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv + events_log.csv",
+   "note": "Since 2026-05-14; 2 of them to Tallgrass Pump Works.",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.top_competitors",
+   "label": "US competitors in lost deals (Dec 2024 - Nov 2026)",
+   "value": "Bramwell Fluid Controls 56; Keelson Metering 56; Tallgrass Pump Works 52",
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.tallgrass_losses",
+   "label": "US deals lost to Tallgrass Pump Works",
+   "value": 52,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "pipe.keelson_losses",
+   "label": "US deals lost to Keelson Metering",
+   "value": 56,
+   "unit": "deals",
+   "source": "us_pipeline_deals.csv",
+   "note": "",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.tallgrass_8wk",
+   "label": "Tallgrass Pump Works opens a second US plant and offers 8-week lead times",
+   "value": "2026-05-14",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "competitor, United States",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.sea_competitor",
+   "label": "A regional pump maker opens a service centre in Ho Chi Minh City",
+   "value": "2026-02-01",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "competitor, Southeast Asia",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.local_price_rise",
+   "label": "Local US pump makers raise list prices about 2%",
+   "value": "2026-03-01",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "competitor, United States",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.pp_request",
+   "label": "Harbor Ridge reports that four of the eleven open separator customers ask for price protection (Juniper Reach Poultry Processing; Brindlemoor Regional Water Utility; Juniper Reach Wastewater Commission; Rushholt Produce Packers)",
+   "value": "2026-10-22",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "distributor, United States",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.fitters_resign",
+   "label": "Two Brno separator fitters resign; they leave in November",
+   "value": "2026-09-25",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "people, Czechia",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "evt.hiring_freeze",
+   "label": "US hiring freeze",
+   "value": "2025-10-01",
+   "unit": "date",
+   "source": "events_log.csv",
+   "note": "people, United States",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "price.us_vs_local",
+   "label": "US dosing-pump price vs local competitors (100 = par)",
+   "value": 110.0,
+   "unit": "index",
+   "source": "price_position_monthly.csv",
+   "note": "2026-11",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "price.sea_vs_local",
+   "label": "Southeast Asia dosing-pump price vs local competitors (100 = par)",
+   "value": 100.1,
+   "unit": "index",
+   "source": "price_position_monthly.csv",
+   "note": "2026-11",
+   "group": "Pipeline and competitors"
+  },
+  {
+   "id": "hc.singapore_latest",
+   "label": "Singapore team headcount (end Nov 2026, planned)",
+   "value": 27,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.singapore_low",
+   "label": "Singapore team low point since Dec 2024",
+   "value": 16,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.singapore_hires_2026",
+   "label": "Singapore hires in 2026",
+   "value": 10,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.brno_latest",
+   "label": "Brno headcount (end Nov 2026, planned)",
+   "value": 373,
+   "unit": "people",
+   "source": "headcount_monthly.csv",
+   "note": "Includes the two separator fitters who leave in November (demo-env)",
+   "group": "Headcount"
+  },
+  {
+   "id": "hc.brno_sep_fitters",
+   "label": "Brno separator fitters (current-week plan)",
+   "value": 24,
+   "unit": "fitters",
+   "source": "brno_assembly_hours_weekly.csv",
+   "note": "Down from 26.",
+   "group": "Headcount"
+  }
+ ]
+}

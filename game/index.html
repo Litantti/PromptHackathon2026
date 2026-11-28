@@ -3,93 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vireon Response Simulation</title>
+  <title>Response Simulation</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip" href="#app">Skip to content</a>
   <header class="topbar">
-    <div class="brand">
-      <div class="title">Vireon · Strategic Response Simulation</div>
-      <div class="subtitle">See the response before you move</div>
-    </div>
-    <nav class="turns" id="turns" aria-label="Turn"></nav>
+    <button id="homeBtn" class="brand" type="button" aria-label="Back to start">
+      <span class="brand-mark" id="brandIcon"></span>
+      <span class="brand-text"><span class="brand-title" id="brandName">Response Simulation</span><span class="brand-sub">See the response before you move</span></span>
+    </button>
+    <nav class="turns" id="turns" aria-label="Turns"></nav>
     <div class="tools">
-      <label class="toggle" title="Reactions will be voiced by Claude; numbers stay in the rules engine. See README.">
-        <input type="checkbox" disabled> <span>Live AI — coming next</span>
-      </label>
-      <button id="factsBtn" class="ghost">Facts</button>
-      <button id="restartBtn" class="ghost">Restart</button>
+      <span id="modeBadge" class="mode-badge"></span>
+      <button id="factsBtn" class="toolbtn hidden" type="button">Facts</button>
+      <button id="settingsBtn" class="toolbtn iconbtn" type="button" aria-label="Settings"></button>
+      <button id="glossaryBtn" class="toolbtn iconbtn" type="button" aria-label="Glossary">?</button>
     </div>
   </header>
 
-  <section class="meters" id="meters" aria-label="Meters"></section>
+  <main id="app">
+    <section id="screen-start" class="screen" aria-label="Start"></section>
+    <section id="screen-wizard" class="screen hidden" aria-label="Set up your company"></section>
 
-  <main class="board">
-    <section class="panel movespanel">
-      <div class="panelhead">
-        <h2>Your moves</h2>
-        <span class="turnsub" id="turnSub"></span>
+    <section id="screen-game" class="screen hidden" aria-label="Game">
+      <div class="meters" id="meters"></div>
+      <div class="board">
+        <section class="panel movespanel" aria-label="Your moves">
+          <div class="panelhead"><h2>Your moves <span id="movesInfo"></span></h2><span class="sub" id="turnSub"></span></div>
+          <div id="moveList" class="movelist"></div>
+          <div class="commitbar">
+            <span id="selInfo" class="selinfo" aria-live="polite"></span>
+            <button id="commitBtn" class="primary" type="button" disabled>Commit moves</button>
+          </div>
+        </section>
+        <section class="panel reactpanel" aria-label="Reactions">
+          <div class="panelhead"><h2>Responses</h2><span class="sub" id="reactSub">Commit to see how others respond.</span></div>
+          <div id="alerts" class="alerts" aria-live="polite"></div>
+          <div id="cards" class="cards"></div>
+        </section>
       </div>
-      <div class="hint" id="moveHint"></div>
-      <div id="moveList" class="movelist"></div>
-      <div class="commitbar">
-        <span id="selInfo" class="selinfo"></span>
-        <button id="commitBtn" class="primary" disabled>Commit moves</button>
+      <div class="bottom">
+        <section class="panel eventpanel" aria-label="Event">
+          <div class="panelhead"><h2>Event</h2></div>
+          <div id="event" class="event muted">The quarter's surprise appears here.</div>
+          <div id="signals"></div>
+          <button id="nextBtn" class="primary hidden" type="button">Next</button>
+        </section>
+        <section class="panel timelinepanel" aria-label="Timeline">
+          <div class="panelhead"><h2>Timeline</h2></div>
+          <ol id="timeline" class="timeline"></ol>
+        </section>
       </div>
     </section>
 
-    <section class="panel reactpanel">
-      <div class="panelhead">
-        <h2>How the world responds</h2>
-        <span class="turnsub" id="reactSub">Commit your moves to see the reactions.</span>
-      </div>
-      <div id="cards" class="cards"></div>
-      <div id="alerts" class="alerts"></div>
-    </section>
+    <section id="screen-summary" class="screen hidden" aria-label="Board summary"></section>
   </main>
 
-  <section class="bottom">
-    <div class="panel eventpanel">
-      <div class="panelhead"><h2>Event</h2></div>
-      <div id="event" class="event muted">The quarter's surprise appears here after the reactions.</div>
-      <div id="tripwires"></div>
-      <button id="nextBtn" class="primary hidden">Next quarter</button>
-    </div>
-    <div class="panel timelinepanel">
-      <div class="panelhead"><h2>Timeline</h2></div>
-      <ol id="timeline" class="timeline"></ol>
-    </div>
-  </section>
-
-  <aside id="drawer" class="drawer" aria-hidden="true">
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Facts">
     <div class="drawerhead">
       <h2>Facts <span class="muted" id="factCount"></span></h2>
-      <input id="factSearch" type="search" placeholder="Search facts, ids or files">
-      <button id="drawerClose" class="ghost">Close</button>
+      <button id="drawerClose" class="toolbtn" type="button">Close</button>
+      <input id="factSearch" type="search" placeholder="Search facts" aria-label="Search facts">
     </div>
     <div id="factList" class="factlist"></div>
   </aside>
 
-  <div id="factPop" class="factpop hidden" role="dialog"></div>
-
-  <div id="startScreen" class="overlay">
-    <div class="overlaybox start">
-      <div class="eyebrow">Atenos hackathon · Strategic Response Simulation</div>
-      <h1>Should Vireon's EUR 6M growth budget go to Southeast Asia?</h1>
-      <p id="startText" class="lead"></p>
-      <ul id="startHow" class="how"></ul>
-      <div class="startbtns">
-        <button id="quickBtn" class="primary big">Play the proposal as written</button>
-        <button id="freeBtn" class="secondary big">Choose your own moves</button>
-      </div>
-      <p class="muted small" id="startNote"></p>
-    </div>
-  </div>
-
-  <div id="finalScreen" class="overlay hidden">
-    <div class="overlaybox final" id="finalBox"></div>
-  </div>
-
+  <div id="pop" class="pop hidden" role="dialog" tabindex="-1"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox" id="modalBox"></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

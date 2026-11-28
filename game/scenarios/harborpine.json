@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "harborpine",
+  "preset": true,
+  "company": {
+    "name": "Harbor & Pine Grocers",
+    "industry": "Regional grocery retail",
+    "size": "42 stores, EUR 610M revenue, 3,400 staff",
+    "markets": ["Coastal region"],
+    "description": "Fictional example. A regional grocery chain whose supplier costs rose 7% this year."
+  },
+  "decision": {
+    "question": "How should Harbor & Pine win back its margin after a 7% supplier cost rise?",
+    "move": "Raise shelf prices 6% across the board",
+    "alternatives": [
+      { "id": "across", "name": "Raise everything 6%", "summary": "Fastest margin recovery.", "moveId": "alt_across" },
+      { "id": "selective", "name": "Raise brands, hold staples", "summary": "+9% on brands; staples and private label unchanged.", "moveId": "alt_selective" },
+      { "id": "hold", "name": "Hold prices, cut costs", "summary": "Absorb the rise; find savings in stores.", "moveId": "alt_hold" }
+    ],
+    "horizon": "Next three quarters",
+    "turns": 3,
+    "turnLabels": ["Autumn", "Winter", "Spring"],
+    "movesPerTurn": 2,
+    "chooseInTurn": 1
+  },
+  "meters": [
+    { "id": "margin", "name": "Gross margin", "icon": "percent", "role": "finance", "unit": "%", "decimals": 1,
+      "start": 23.4, "min": 18, "max": 32, "red": 23, "amber": 24.5, "good": 27, "higherIsBetter": true,
+      "explanation": "Gross margin after the supplier cost rise.", "why": "Below 23% the chain cannot fund store refits.", "facts": ["margin_now", "supplier_rise"] },
+    { "id": "footfall", "name": "Footfall", "icon": "cart", "role": "customer", "unit": "index", "decimals": 0,
+      "start": 100, "min": 80, "max": 115, "red": 94, "amber": 97, "good": 104, "higherIsBetter": true,
+      "explanation": "Store visits, last year = 100.", "why": "Every point of footfall is about EUR 6M of yearly sales.", "facts": ["footfall_value"] },
+    { "id": "trust", "name": "Customer trust", "icon": "heart", "role": "market", "unit": "/100", "decimals": 0,
+      "start": 41, "min": 0, "max": 80, "red": 30, "amber": 36, "good": 55, "higherIsBetter": true,
+      "explanation": "Survey score: 'Harbor & Pine treats me fairly'.", "why": "Trust is slow to rebuild once a price story spreads.", "facts": ["trust_survey"] },
+    { "id": "turnover", "name": "Staff turnover", "icon": "people", "role": "people", "unit": "%/yr", "decimals": 0,
+      "start": 38, "min": 20, "max": 60, "red": 45, "amber": 41, "good": 28, "higherIsBetter": false,
+      "explanation": "Store staff leaving per year. Lower is better.", "why": "Short-staffed stores mean queues and empty shelves.", "facts": ["turnover"] },
+    { "id": "cash", "name": "Cash buffer", "icon": "wallet", "role": "cash", "unit": "EUR M", "decimals": 1,
+      "start": 34, "min": 0, "max": 60, "red": 20, "amber": 26, "good": 45, "higherIsBetter": true,
+      "explanation": "Cash above the bank's minimum.", "why": "Funds the spring store refits.", "facts": ["cash"] }
+  ],
+  "signals": [
+    { "id": "gap", "name": "Basket price gap vs Kostbar", "unit": "%", "decimals": 0, "start": 4,
+      "explanation": "How much more a standard basket costs at Harbor & Pine than at Kostbar.", "facts": ["price_gap"] }
+  ],
+  "moves": [
+    { "id": "alt_across", "name": "Raise everything 6%", "category": "decision", "icon": "tag", "alternative": "across",
+      "cost": "Price rise on all 18,000 items", "summary": "Recover margin in one step.", "description": "Raise all shelf prices 6% from the first week of autumn.",
+      "facts": ["supplier_rise"], "sets": { "priceRise": "across" },
+      "effects": [ { "meter": "margin", "delta": 3.2, "label": "Price rise" }, { "meter": "footfall", "delta": -3, "actor": "shoppers", "label": "Shoppers trade down" },
+                   { "signal": "gap", "set": 9 } ] },
+    { "id": "alt_selective", "name": "Raise brands, hold staples", "category": "decision", "icon": "tag", "alternative": "selective",
+      "cost": "Price rise on 11,000 branded items", "summary": "+9% on brands; staples unchanged.", "description": "Brands go up 9%; milk, bread, vegetables and private label stay put.",
+      "facts": ["supplier_rise", "private_label"], "sets": { "priceRise": "selective" },
+      "effects": [ { "meter": "margin", "delta": 2.2, "label": "Brand price rise" }, { "meter": "footfall", "delta": -1, "label": "A few shoppers switch" }, { "signal": "gap", "set": 6 } ] },
+    { "id": "alt_hold", "name": "Hold prices, cut costs", "category": "decision", "icon": "lock", "alternative": "hold",
+      "cost": "EUR 9M of savings to find", "summary": "Absorb the rise; savings from stores.", "description": "Keep prices; cut store labour hours and marketing.",
+      "facts": ["supplier_rise"], "sets": { "priceRise": "none" },
+      "effects": [ { "meter": "margin", "delta": 0.6, "label": "Cost savings" }, { "meter": "turnover", "delta": 3, "actor": "staff", "label": "Fewer hours per store" }, { "meter": "cash", "delta": -2, "label": "Margin gap funded from cash" } ] },
+    { "id": "loyalty", "name": "Loyalty discounts for regulars", "category": "pricing", "icon": "heart",
+      "cost": "0.6 pt of margin", "summary": "Card holders keep last year's prices on 500 items.", "description": "Members pay last year's price on 500 everyday items.",
+      "facts": ["members"], "effects": [ { "meter": "margin", "delta": -0.6, "label": "Member discounts" }, { "meter": "footfall", "delta": 2, "label": "Regulars stay" }, { "meter": "trust", "delta": 3, "label": "Seen as fair" } ] },
+    { "id": "price_freeze", "name": "Price-freeze promise on 200 staples", "category": "pricing", "icon": "shield", "once": true, "sets": { "freeze": true },
+      "cost": "0.3 pt of margin", "summary": "Public promise: no rises on 200 staples until summer.", "description": "Advertise a freeze on 200 staples until summer.",
+      "facts": ["trust_survey"], "effects": [ { "meter": "margin", "delta": -0.3, "label": "Frozen staples" }, { "meter": "trust", "delta": 5, "label": "Public promise" } ] },
+    { "id": "suppliers", "name": "Renegotiate with top suppliers", "category": "partner", "icon": "handshake", "once": true,
+      "cost": "Shelf space and promotions", "summary": "Trade shelf space for 2% lower cost.", "description": "Offer the ten biggest suppliers better shelf placement for a 2% cost cut.",
+      "facts": ["supplier_rise"], "effects": [ { "meter": "margin", "delta": 1.1, "delay": 1, "label": "Lower purchase cost" } ] },
+    { "id": "self_checkout", "name": "Self-checkout in 15 stores", "category": "operations", "icon": "gear", "once": true,
+      "cost": "EUR 3M", "summary": "Fewer tills, shorter queues.", "description": "Install self-checkout in the 15 busiest stores.",
+      "facts": ["cash"], "effects": [ { "meter": "cash", "delta": -3, "label": "Installation" }, { "meter": "margin", "delta": 0.5, "delay": 1, "label": "Labour savings" } ] },
+    { "id": "staff_bonus", "name": "Store-staff retention bonus", "category": "people", "icon": "people",
+      "cost": "EUR 1.5M", "summary": "EUR 450 for staff who stay through spring.", "description": "Retention bonus for every store employee still employed at the end of spring.",
+      "facts": ["turnover"], "effects": [ { "meter": "turnover", "delta": -4, "label": "Staff stay" }, { "meter": "cash", "delta": -1.5, "label": "Bonus cost" } ] },
+    { "id": "cut_hours", "name": "Cut opening hours", "category": "cost", "icon": "clock",
+      "cost": "Saves EUR 2M a quarter", "summary": "Close at 21:00 instead of 22:00.", "description": "One hour shorter opening in all stores.",
+      "facts": ["cash"], "effects": [ { "meter": "cash", "delta": 2, "label": "Savings" }, { "meter": "footfall", "delta": -1, "label": "Late shoppers go elsewhere" } ] },
+    { "id": "private_label", "name": "Expand private label", "category": "growth", "icon": "trend", "once": true,
+      "cost": "EUR 2M development", "summary": "300 new own-brand products.", "description": "Launch 300 own-brand products priced 20% under brands.",
+      "facts": ["private_label"], "effects": [ { "meter": "cash", "delta": -2, "label": "Development" }, { "meter": "margin", "delta": 0.8, "delay": 1, "label": "Higher own-brand margin" }, { "meter": "trust", "delta": 2, "delay": 1, "label": "Cheaper choice on the shelf" } ] }
+  ],
+  "actors": [
+    { "id": "kostbar", "name": "Kostbar discount chain", "type": "competitor", "side": "outside", "goal": "Win price-sensitive shoppers",
+      "cares": "Price perception, footfall", "levers": ["Price promises", "Advertising"],
+      "reactions": [
+        { "when": { "all": [ { "turn": 1 }, { "flag": "priceRise", "is": "across" } ] }, "quote": "Our prices didn't go up. Come and compare.",
+          "detail": "Kostbar runs comparison ads in the local paper the week after the rise.", "facts": ["price_gap"], "effects": [ { "meter": "footfall", "delta": -2, "label": "Comparison ads" } ] },
+        { "when": { "turn": 3 }, "quote": "We're opening a store next to your biggest one.",
+          "detail": "Kostbar confirms a new store opposite Harbor & Pine's flagship.", "facts": ["price_gap"], "effects": [ { "meter": "footfall", "delta": -1, "label": "New competitor store" } ] }
+      ] },
+    { "id": "shoppers", "name": "Regular shoppers", "type": "customer", "side": "outside", "goal": "A fair weekly shop",
+      "cares": "Prices of everyday items, queues, freshness", "levers": ["Where they shop"], "watches": "footfall",
+      "reactions": [
+        { "when": { "all": [ { "turn": 2 }, { "flag": "priceRise", "is": "across" }, { "not": { "flag": "freeze" } } ] }, "quote": "Even milk costs more. We split the shop now.",
+          "detail": "Shoppers move staples to Kostbar and keep fresh produce at Harbor & Pine.", "facts": ["footfall_value"], "effects": [ { "meter": "footfall", "delta": -2, "label": "Split shopping" } ] },
+        { "when": { "turn": 2 }, "quote": "Prices are tight everywhere. We're watching.", "detail": "Most regulars stay, but basket sizes shrink slightly.", "facts": ["footfall_value"] }
+      ] },
+    { "id": "press", "name": "Local press & consumer office", "type": "regulator", "side": "outside", "goal": "Hold retailers to account on prices",
+      "cares": "Price gouging, fairness", "levers": ["Headlines", "Price checks"],
+      "reactions": [
+        { "when": { "all": [ { "turn": 3 }, { "flag": "priceRise", "is": "across" }, { "not": { "flag": "freeze" } } ] }, "quote": "Why did your margin rise more than your costs?",
+          "detail": "The consumer office publishes a price check; the local paper runs it on the front page.", "facts": ["trust_survey"], "effects": [ { "meter": "trust", "delta": -6, "label": "Front-page story" } ] }
+      ] },
+    { "id": "suppliers_actor", "name": "Key suppliers", "type": "partner", "side": "outside", "goal": "Protect their own margins", "cares": "Shelf space, volume", "levers": ["Prices", "Promotion budgets"],
+      "reactions": [
+        { "when": { "turn": 2 }, "quote": "Energy costs again: another 2% from spring.", "detail": "Three of the ten biggest suppliers announce a second increase.", "facts": ["supplier_rise"], "effects": [ { "meter": "margin", "delta": -0.6, "label": "Second supplier rise" } ] }
+      ] },
+    { "id": "staff", "name": "Store staff", "type": "employees", "side": "inside", "goal": "Fair hours and pay", "cares": "Hours, workload, customers' mood", "levers": ["Staying or leaving"], "watches": "turnover",
+      "reactions": [
+        { "when": { "all": [ { "turn": 2 }, { "flag": "priceRise", "is": "across" } ] }, "quote": "Customers shout at us about prices.",
+          "detail": "Store staff take the complaints at the till.", "facts": ["turnover"], "effects": [ { "meter": "turnover", "delta": 2, "label": "Hard shifts" } ] }
+      ] },
+    { "id": "ops", "name": "Store operations", "type": "operations", "side": "inside", "goal": "Full shelves, short queues", "cares": "Staffing, systems", "levers": ["Rotas", "Projects"] },
+    { "id": "cfo", "name": "CFO", "type": "finance", "side": "inside", "goal": "Margin back above 24.5%", "cares": "Margin, cash for refits", "levers": ["Budgets"], "watches": "cash",
+      "reactions": [
+        { "when": { "turn": 3 }, "quote": "Spring refits need EUR 20M of buffer.", "detail": "The refit programme starts only if the cash buffer stays above the red line.", "facts": ["cash"] }
+      ] }
+  ],
+  "assumptions": [
+    { "id": "margin", "statement": "Gross margin is back above 24.5% within three quarters.", "owner": "Karin Dahl (CFO)", "meter": "margin", "threshold": 24.5, "direction": "below", "decision": "Raise shelf prices", "facts": ["margin_now"] },
+    { "id": "footfall", "statement": "Footfall stays above 97.", "owner": "Olli Varis (COO)", "meter": "footfall", "threshold": 97, "direction": "below", "decision": "Raise shelf prices", "facts": ["footfall_value"] },
+    { "id": "trust", "statement": "Customers keep seeing us as fair (trust above 36).", "owner": "", "meter": "trust", "threshold": 36, "direction": "below", "decision": "Raise shelf prices", "facts": ["trust_survey"] },
+    { "id": "turnover", "statement": "Staff turnover stays below 41%.", "owner": "Head of People", "meter": "turnover", "threshold": 41, "direction": "above", "decision": "Keep store staffing flat", "facts": ["turnover"] },
+    { "id": "gap", "statement": "Our basket stays within 8% of Kostbar.", "owner": "Pricing manager", "signal": "gap", "threshold": 8, "direction": "above", "decision": "Raise shelf prices", "facts": ["price_gap"] }
+  ],
+  "events": [
+    { "id": "heatwave", "name": "Early heatwave", "turn": "random", "summary": "Drinks and ice cream fly off the shelves.", "description": "An early heatwave lifts seasonal sales.",
+      "facts": ["footfall_value"], "effects": [ { "meter": "footfall", "delta": 2, "label": "Seasonal boost" }, { "meter": "cash", "delta": 1, "label": "Extra sales" } ] },
+    { "id": "kostbar_promise", "name": "Kostbar launches a price promise", "turn": 1, "when": { "not": { "alternative": "hold" } },
+      "summary": "'We match any cheaper basket.'", "description": "Kostbar promises to match any cheaper basket in the region.", "facts": ["price_gap"],
+      "effects": [ { "meter": "footfall", "delta": -1, "label": "Price-promise ads" } ] },
+    { "id": "rate_rise", "name": "Interest rates rise", "turn": 3, "summary": "Households cut spending.", "description": "The central bank raises rates; shoppers trade down.",
+      "facts": ["cash"], "effects": [ { "meter": "footfall", "delta": -1, "label": "Tighter budgets" }, { "meter": "margin", "delta": -0.3, "label": "Mix shifts to cheaper items" } ] }
+  ],
+  "facts": [
+    { "id": "supplier_rise", "label": "Supplier cost increase this year", "value": 7, "unit": "%", "source": "Example preset (fictional)" },
+    { "id": "margin_now", "label": "Gross margin after the cost rise", "value": 23.4, "unit": "%", "source": "Example preset (fictional)", "note": "26.1% last year." },
+    { "id": "footfall_value", "label": "Sales per footfall point", "value": 6, "unit": "EUR M a year", "source": "Example preset (fictional)" },
+    { "id": "trust_survey", "label": "Customer trust survey score", "value": 41, "unit": "/100", "source": "Example preset (fictional)" },
+    { "id": "turnover", "label": "Store staff turnover", "value": 38, "unit": "% a year", "source": "Example preset (fictional)" },
+    { "id": "cash", "label": "Cash above bank covenant", "value": 34, "unit": "EUR M", "source": "Example preset (fictional)" },
+    { "id": "price_gap", "label": "Basket price gap vs Kostbar", "value": 4, "unit": "%", "source": "Example preset (fictional)" },
+    { "id": "members", "label": "Loyalty-card members", "value": 310000, "unit": "members", "source": "Example preset (fictional)" },
+    { "id": "private_label", "label": "Private-label share of sales", "value": 18, "unit": "%", "source": "Example preset (fictional)" }
+  ],
+  "decisionPoints": [
+    { "when": "Before autumn", "what": "Decide whether to promise a staples price freeze before the rise goes live.", "facts": ["trust_survey"] }
+  ],
+  "proposedPath": [["alt_across"], [], []],
+  "scoring": { "weights": { "margin": 2, "footfall": 1.5, "trust": 1, "turnover": 1, "cash": 1 } }
+}

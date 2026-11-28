@@ -12,6 +12,7 @@ import json
 import os
 import re
 import statistics
+import sys
 from collections import Counter, defaultdict
 from datetime import date
 
@@ -589,3 +590,17 @@ print("INCENTIVES: sales director %d%% on US bookings; %.1fx accelerator only No
 print("PIPELINE: %s. Lead-time losses since Tallgrass's 8-week offer: %d." % (F["pipe.top_competitors"], F["pipe.leadtime_since_tallgrass"]))
 print("HEADCOUNT: Singapore %d (low %d); Brno separator fitters %d. Unowned spearhead assumptions: %d."
       % (F["hc.singapore_latest"], F["hc.singapore_low"], F["hc.brno_sep_fitters"], F["asm.unowned_count"]))
+
+# ---------------------------------------------------------------- Vireon as a generic game scenario
+sys.path.insert(0, HERE)
+import vireon_scenario  # noqa: E402
+
+scenario, check = vireon_scenario.build(facts)
+SCN_DIR = os.path.join(HERE, "scenarios")
+os.makedirs(SCN_DIR, exist_ok=True)
+with open(os.path.join(SCN_DIR, "vireon.json"), "w", encoding="utf-8") as f:
+    json.dump(scenario, f, indent=1, ensure_ascii=False)
+print("\nSCENARIO: wrote scenarios/vireon.json (%d meters, %d moves, %d actors, %d events, %d facts)."
+      % (len(scenario["meters"]), len(scenario["moves"]), len(scenario["actors"]), len(scenario["events"]), len(scenario["facts"])))
+print("  alignment by budget (original / rewritten): %s; orders slipping without / with Brno fix: %s; lost-on-price at end of Q3: %s%%"
+      % (check["align"], check["slips"], check["lop_q3"]))
