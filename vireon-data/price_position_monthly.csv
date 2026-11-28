@@ -1,0 +1,193 @@
+month,market,product_line,vireon_list_price_index,us_surcharge_pct,local_competitor_price_index,price_vs_local_competitors,source
+2024-12,Nordics,Dosing pumps,100.0,0.0,100.0,104.5,generated
+2024-12,Nordics,Separators,100.0,0.0,100.0,102.9,generated
+2024-12,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.9,generated
+2024-12,Rest of Europe,Separators,100.0,0.0,100.0,103.6,generated
+2024-12,United States,Dosing pumps,100.0,0.0,100.0,101.0,generated
+2024-12,United States,Separators,100.0,0.0,100.0,101.7,generated
+2024-12,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.8,generated
+2024-12,Southeast Asia,Separators,100.0,0.0,100.0,100.9,generated
+2025-01,Nordics,Dosing pumps,100.0,0.0,100.0,103.7,generated
+2025-01,Nordics,Separators,100.0,0.0,100.0,103.2,generated
+2025-01,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.2,generated
+2025-01,Rest of Europe,Separators,100.0,0.0,100.0,102.9,generated
+2025-01,United States,Dosing pumps,100.0,0.0,100.0,101.5,generated
+2025-01,United States,Separators,100.0,0.0,100.0,102.5,generated
+2025-01,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.7,generated
+2025-01,Southeast Asia,Separators,100.0,0.0,100.0,101.1,generated
+2025-02,Nordics,Dosing pumps,100.0,0.0,100.0,104.0,generated
+2025-02,Nordics,Separators,100.0,0.0,100.0,103.3,generated
+2025-02,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.1,generated
+2025-02,Rest of Europe,Separators,100.0,0.0,100.0,102.3,generated
+2025-02,United States,Dosing pumps,100.0,0.0,100.0,101.6,generated
+2025-02,United States,Separators,100.0,0.0,100.0,102.2,generated
+2025-02,Southeast Asia,Dosing pumps,100.0,0.0,100.0,100.2,generated
+2025-02,Southeast Asia,Separators,100.0,0.0,100.0,101.2,generated
+2025-03,Nordics,Dosing pumps,100.0,0.0,100.0,103.9,generated
+2025-03,Nordics,Separators,100.0,0.0,100.0,102.6,generated
+2025-03,Rest of Europe,Dosing pumps,100.0,0.0,100.0,103.8,generated
+2025-03,Rest of Europe,Separators,100.0,0.0,100.0,102.8,generated
+2025-03,United States,Dosing pumps,100.0,0.0,100.0,100.4,generated
+2025-03,United States,Separators,100.0,0.0,100.0,102.6,generated
+2025-03,Southeast Asia,Dosing pumps,100.0,0.0,100.0,100.0,generated
+2025-03,Southeast Asia,Separators,100.0,0.0,100.0,101.0,generated
+2025-04,Nordics,Dosing pumps,100.0,0.0,100.0,103.7,generated
+2025-04,Nordics,Separators,100.0,0.0,100.0,103.6,generated
+2025-04,Rest of Europe,Dosing pumps,100.0,0.0,100.0,103.6,generated
+2025-04,Rest of Europe,Separators,100.0,0.0,100.0,103.6,generated
+2025-04,United States,Dosing pumps,100.0,0.0,100.0,100.5,generated
+2025-04,United States,Separators,100.0,0.0,100.0,102.5,generated
+2025-04,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.7,generated
+2025-04,Southeast Asia,Separators,100.0,0.0,100.0,101.4,generated
+2025-05,Nordics,Dosing pumps,100.0,0.0,100.0,104.3,generated
+2025-05,Nordics,Separators,100.0,0.0,100.0,103.3,generated
+2025-05,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.1,generated
+2025-05,Rest of Europe,Separators,100.0,0.0,100.0,103.3,generated
+2025-05,United States,Dosing pumps,100.0,0.0,100.0,100.8,generated
+2025-05,United States,Separators,100.0,0.0,100.0,103.1,generated
+2025-05,Southeast Asia,Dosing pumps,100.0,0.0,100.0,100.6,generated
+2025-05,Southeast Asia,Separators,100.0,0.0,100.0,101.3,generated
+2025-06,Nordics,Dosing pumps,100.0,0.0,100.0,104.2,generated
+2025-06,Nordics,Separators,100.0,0.0,100.0,102.6,generated
+2025-06,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.0,generated
+2025-06,Rest of Europe,Separators,100.0,0.0,100.0,102.9,generated
+2025-06,United States,Dosing pumps,108.0,8.0,100.0,109.2,generated
+2025-06,United States,Separators,100.0,0.0,100.0,102.6,generated
+2025-06,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.9,generated
+2025-06,Southeast Asia,Separators,100.0,0.0,100.0,100.8,generated
+2025-07,Nordics,Dosing pumps,100.0,0.0,100.0,104.5,generated
+2025-07,Nordics,Separators,100.0,0.0,100.0,103.2,generated
+2025-07,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.1,generated
+2025-07,Rest of Europe,Separators,100.0,0.0,100.0,102.8,generated
+2025-07,United States,Dosing pumps,108.0,8.0,101.5,107.6,generated
+2025-07,United States,Separators,100.0,0.0,100.0,102.6,generated
+2025-07,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.8,generated
+2025-07,Southeast Asia,Separators,100.0,0.0,100.0,100.7,generated
+2025-08,Nordics,Dosing pumps,100.0,0.0,100.0,103.3,generated
+2025-08,Nordics,Separators,100.0,0.0,100.0,103.7,generated
+2025-08,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.0,generated
+2025-08,Rest of Europe,Separators,100.0,0.0,100.0,103.2,generated
+2025-08,United States,Dosing pumps,108.0,8.0,101.5,106.9,generated
+2025-08,United States,Separators,100.0,0.0,100.0,102.7,generated
+2025-08,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.6,generated
+2025-08,Southeast Asia,Separators,100.0,0.0,100.0,100.8,generated
+2025-09,Nordics,Dosing pumps,100.0,0.0,100.0,103.8,generated
+2025-09,Nordics,Separators,100.0,0.0,100.0,102.6,generated
+2025-09,Rest of Europe,Dosing pumps,100.0,0.0,100.0,103.8,generated
+2025-09,Rest of Europe,Separators,100.0,0.0,100.0,103.6,generated
+2025-09,United States,Dosing pumps,108.0,8.0,101.5,107.9,generated
+2025-09,United States,Separators,100.0,0.0,101.0,101.1,generated
+2025-09,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.5,generated
+2025-09,Southeast Asia,Separators,100.0,0.0,100.0,101.0,generated
+2025-10,Nordics,Dosing pumps,100.0,0.0,100.0,104.2,generated
+2025-10,Nordics,Separators,100.0,0.0,100.0,102.6,generated
+2025-10,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.4,generated
+2025-10,Rest of Europe,Separators,100.0,0.0,100.0,102.8,generated
+2025-10,United States,Dosing pumps,112.0,12.0,101.5,112.3,generated (surcharge demo-env)
+2025-10,United States,Separators,100.0,0.0,101.0,100.5,generated
+2025-10,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.6,generated
+2025-10,Southeast Asia,Separators,100.0,0.0,100.0,100.8,generated
+2025-11,Nordics,Dosing pumps,100.0,0.0,100.0,104.2,generated
+2025-11,Nordics,Separators,100.0,0.0,100.0,103.9,generated
+2025-11,Rest of Europe,Dosing pumps,100.0,0.0,100.0,104.6,generated
+2025-11,Rest of Europe,Separators,100.0,0.0,100.0,102.9,generated
+2025-11,United States,Dosing pumps,112.0,12.0,101.5,111.5,generated (surcharge demo-env)
+2025-11,United States,Separators,100.0,0.0,101.0,102.0,generated
+2025-11,Southeast Asia,Dosing pumps,100.0,0.0,100.0,100.5,generated
+2025-11,Southeast Asia,Separators,100.0,0.0,100.0,101.1,generated
+2025-12,Nordics,Dosing pumps,100.0,0.0,100.0,104.0,generated
+2025-12,Nordics,Separators,100.0,0.0,100.0,103.2,generated
+2025-12,Rest of Europe,Dosing pumps,100.0,0.0,100.0,103.6,generated
+2025-12,Rest of Europe,Separators,100.0,0.0,100.0,102.8,generated
+2025-12,United States,Dosing pumps,112.0,12.0,101.5,111.6,generated (surcharge demo-env)
+2025-12,United States,Separators,100.0,0.0,101.0,100.7,generated
+2025-12,Southeast Asia,Dosing pumps,100.0,0.0,100.0,99.7,generated
+2025-12,Southeast Asia,Separators,100.0,0.0,100.0,101.7,generated
+2026-01,Nordics,Dosing pumps,102.0,0.0,102.5,103.8,generated
+2026-01,Nordics,Separators,102.0,0.0,102.5,102.7,generated
+2026-01,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.2,generated
+2026-01,Rest of Europe,Separators,102.0,0.0,102.5,101.9,generated
+2026-01,United States,Dosing pumps,112.0,12.0,101.5,111.2,generated (surcharge demo-env)
+2026-01,United States,Separators,100.0,0.0,101.0,101.1,generated
+2026-01,Southeast Asia,Dosing pumps,102.0,0.0,102.0,99.9,generated
+2026-01,Southeast Asia,Separators,102.0,0.0,102.0,100.6,generated
+2026-02,Nordics,Dosing pumps,102.0,0.0,102.5,103.7,generated
+2026-02,Nordics,Separators,102.0,0.0,102.5,102.7,generated
+2026-02,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.6,generated
+2026-02,Rest of Europe,Separators,102.0,0.0,102.5,101.9,generated
+2026-02,United States,Dosing pumps,112.0,12.0,101.5,111.0,generated (surcharge demo-env)
+2026-02,United States,Separators,100.0,0.0,101.0,101.6,generated
+2026-02,Southeast Asia,Dosing pumps,102.0,0.0,102.0,99.5,generated
+2026-02,Southeast Asia,Separators,102.0,0.0,102.0,101.0,generated
+2026-03,Nordics,Dosing pumps,102.0,0.0,102.5,103.4,generated
+2026-03,Nordics,Separators,102.0,0.0,102.5,102.2,generated
+2026-03,Rest of Europe,Dosing pumps,102.0,0.0,102.5,102.9,generated
+2026-03,Rest of Europe,Separators,102.0,0.0,102.5,101.9,generated
+2026-03,United States,Dosing pumps,112.0,12.0,103.5,110.5,generated (surcharge demo-env)
+2026-03,United States,Separators,100.0,0.0,101.0,102.1,generated
+2026-03,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.3,generated
+2026-03,Southeast Asia,Separators,102.0,0.0,102.0,100.8,generated
+2026-04,Nordics,Dosing pumps,102.0,0.0,102.5,103.2,generated
+2026-04,Nordics,Separators,102.0,0.0,102.5,102.2,generated
+2026-04,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.5,generated
+2026-04,Rest of Europe,Separators,102.0,0.0,102.5,102.1,generated
+2026-04,United States,Dosing pumps,112.0,12.0,103.5,109.2,generated (surcharge demo-env)
+2026-04,United States,Separators,100.0,0.0,101.0,101.6,generated
+2026-04,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.1,generated
+2026-04,Southeast Asia,Separators,102.0,0.0,102.0,101.4,generated
+2026-05,Nordics,Dosing pumps,102.0,0.0,102.5,102.7,generated
+2026-05,Nordics,Separators,102.0,0.0,102.5,102.1,generated
+2026-05,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.8,generated
+2026-05,Rest of Europe,Separators,102.0,0.0,102.5,102.3,generated
+2026-05,United States,Dosing pumps,112.0,12.0,103.5,108.9,generated (surcharge demo-env)
+2026-05,United States,Separators,100.0,0.0,101.0,101.8,generated
+2026-05,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.1,generated
+2026-05,Southeast Asia,Separators,102.0,0.0,102.0,101.2,generated
+2026-06,Nordics,Dosing pumps,102.0,0.0,102.5,102.8,generated
+2026-06,Nordics,Separators,102.0,0.0,102.5,102.6,generated
+2026-06,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.5,generated
+2026-06,Rest of Europe,Separators,102.0,0.0,102.5,102.4,generated
+2026-06,United States,Dosing pumps,112.0,12.0,103.5,109.2,generated (surcharge demo-env)
+2026-06,United States,Separators,100.0,0.0,101.0,101.6,generated
+2026-06,Southeast Asia,Dosing pumps,102.0,0.0,102.0,99.8,generated
+2026-06,Southeast Asia,Separators,102.0,0.0,102.0,101.0,generated
+2026-07,Nordics,Dosing pumps,102.0,0.0,102.5,103.4,generated
+2026-07,Nordics,Separators,102.0,0.0,102.5,101.8,generated
+2026-07,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.8,generated
+2026-07,Rest of Europe,Separators,102.0,0.0,102.5,102.4,generated
+2026-07,United States,Dosing pumps,112.0,12.0,103.5,109.0,generated (surcharge demo-env)
+2026-07,United States,Separators,100.0,0.0,101.0,101.8,generated
+2026-07,Southeast Asia,Dosing pumps,102.0,0.0,102.0,99.8,generated
+2026-07,Southeast Asia,Separators,102.0,0.0,102.0,101.8,generated
+2026-08,Nordics,Dosing pumps,102.0,0.0,102.5,102.9,generated
+2026-08,Nordics,Separators,102.0,0.0,102.5,102.4,generated
+2026-08,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.8,generated
+2026-08,Rest of Europe,Separators,102.0,0.0,102.5,103.1,generated
+2026-08,United States,Dosing pumps,112.0,12.0,103.5,110.0,generated (surcharge demo-env)
+2026-08,United States,Separators,100.0,0.0,101.0,101.1,generated
+2026-08,Southeast Asia,Dosing pumps,102.0,0.0,102.0,99.6,generated
+2026-08,Southeast Asia,Separators,102.0,0.0,102.0,101.3,generated
+2026-09,Nordics,Dosing pumps,102.0,0.0,102.5,104.2,generated
+2026-09,Nordics,Separators,102.0,0.0,102.5,102.9,generated
+2026-09,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.2,generated
+2026-09,Rest of Europe,Separators,102.0,0.0,102.5,103.0,generated
+2026-09,United States,Dosing pumps,112.0,12.0,103.5,109.2,generated (surcharge demo-env)
+2026-09,United States,Separators,100.0,0.0,101.0,101.9,generated
+2026-09,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.0,generated
+2026-09,Southeast Asia,Separators,102.0,0.0,102.0,100.7,generated
+2026-10,Nordics,Dosing pumps,102.0,0.0,102.5,103.7,generated
+2026-10,Nordics,Separators,102.0,0.0,102.5,102.1,generated
+2026-10,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.6,generated
+2026-10,Rest of Europe,Separators,102.0,0.0,102.5,101.9,generated
+2026-10,United States,Dosing pumps,112.0,12.0,103.5,109.8,generated (surcharge demo-env)
+2026-10,United States,Separators,100.0,0.0,101.0,101.2,generated
+2026-10,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.6,generated
+2026-10,Southeast Asia,Separators,102.0,0.0,102.0,100.9,generated
+2026-11,Nordics,Dosing pumps,102.0,0.0,102.5,103.8,generated
+2026-11,Nordics,Separators,102.0,0.0,102.5,102.5,generated
+2026-11,Rest of Europe,Dosing pumps,102.0,0.0,102.5,103.4,generated
+2026-11,Rest of Europe,Separators,102.0,0.0,102.5,102.8,generated
+2026-11,United States,Dosing pumps,112.0,12.0,103.5,110.0,generated (surcharge demo-env)
+2026-11,United States,Separators,100.0,0.0,101.0,101.4,generated
+2026-11,Southeast Asia,Dosing pumps,102.0,0.0,102.0,100.1,generated
+2026-11,Southeast Asia,Separators,102.0,0.0,102.0,100.3,generated

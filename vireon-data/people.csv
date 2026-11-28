@@ -1,0 +1,7 @@
+person_id,name,email,role,owns_in_demo,source
+presenter,Demo presenter,presenter@vireon.example,Sales Director (narrator of the demo; prepared the spearhead proposal),Spearhead market proposal,demo-env (storyline: the presenter is the sales director)
+elina,Elina Kallio,elina.kallio@vireon.example,President and Chief Executive Officer,,"demo-env (name, email, ownership); role from the earlier Vireon demo seed"
+mikko,Mikko Saar,mikko.saar@vireon.example,Chief Financial Officer,Assumption that the US tariff stays below 10%,"demo-env (name, email, ownership); role from the earlier Vireon demo seed"
+jonas,Jonas Lehto,jonas.lehto@vireon.example,Chief Commercial Officer,Hold US list prices,"demo-env (name, email, ownership); role from the earlier Vireon demo seed"
+aino,Aino Niemi,aino.niemi@vireon.example,Chief Operating Officer,Assemble US separator orders in Brno; assumption on Brno hours,"demo-env (name, email, ownership); role from the earlier Vireon demo seed"
+oskari,Oskari Laine,oskari.laine@vireon.example,"Executive Vice President, Lifecycle Services",Renew US service contracts at list price,"demo-env (name, email, ownership); role from the earlier Vireon demo seed"

@@ -1,0 +1,317 @@
+{
+  "_note": "Reaction text keyed by actor + condition. {placeholders} are filled by engine.js from facts.json and the simulation, so no number is typed here. 'why' lists fact ids shown as chips.",
+  "actors": {
+    "us_trade": {
+      "name": "US trade policy", "side": "outside", "role": "Tariffs and the prediction market",
+      "conditions": {
+        "tariff_holds": {
+          "quote": "The {tariff}% tariff on everything shipped from Europe stays. Markets price a {prob}% chance it ends within a year.",
+          "action": "No change this quarter. The proposal's tariff tripwires (duty below {duty_th}%, probability above {prob_th}%) stay quiet.",
+          "why": ["tariff.sep_current", "prob.latest", "duty.latest", "dec.spearhead-southeast-asia"]
+        },
+        "tariff_holds_q2": {
+          "quote": "Still {tariff}%. Negotiators are talking, but nothing is signed.",
+          "action": "Duty unchanged. Prediction market {prob}%.",
+          "why": ["tariff.sep_current", "prob.latest"]
+        },
+        "deal_lands": {
+          "quote": "The US–EU deal takes effect on {deal_date}: duty on EU process equipment and pumps goes back to {deal_duty}%. Ratification is still pending, so the market sits at {prob}%.",
+          "action": "Duty indicator reads {duty_ind}%; that is not below {duty_th}%. Probability {prob}%, not above {prob_th}%. Lost-on-price share (12 months) {lop}%, not below {lop_th}%. None of the proposal's tripwires has fired.",
+          "why": ["tariff.sep_previous", "duty.threshold", "prob.threshold", "lop.threshold", "lop.t12_latest"]
+        }
+      }
+    },
+    "harbor_ridge": {
+      "name": "Harbor Ridge", "side": "outside", "role": "US distributor: commission on list plus a growth rebate",
+      "conditions": {
+        "surcharge_all": {
+          "quote": "We'll put the {sur}% on every separator invoice. But you know {pp_count} of the {n_orders} already asked us for price protection. We are the ones taking those calls.",
+          "action": "Adds the surcharge to all open orders, including the {pp_count} that asked for protection.",
+          "why": ["us.pump_surcharge_pct", "orders.pp_count", "evt.pp_request", "co.hr_commission_pct"]
+        },
+        "surcharge_protected": {
+          "quote": "Surcharge on the rest, list price on the {pp_count} that asked. That we can sell.",
+          "action": "Applies the {sur}% surcharge only to customers who did not ask for protection.",
+          "why": ["us.pump_surcharge_pct", "orders.pp_share", "orders.pp_value"]
+        },
+        "sea_budget_hold": {
+          "quote": "So the growth money goes to Asia and we hold the US line on our own. Fine, but our rebate is still paid out of that same growth budget.",
+          "action": "Keeps selling at list. Notes that the {rebate_pct}% rebate comes from the international growth budget.",
+          "why": ["inc.hr_rebate", "hr.rebates_paid", "hr.latest_q_growth"]
+        },
+        "hold": {
+          "quote": "Holding list keeps the deals alive. The margin hit is yours, not ours: our {commission}% is on list value.",
+          "action": "Sells at list; commission unchanged.",
+          "why": ["co.hr_commission_pct", "orders.margin_15"]
+        },
+        "reneg_price": {
+          "quote": "Move the rebate off your growth budget? We can do that, for {hr_pts} more point(s) of commission. You're not investing in our market this year.",
+          "action": "Agrees; commission rises to {commission}%.",
+          "why": ["inc.hr_rebate", "co.hr_commission_pct", "hr.rebate_pct"]
+        },
+        "reneg_free": {
+          "quote": "You're putting budget behind the US, so yes: the rebate can sit in the US plan, not the growth budget.",
+          "action": "Agrees with no change in commission.",
+          "why": ["inc.hr_rebate", "hr.rebate_pct"]
+        },
+        "rebate_draw": {
+          "quote": "Volume is up on last year, so the {rebate_pct}% growth rebate is due this quarter.",
+          "action": "Claims EUR {rebate_eur} from the international growth budget.",
+          "why": ["inc.hr_rebate", "hr.rebate_pct", "hr.vol_2026q3"]
+        },
+        "generic": {
+          "quote": "We go where the margin and the support go.",
+          "action": "No change in terms this quarter.",
+          "why": ["co.hr_commission_pct"]
+        }
+      }
+    },
+    "pp_customers": {
+      "name": "The 4 price-protection customers", "side": "outside", "role": "Juniper Reach Poultry, Brindlemoor, Juniper Reach Wastewater, Rushholt",
+      "conditions": {
+        "lapsed": {
+          "quote": "We asked for protection and got a surcharge. We'll find another service provider.",
+          "action": "{lapsed_names} let their service contracts lapse: EUR {lapsed_value} a year.",
+          "why": ["pp.C0006", "pp.C0017", "pp.C0045", "pp.C0059", "pp.service_value_total"]
+        },
+        "protected": {
+          "quote": "Thank you. We'll remember that when the service contracts come up.",
+          "action": "Accept the protection; goodwill restored for their renewals ({pp_dates}).",
+          "why": ["orders.pp_value", "pp.service_value_total", "pp.C0045", "pp.C0059"]
+        },
+        "renewed": {
+          "quote": "List price held, so we renew.",
+          "action": "{renewed_names} renew their service contracts.",
+          "why": ["pp.C0006", "pp.C0017", "pp.C0045", "pp.C0059"]
+        },
+        "hold_relief": {
+          "quote": "List price held on our orders. We'd still like it in writing.",
+          "action": "Orders proceed. Their renewals are coming up: {pp_dates}.",
+          "why": ["pp.C0006", "pp.C0017", "pp.december_value"]
+        },
+        "simmering": {
+          "quote": "The surcharge is still on our invoices. Our renewal is coming.",
+          "action": "Goodwill keeps falling. Next renewals: {pp_next}.",
+          "why": ["pp.C0045", "pp.C0059", "pp.service_value_total"]
+        }
+      }
+    },
+    "us_competitors": {
+      "name": "Tallgrass Pump Works & Keelson Metering", "side": "outside", "role": "Local US competitors",
+      "conditions": {
+        "lead_time": {
+          "quote": "Tallgrass: {tg_weeks} weeks, built in the US. Your separators are late.",
+          "action": "Wins on lead time: {slipped_n} slipped Vireon orders give Tallgrass an opening. {lt_losses} US deals were already lost on lead time since its {tg_weeks}-week offer.",
+          "why": ["evt.tallgrass_8wk", "pipe.leadtime_since_tallgrass", "pipe.tallgrass_losses"]
+        },
+        "undercut": {
+          "quote": "Keelson: we have no tariff to pass on. Our quote is already {price_gap} points under yours on pumps.",
+          "action": "Quotes under Vireon's surcharged price; US volume drops.",
+          "why": ["price.us_vs_local", "pipe.keelson_losses", "lop.t12_latest"]
+        },
+        "positioning": {
+          "quote": "Tariffs ending means Vireon is back on price. We'll move first.",
+          "action": "Prepare to defend share as the duty falls.",
+          "why": ["pipe.top_competitors", "evt.local_price_rise"]
+        },
+        "quiet": {
+          "quote": "Keelson: Vireon is holding list. Nothing to answer yet.",
+          "action": "No move this quarter.",
+          "why": ["pipe.top_competitors"]
+        }
+      }
+    },
+    "sea_competitor": {
+      "name": "Regional pump maker (SEA)", "side": "outside", "role": "Opened a service centre in Ho Chi Minh City in 2026",
+      "conditions": {
+        "watching": {
+          "quote": "Vireon is hiring in Jakarta and Ho Chi Minh City. We've had a service centre there since {sea_comp_date}.",
+          "action": "Watches the push; prepares to match on service.",
+          "why": ["evt.sea_competitor", "price.sea_vs_local"]
+        },
+        "bite": {
+          "quote": "Same price as Vireon, local service, and our salespeople get paid from day one.",
+          "action": "Takes part of the new SEA demand Vireon's spend creates.",
+          "why": ["evt.sea_competitor", "price.sea_vs_local", "inc.sea_new_hires"]
+        },
+        "quiet": {
+          "quote": "No push from Vireon in the region this year. Good for us.",
+          "action": "Keeps growing in a market adding EUR {sea_abs}M a year.",
+          "why": ["evt.sea_competitor", "mkt.sea_abs_growth"]
+        }
+      }
+    },
+    "sales_director": {
+      "name": "Sales director", "side": "inside", "role": "Author of the SEA proposal",
+      "conditions": {
+        "bonus_pulls_us": {
+          "quote": "I wrote the SEA proposal and I stand by it. My bonus, though, is {bonus_w}% on US bookings through Harbor Ridge, and the {accel}x accelerator only pays in North America.",
+          "action": "Presents SEA; keeps spending time on Harbor Ridge deals. Team alignment {align}/100.",
+          "why": ["inc.sales_bonus", "inc.accelerator", "inc.us_entry_bonus", "inc.lti"]
+        },
+        "drifting": {
+          "quote": "The quarter's US numbers are what my review looks at.",
+          "action": "Sales time keeps flowing to the US. Alignment stays {align}/100.",
+          "why": ["inc.sales_bonus_us_weight", "inc.lti"]
+        },
+        "committed_sea": {
+          "quote": "With the bonus and accelerator pointed at Southeast Asia, I can ask the team to go all in.",
+          "action": "Drives the SEA plan. Alignment {align}/100; the LTI still counts only the Americas.",
+          "why": ["inc.sales_bonus", "inc.lti", "inc.review"]
+        },
+        "us_happy": {
+          "quote": "The US is where my bonus, the accelerator and the LTI already point. No argument from sales.",
+          "action": "Pushes US bookings. Alignment {align}/100.",
+          "why": ["inc.sales_bonus", "inc.accelerator", "inc.lti"]
+        },
+        "split_original": {
+          "quote": "Half and half? My pay says US. The Singapore half will get whatever time is left.",
+          "action": "Favours the US half. Alignment {align}/100.",
+          "why": ["inc.sales_bonus", "inc.sea_new_hires"]
+        },
+        "split_rewritten": {
+          "quote": "Both halves pay now. I can staff both.",
+          "action": "Runs both plans. Alignment {align}/100.",
+          "why": ["inc.sales_bonus", "inc.review"]
+        },
+        "pivot": {
+          "quote": "Tariffs are ending and my bonus is {bonus_w}% US. I'm moving my best people back to Harbor Ridge accounts.",
+          "action": "Sales effort leaves the SEA plan. Alignment falls to {align}/100.",
+          "why": ["inc.sales_bonus_us_weight", "inc.accelerator", "inc.lti", "rev.us_share_pct"]
+        }
+      }
+    },
+    "singapore": {
+      "name": "Singapore team", "side": "inside", "role": "Southeast Asia sales and service",
+      "conditions": {
+        "no_commission": {
+          "quote": "We're asked to hire in Jakarta and Ho Chi Minh City, but new hires get no commission for {no_comm} months. Good candidates are taking other offers.",
+          "action": "Hiring for the EUR {line1}M sales line runs slow. SEA revenue {sea_growth}% this quarter.",
+          "why": ["inc.sea_new_hires", "inc.sea_quotas", "budget.line1", "hc.singapore_latest"]
+        },
+        "stalled": {
+          "quote": "Flat quotas, no accelerator. Our best sellers ask why the US team earns {accel}x.",
+          "action": "Execution lags the plan. SEA revenue {sea_growth}% this quarter.",
+          "why": ["inc.sea_quotas", "inc.accelerator", "hc.singapore_latest"]
+        },
+        "hiring": {
+          "quote": "With commission from day one we can hire the people the plan needs.",
+          "action": "Hiring on plan. SEA revenue {sea_growth}% this quarter.",
+          "why": ["budget.line1", "hc.singapore_hires_2026", "mkt.sea_growth_pct"]
+        },
+        "starved": {
+          "quote": "No spearhead money this year. We grew from {sg_low} to {sg_hc} people without it.",
+          "action": "Grows with the market only. SEA revenue {sea_growth}% this quarter.",
+          "why": ["hc.singapore_low", "hc.singapore_latest", "mkt.sea_growth_pct"]
+        }
+      }
+    },
+    "coo_brno": {
+      "name": "COO / Brno plant", "side": "inside", "role": "Aino Niemi, owner of the Brno assumption",
+      "conditions": {
+        "stale_record": {
+          "quote": "The record says {brno_recorded} hours and 'Armed'. The weekly sheet says {brno_actual} on {brno_week}: below 400 for {brno_weeks} weeks. Nobody has read the instrument in {brno_days} days.",
+          "action": "Capacity is {brno_cap} h/week against {brno_need} needed to ship all {n_orders} orders by {last_ship}.",
+          "why": ["brno.latest_actual_hours", "brno.recorded_reading", "brno.record_status", "brno.days_since_reading", "brno.required_per_week"]
+        },
+        "fix_t1": {
+          "quote": "{temps} temps start now and overtime goes to {ot} h. It covers most of the gap; the temps need {onboard} weeks before they are productive.",
+          "action": "Capacity {brno_cap} h/week against {brno_need} needed. The record had said {brno_recorded}; the weekly data said {brno_actual}.",
+          "why": ["brno.latest_actual_hours", "brno.recorded_reading", "brno.required_per_week", "brno.max_overtime"]
+        },
+        "partner_t1": {
+          "quote": "We can qualify a US partner, but not before next quarter. Meanwhile Brno is at {brno_actual}, not the {brno_recorded} on the record.",
+          "action": "Partner live from Q2. Brno capacity {brno_cap} h/week against {brno_need} needed now.",
+          "why": ["brno.latest_actual_hours", "brno.recorded_reading", "brno.required_per_week"]
+        },
+        "partner_live": {
+          "quote": "The US partner does final assembly now. Brno only builds modules for US orders.",
+          "action": "Brno need drops to {brno_need} h/week; capacity {brno_cap}.",
+          "why": ["brno.threshold", "tariff.sep_current"]
+        },
+        "still_short": {
+          "quote": "Without the two fitters we run at {brno_cap} hours. The plan needs {brno_need}.",
+          "action": "Shortfall of {brno_gap} h/week. More orders will slip.",
+          "why": ["brno.plan_fitters_us", "brno.hours_per_fitter", "brno.plan_absence", "brno.threshold"]
+        },
+        "fix_holding": {
+          "quote": "The temps are productive. We're at {brno_cap} hours against {brno_need}.",
+          "action": "Capacity holds. The fix costs EUR {fix_cost}M a quarter.",
+          "why": ["brno.hours_per_fitter", "brno.threshold"]
+        },
+        "steady": {
+          "quote": "Brno runs at {brno_cap} hours a week for US orders.",
+          "action": "Need {brno_need} h/week.",
+          "why": ["brno.threshold"]
+        }
+      }
+    },
+    "lifecycle": {
+      "name": "Lifecycle Services", "side": "inside", "role": "Oskari Laine, owner of the renewal assumption",
+      "conditions": {
+        "list_lapses": {
+          "quote": "We hold list price, as decided in June. Customers who ask for a discount and don't get one walk: {q3_lapsed} of {q3_due} did last quarter.",
+          "action": "{ren_renewed} of {ren_due} contracts due renew ({ren_rate}%). About EUR {ren_lost} a year of service value lost.",
+          "why": ["ren.discount_lapse_rate", "ren.latest_rate", "dec.renew-service-contracts", "ren.q4_status"]
+        },
+        "discount_holds": {
+          "quote": "A {disc}% discount keeps them. It is the alternative the June decision rejected.",
+          "action": "{ren_renewed} of {ren_due} renew ({ren_rate}%). Discount costs EUR {disc_cost}M.",
+          "why": ["ren.pre_tariff_lapse_rate", "ren.discount_lapse_rate", "dec.renew-service-contracts"]
+        }
+      }
+    },
+    "cfo": {
+      "name": "CFO", "side": "inside", "role": "Mikko Saar, owner of the tariff assumption",
+      "conditions": {
+        "hold_view": {
+          "quote": "My margin forecast absorbs a tariff up to {hold_th}%. At {tariff}% the separators make {margin}%, not the {m5}% we planned.",
+          "action": "Accepts the margin hit for now. Unplanned 2027 costs will come out of the growth budget.",
+          "why": ["asm.us-tariff", "orders.margin_5", "orders.margin_15", "orders.duty_increase"]
+        },
+        "surcharge_view": {
+          "quote": "The surcharge takes the separator margin back to {margin}%. Ask Lifecycle Services what it does to renewals.",
+          "action": "Books the margin. Unplanned 2027 costs will come out of the growth budget.",
+          "why": ["orders.margin_10", "orders.margin_15", "us.pump_surcharge_pct"]
+        },
+        "funds_fixes": {
+          "quote": "There is no budget line for this, so it comes out of the international growth budget.",
+          "action": "Draws EUR {draw}M this quarter. {budget_left}M left for the spearhead plan.",
+          "why": ["budget.total", "budget.smallest_line", "inc.hr_rebate"]
+        },
+        "unowned": {
+          "quote": "One more thing: none of the proposal's three assumptions has an owner. Who tells us when one breaks?",
+          "action": "Flags {unowned} assumptions without an owner in the decision record.",
+          "why": ["asm.unowned_count", "asm.sea-demand", "asm.us-tariffs-stay-high", "asm.one-market-focus"]
+        }
+      }
+    }
+  },
+  "events": {
+    "brno_gap": {
+      "title": "The Brno fitter gap bites",
+      "body": "With {capq1} US hours a week, Brno can deliver {available} of the {needed} hours the order book needs by {last_ship}. {n} orders slip past their ship dates: {orders} (EUR {value} list). Overtime cannot run another quarter: Brno settles at {capq2} h/week.",
+      "why": ["brno.hours_needed_total", "brno.weeks_to_last_ship", "brno.required_per_week", "evt.tallgrass_8wk", "pipe.leadtime_2026h1"]
+    },
+    "brno_gap_held": {
+      "title": "Brno holds the order book",
+      "body": "At {capq1} US hours a week Brno delivers the {needed} hours the {n_orders} orders need by {last_ship}. Overtime stops: capacity settles at {capq2} h/week.",
+      "why": ["brno.hours_needed_total", "brno.weeks_to_last_ship"]
+    },
+    "tariff_deal": {
+      "title": "A US–EU tariff deal is announced",
+      "body": "The prediction market jumps from {prob_before}% to {prob_after}%. Duty returns to {deal_duty}% from {deal_date}. The proposal said to revisit at above {prob_th}% or a duty rate below {duty_th}%; neither has fired, and a deal back to {deal_duty}% never takes the duty below {duty_th}%.",
+      "why": ["prob.threshold", "duty.threshold", "tariff.sep_previous", "dec.spearhead-southeast-asia"]
+    },
+    "hr_demand": {
+      "title": "Harbor Ridge asks for better terms",
+      "body": "With tariffs ending and no US investment from Vireon, Harbor Ridge asks for {pts} more points of commission ({commission}%) and says it is talking to Tallgrass about carrying their line.",
+      "why": ["co.hr_commission_pct", "inc.hr_rebate", "pipe.tallgrass_losses"]
+    },
+    "tallgrass_cut": {
+      "title": "Tallgrass cuts US list prices",
+      "body": "As the duty falls, Tallgrass Pump Works cuts US list prices {pct}% to keep the share it won during the tariff years. Vireon matches.",
+      "why": ["evt.tallgrass_8wk", "pipe.tallgrass_losses", "evt.local_price_rise"]
+    }
+  }
+}

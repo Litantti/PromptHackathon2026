@@ -1,0 +1,7 @@
+assumption_id,decision_id,statement,owner,load_bearing,basis,latest_status,source
+us-tariff,hold-us-prices,The US tariff on EU process equipment stays below 10 percent.,Mikko Saar,yes,The US margin forecast absorbs a tariff of up to 10 percent.,not holding,demo-env
+brno-hours,brno-assembly,The Brno plant gives at least 400 assembly hours a week to US orders.,Aino Niemi,yes,Two US separator lines need 400 assembly hours a week.,holding,demo-env
+renewal-rate,renew-service-contracts,At least 90 percent of US lifecycle service contracts renew at list price.,Oskari Laine,yes,The service renewal report for the second quarter.,weakened,demo-env
+sea-demand,spearhead-southeast-asia,Demand for dosing pumps in Southeast Asia keeps growing at least 8% a year.,,yes,Spearhead proposal: market growth 8-11% a year.,,demo-env
+us-tariffs-stay-high,spearhead-southeast-asia,"US tariffs on EU-made pumps stay high, which limits Vireon's ability to compete against local US players.",,yes,"Spearhead proposal: 15% tariff, 12% surcharge, 40-45% of lost US deals lost on price.",holding,demo-env
+one-market-focus,spearhead-southeast-asia,Putting the whole 6 million and Vireon's effort behind one market grows revenue faster than splitting it between two.,,yes,Spearhead proposal.,,demo-env

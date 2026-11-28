@@ -1,0 +1,431 @@
+deal_id,customer_id,customer_name,segment,state,product_line,value_eur_list,opened_on,closed_on,outcome,loss_reason,competitor,source
+HR-2024-0001,C0107,Elderholt Dairy Cooperative,Food processor,WI,Process pumps,230000,2024-06-22,2024-12-01,won,,,generated
+HR-2024-0002,C0075,Dellholt Water Authority,Water utility,FL,Process pumps,136000,2024-07-22,2024-12-02,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2024-0003,C0025,Dellholt Regional Water Utility,Water utility,OH,Separators,455000,2024-07-17,2024-12-03,won,,,generated
+HR-2024-0004,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Process pumps,143000,2024-05-09,2024-12-04,won,,,generated
+HR-2024-0005,C0041,Calderwick Poultry Processing,Food processor,WA,Separators,396000,2024-05-04,2024-12-05,won,,,generated
+HR-2024-0006,C0109,Juniper Reach Water Authority,Water utility,MN,Dosing pumps,34000,2024-03-13,2024-12-06,won,,,generated
+HR-2024-0007,C0010,Bramblemere Beverage Company,Food processor,GA,Process pumps,192000,2024-04-27,2024-12-06,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2024-0008,C0085,Saltmere Reach Produce Packers,Food processor,MO,Separators,380000,2024-09-08,2024-12-09,lost,Price,Cobalt Creek Process,generated
+HR-2024-0009,C0057,Quillstead Wastewater Commission,Water utility,CA,Process pumps,76000,2024-05-17,2024-12-11,lost,No decision or project cancelled,,generated
+HR-2024-0010,C0110,Bramblemere Poultry Processing,Food processor,IA,Separators,525000,2024-08-18,2024-12-14,won,,,generated
+HR-2024-0011,C0029,Garnetholt Municipal Water District,Water utility,WA,Dosing pumps,45000,2024-07-10,2024-12-15,won,,,generated
+HR-2024-0012,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Dosing pumps,35000,2024-04-12,2024-12-15,lost,No decision or project cancelled,,generated
+HR-2024-0013,C0098,Mossmere Foods Inc.,Food processor,WA,Dosing pumps,54000,2024-06-22,2024-12-19,won,,,generated
+HR-2024-0014,C0085,Saltmere Reach Produce Packers,Food processor,MO,Process pumps,179000,2024-08-07,2024-12-24,lost,No decision or project cancelled,,generated
+HR-2024-0015,C0085,Saltmere Reach Produce Packers,Food processor,MO,Separators,636000,2024-06-22,2024-12-27,won,,,generated
+HR-2024-0016,C0017,Rushholt Produce Packers,Food processor,OH,Dosing pumps,29000,2024-09-22,2024-12-27,won,,,generated
+HR-2024-0017,C0049,Hazelwick Foods Inc.,Food processor,CA,Dosing pumps,33000,2024-08-20,2024-12-29,lost,No decision or project cancelled,,generated
+HR-2024-0018,C0072,Larchmere Foods Inc.,Food processor,PA,Dosing pumps,38000,2024-10-29,2024-12-31,won,,,generated
+HR-2024-0019,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,209000,2024-08-18,2024-12-31,lost,Technical fit,,generated
+HR-2025-0020,C0056,Brindlemoor Beverage Company,Food processor,WA,Separators,655000,2024-11-05,2025-01-05,won,,,generated
+HR-2025-0021,C0082,Kestrelmere Beverage Company,Food processor,GA,Dosing pumps,183000,2024-04-28,2025-01-05,won,,,generated
+HR-2025-0022,C0016,Fenmoor Water Authority,Water utility,TX,Separators,583000,2024-08-13,2025-01-05,lost,No decision or project cancelled,,generated
+HR-2025-0023,C0092,Frostmere Wastewater Commission,Water utility,NY,Process pumps,213000,2024-07-29,2025-01-06,won,,,generated
+HR-2025-0024,C0005,Ulvermoor Dairy Cooperative,Food processor,FL,Dosing pumps,56000,2024-11-06,2025-01-08,lost,Price,Keelson Metering,generated
+HR-2025-0025,C0064,Vespermoor Dairy Cooperative,Food processor,IA,Dosing pumps,169000,2024-07-04,2025-01-11,won,,,generated
+HR-2025-0026,C0078,Tansywick Wastewater Commission,Water utility,WI,Dosing pumps,54000,2024-08-20,2025-01-11,won,,,generated
+HR-2025-0027,C0032,Kestrelmere Foods Inc.,Food processor,CA,Dosing pumps,60000,2024-09-06,2025-01-15,won,,,generated
+HR-2025-0028,C0072,Larchmere Foods Inc.,Food processor,PA,Dosing pumps,108000,2024-09-28,2025-01-15,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0029,C0064,Vespermoor Dairy Cooperative,Food processor,IA,Dosing pumps,104000,2024-06-30,2025-01-18,won,,,generated
+HR-2025-0030,C0025,Dellholt Regional Water Utility,Water utility,OH,Dosing pumps,28000,2024-12-15,2025-01-19,won,,,generated
+HR-2025-0031,C0081,Umbermere Regional Water Utility,Water utility,CA,Dosing pumps,66000,2024-04-30,2025-01-19,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0032,C0049,Hazelwick Foods Inc.,Food processor,CA,Dosing pumps,31000,2024-09-27,2025-01-22,won,,,generated
+HR-2025-0033,C0015,Yarrowmere Regional Water Utility,Water utility,MO,Dosing pumps,48000,2024-10-16,2025-01-23,lost,Lead time,Keelson Metering,generated
+HR-2025-0034,C0091,Calderwick Municipal Water District,Water utility,MO,Dosing pumps,186000,2024-06-11,2025-01-25,lost,Lead time,Keelson Metering,generated
+HR-2025-0035,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,30000,2024-09-07,2025-01-28,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0036,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Dosing pumps,207000,2024-07-14,2025-01-29,won,,,generated
+HR-2025-0037,C0045,Juniper Reach Poultry Processing,Food processor,MO,Dosing pumps,63000,2024-09-11,2025-02-02,lost,Lead time,Keelson Metering,generated
+HR-2025-0038,C0105,Ulvermoor Produce Packers,Food processor,IA,Separators,472000,2024-06-10,2025-02-03,won,,,generated
+HR-2025-0039,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,164000,2024-05-26,2025-02-06,won,,,generated
+HR-2025-0040,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Dosing pumps,49000,2024-06-20,2025-02-06,lost,No decision or project cancelled,,generated
+HR-2025-0041,C0019,Osierwick Dairy Cooperative,Food processor,FL,Dosing pumps,53000,2024-10-13,2025-02-09,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0042,C0105,Ulvermoor Produce Packers,Food processor,IA,Dosing pumps,58000,2024-06-03,2025-02-11,won,,,generated
+HR-2025-0043,C0050,Hazelwick Poultry Processing,Food processor,MO,Dosing pumps,77000,2024-07-05,2025-02-12,won,,,generated
+HR-2025-0044,C0024,Thistlewick Regional Water Utility,Water utility,NY,Dosing pumps,44000,2024-11-09,2025-02-13,won,,,generated
+HR-2025-0045,C0054,Hollinwick Produce Packers,Food processor,MI,Process pumps,262000,2024-07-10,2025-02-15,won,,,generated
+HR-2025-0046,C0070,Duskwater Regional Water Utility,Water utility,TX,Dosing pumps,171000,2024-08-03,2025-02-16,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0047,C0044,Gorseby Foods Inc.,Food processor,MI,Dosing pumps,25000,2024-12-17,2025-02-17,won,,,generated
+HR-2025-0048,C0029,Garnetholt Municipal Water District,Water utility,WA,Dosing pumps,57000,2024-07-06,2025-02-17,lost,No decision or project cancelled,,generated
+HR-2025-0049,C0100,Tansywick Municipal Water District,Water utility,NY,Dosing pumps,32000,2024-11-12,2025-02-19,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0050,C0044,Gorseby Foods Inc.,Food processor,MI,Separators,396000,2025-01-19,2025-02-21,won,,,generated
+HR-2025-0051,C0048,Mossmere Water Authority,Water utility,TX,Process pumps,168000,2024-12-18,2025-02-22,won,,,generated
+HR-2025-0052,C0092,Frostmere Wastewater Commission,Water utility,NY,Dosing pumps,56000,2024-05-28,2025-02-22,won,,,generated
+HR-2025-0053,C0031,Umbermere Beverage Company,Food processor,IL,Dosing pumps,157000,2024-06-21,2025-02-23,lost,Lead time,Tallgrass Pump Works,generated
+HR-2025-0054,C0046,Varrowby Dairy Cooperative,Food processor,IN,Dosing pumps,70000,2025-01-26,2025-02-26,lost,No decision or project cancelled,,generated
+HR-2025-0055,C0056,Brindlemoor Beverage Company,Food processor,WA,Dosing pumps,87000,2024-07-05,2025-03-06,won,,,generated
+HR-2025-0056,C0105,Ulvermoor Produce Packers,Food processor,IA,Process pumps,101000,2025-01-06,2025-03-06,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0057,C0102,Mistlewick Wastewater Commission,Water utility,IL,Dosing pumps,128000,2024-07-16,2025-03-07,won,,,generated
+HR-2025-0058,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Dosing pumps,65000,2024-12-05,2025-03-09,won,,,generated
+HR-2025-0059,C0066,Fenmoor Municipal Water District,Water utility,TX,Dosing pumps,107000,2025-01-19,2025-03-10,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0060,C0035,Marrowby Poultry Processing,Food processor,MI,Dosing pumps,164000,2024-08-30,2025-03-14,won,,,generated
+HR-2025-0061,C0072,Larchmere Foods Inc.,Food processor,PA,Separators,780000,2025-01-25,2025-03-14,lost,Lead time,Cobalt Creek Process,generated
+HR-2025-0062,C0098,Mossmere Foods Inc.,Food processor,WA,Dosing pumps,69000,2024-10-06,2025-03-18,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0063,C0047,Coldharrow Beverage Company,Food processor,TX,Dosing pumps,49000,2024-09-08,2025-03-19,won,,,generated
+HR-2025-0064,C0101,Rookmere Foods Inc.,Food processor,OH,Dosing pumps,77000,2025-02-05,2025-03-20,won,,,generated
+HR-2025-0065,C0027,Ashholt Beverage Company,Food processor,MN,Process pumps,225000,2024-08-16,2025-03-22,won,,,generated
+HR-2025-0066,C0094,Gorseby Municipal Water District,Water utility,WA,Dosing pumps,80000,2024-08-17,2025-03-22,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0067,C0050,Hazelwick Poultry Processing,Food processor,MO,Process pumps,88000,2024-12-30,2025-03-23,won,,,generated
+HR-2025-0068,C0110,Bramblemere Poultry Processing,Food processor,IA,Dosing pumps,94000,2024-09-22,2025-03-25,won,,,generated
+HR-2025-0069,C0105,Ulvermoor Produce Packers,Food processor,IA,Process pumps,242000,2024-09-27,2025-03-26,won,,,generated
+HR-2025-0070,C0038,Eskerholt Regional Water Utility,Water utility,CA,Dosing pumps,170000,2024-10-11,2025-03-26,lost,No decision or project cancelled,,generated
+HR-2025-0071,C0056,Brindlemoor Beverage Company,Food processor,WA,Dosing pumps,79000,2024-09-04,2025-03-29,won,,,generated
+HR-2025-0072,C0034,Orrinby Wastewater Commission,Water utility,MI,Process pumps,153000,2025-01-03,2025-03-30,lost,No decision or project cancelled,,generated
+HR-2025-0073,C0072,Larchmere Foods Inc.,Food processor,PA,Dosing pumps,41000,2024-08-22,2025-03-31,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0074,C0063,Fallowick Wastewater Commission,Water utility,OH,Dosing pumps,81000,2024-09-15,2025-03-31,lost,Technical fit,,generated
+HR-2025-0075,C0053,Whinholt Water Authority,Water utility,GA,Dosing pumps,42000,2024-11-03,2025-04-02,lost,No decision or project cancelled,,generated
+HR-2025-0076,C0057,Quillstead Wastewater Commission,Water utility,CA,Dosing pumps,75000,2024-10-10,2025-04-02,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0077,C0090,Lindenholt Poultry Processing,Food processor,GA,Dosing pumps,59000,2024-09-29,2025-04-04,won,,,generated
+HR-2025-0078,C0054,Hollinwick Produce Packers,Food processor,MI,Process pumps,158000,2025-01-05,2025-04-05,won,,,generated
+HR-2025-0079,C0082,Kestrelmere Beverage Company,Food processor,GA,Dosing pumps,94000,2024-07-14,2025-04-05,won,,,generated
+HR-2025-0080,C0022,Larchmere Beverage Company,Food processor,IL,Process pumps,217000,2024-10-14,2025-04-05,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0081,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,32000,2024-12-31,2025-04-10,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0082,C0053,Whinholt Water Authority,Water utility,GA,Dosing pumps,81000,2024-09-24,2025-04-12,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0083,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,133000,2024-09-04,2025-04-17,won,,,generated
+HR-2025-0084,C0015,Yarrowmere Regional Water Utility,Water utility,MO,Dosing pumps,91000,2025-03-19,2025-04-19,won,,,generated
+HR-2025-0085,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,97000,2024-11-15,2025-04-19,lost,Technical fit,,generated
+HR-2025-0086,C0024,Thistlewick Regional Water Utility,Water utility,NY,Process pumps,299000,2025-01-07,2025-04-20,won,,,generated
+HR-2025-0087,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Dosing pumps,86000,2024-11-01,2025-04-22,won,,,generated
+HR-2025-0088,C0050,Hazelwick Poultry Processing,Food processor,MO,Dosing pumps,58000,2025-02-06,2025-04-24,won,,,generated
+HR-2025-0089,C0009,Juniper Reach Regional Water Utility,Water utility,CO,Dosing pumps,108000,2025-02-05,2025-04-26,won,,,generated
+HR-2025-0090,C0061,Nettleby Water Authority,Water utility,WI,Process pumps,194000,2024-07-31,2025-04-27,won,,,generated
+HR-2025-0091,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,66000,2024-10-15,2025-04-28,lost,Technical fit,,generated
+HR-2025-0092,C0081,Umbermere Regional Water Utility,Water utility,CA,Process pumps,78000,2025-03-28,2025-04-29,won,,,generated
+HR-2025-0093,C0021,Pennantholt Foods Inc.,Food processor,NC,Process pumps,200000,2024-08-03,2025-04-29,won,,,generated
+HR-2025-0094,C0101,Rookmere Foods Inc.,Food processor,OH,Dosing pumps,135000,2024-10-03,2025-05-04,lost,Price,Keelson Metering,generated
+HR-2025-0095,C0104,Coldharrow Municipal Water District,Water utility,MO,Dosing pumps,37000,2024-09-09,2025-05-05,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0096,C0096,Varrowby Regional Water Utility,Water utility,FL,Separators,516000,2024-08-27,2025-05-06,won,,,generated
+HR-2025-0097,C0073,Kettlewick Wastewater Commission,Water utility,OH,Dosing pumps,51000,2025-01-26,2025-05-06,lost,No decision or project cancelled,,generated
+HR-2025-0098,C0034,Orrinby Wastewater Commission,Water utility,MI,Dosing pumps,48000,2025-01-27,2025-05-09,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0099,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,52000,2024-10-12,2025-05-13,won,,,generated
+HR-2025-0100,C0070,Duskwater Regional Water Utility,Water utility,TX,Dosing pumps,61000,2025-03-03,2025-05-16,won,,,generated
+HR-2025-0101,C0077,Ashholt Municipal Water District,Water utility,MI,Dosing pumps,68000,2025-02-05,2025-05-16,won,,,generated
+HR-2025-0102,C0035,Marrowby Poultry Processing,Food processor,MI,Separators,398000,2024-09-21,2025-05-18,won,,,generated
+HR-2025-0103,C0078,Tansywick Wastewater Commission,Water utility,WI,Dosing pumps,53000,2024-09-10,2025-05-19,won,,,generated
+HR-2025-0104,C0082,Kestrelmere Beverage Company,Food processor,GA,Dosing pumps,70000,2025-03-09,2025-05-19,won,,,generated
+HR-2025-0105,C0074,Thistlewick Foods Inc.,Food processor,OH,Dosing pumps,77000,2024-10-23,2025-05-20,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0106,C0108,Jessamine Bend Foods Inc.,Food processor,TX,Separators,466000,2025-03-15,2025-05-20,lost,Incumbent supplier relationship,Northgate Separation,generated
+HR-2025-0107,C0110,Bramblemere Poultry Processing,Food processor,IA,Process pumps,122000,2025-03-23,2025-05-21,lost,No decision or project cancelled,,generated
+HR-2025-0108,C0055,Inkwater Municipal Water District,Water utility,GA,Dosing pumps,65000,2024-10-09,2025-05-22,lost,No decision or project cancelled,,generated
+HR-2025-0109,C0012,Wrenmere Foods Inc.,Food processor,CO,Dosing pumps,79000,2025-01-30,2025-05-24,won,,,generated
+HR-2025-0110,C0071,Pennantholt Water Authority,Water utility,WA,Dosing pumps,37000,2024-10-08,2025-05-30,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0111,C0022,Larchmere Beverage Company,Food processor,IL,Dosing pumps,125000,2024-09-28,2025-06-01,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0112,C0005,Ulvermoor Dairy Cooperative,Food processor,FL,Separators,555000,2025-03-16,2025-06-02,lost,Price,Cobalt Creek Process,generated
+HR-2025-0113,C0057,Quillstead Wastewater Commission,Water utility,CA,Dosing pumps,57000,2025-05-03,2025-06-04,lost,No decision or project cancelled,,generated
+HR-2025-0114,C0028,Vespermoor Regional Water Utility,Water utility,TX,Separators,690000,2025-04-28,2025-06-07,won,,,generated
+HR-2025-0115,C0064,Vespermoor Dairy Cooperative,Food processor,IA,Process pumps,160000,2024-11-01,2025-06-08,won,,,generated
+HR-2025-0116,C0019,Osierwick Dairy Cooperative,Food processor,FL,Dosing pumps,88000,2024-11-28,2025-06-10,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0117,C0076,Inkwater Regional Water Utility,Water utility,NC,Dosing pumps,37000,2025-02-25,2025-06-12,won,,,generated
+HR-2025-0118,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Process pumps,152000,2024-12-10,2025-06-19,won,,,generated
+HR-2025-0119,C0023,Kettlewick Municipal Water District,Water utility,NC,Separators,683000,2025-02-14,2025-06-21,won,,,generated
+HR-2025-0120,C0021,Pennantholt Foods Inc.,Food processor,NC,Dosing pumps,151000,2025-03-08,2025-06-21,won,,,generated
+HR-2025-0121,C0023,Kettlewick Municipal Water District,Water utility,NC,Process pumps,152000,2024-11-06,2025-06-22,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0122,C0074,Thistlewick Foods Inc.,Food processor,OH,Dosing pumps,115000,2024-12-22,2025-06-23,won,,,generated
+HR-2025-0123,C0021,Pennantholt Foods Inc.,Food processor,NC,Process pumps,333000,2025-03-15,2025-06-25,won,,,generated
+HR-2025-0124,C0045,Juniper Reach Poultry Processing,Food processor,MO,Dosing pumps,137000,2024-10-27,2025-06-25,lost,No decision or project cancelled,,generated
+HR-2025-0125,C0024,Thistlewick Regional Water Utility,Water utility,NY,Dosing pumps,179000,2025-02-13,2025-06-27,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0126,C0046,Varrowby Dairy Cooperative,Food processor,IN,Dosing pumps,25000,2025-01-09,2025-06-30,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0127,C0049,Hazelwick Foods Inc.,Food processor,CA,Process pumps,71000,2024-11-19,2025-06-30,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0128,C0107,Elderholt Dairy Cooperative,Food processor,WI,Separators,417000,2024-12-28,2025-06-30,lost,Incumbent supplier relationship,Cobalt Creek Process,generated
+HR-2025-0129,C0005,Ulvermoor Dairy Cooperative,Food processor,FL,Process pumps,116000,2025-04-09,2025-07-02,won,,,generated
+HR-2025-0130,C0039,Palebrook Bend Wastewater Commission,Water utility,OH,Dosing pumps,103000,2025-02-21,2025-07-03,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0131,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,102000,2024-12-12,2025-07-04,won,,,generated
+HR-2025-0132,C0070,Duskwater Regional Water Utility,Water utility,TX,Dosing pumps,45000,2024-10-31,2025-07-07,lost,Technical fit,,generated
+HR-2025-0133,C0092,Frostmere Wastewater Commission,Water utility,NY,Process pumps,272000,2025-01-03,2025-07-08,won,,,generated
+HR-2025-0134,C0077,Ashholt Municipal Water District,Water utility,MI,Separators,682000,2025-03-28,2025-07-09,lost,Incumbent supplier relationship,Cobalt Creek Process,generated
+HR-2025-0135,C0077,Ashholt Municipal Water District,Water utility,MI,Process pumps,60000,2025-01-31,2025-07-11,lost,Technical fit,,generated
+HR-2025-0136,C0023,Kettlewick Municipal Water District,Water utility,NC,Separators,672000,2025-06-08,2025-07-13,won,,,generated
+HR-2025-0137,C0038,Eskerholt Regional Water Utility,Water utility,CA,Process pumps,187000,2025-02-27,2025-07-14,won,,,generated
+HR-2025-0138,C0004,Coldharrow Foods Inc.,Food processor,CA,Dosing pumps,96000,2024-11-03,2025-07-19,won,,,generated
+HR-2025-0139,C0041,Calderwick Poultry Processing,Food processor,WA,Dosing pumps,221000,2025-06-01,2025-07-19,lost,Technical fit,,generated
+HR-2025-0140,C0102,Mistlewick Wastewater Commission,Water utility,IL,Dosing pumps,49000,2024-10-26,2025-07-23,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0141,C0110,Bramblemere Poultry Processing,Food processor,IA,Dosing pumps,45000,2025-03-01,2025-07-24,lost,No decision or project cancelled,,generated
+HR-2025-0142,C0054,Hollinwick Produce Packers,Food processor,MI,Dosing pumps,38000,2025-06-14,2025-07-25,won,,,generated
+HR-2025-0143,C0060,Bramblemere Dairy Cooperative,Food processor,NC,Process pumps,256000,2024-12-02,2025-07-26,lost,Price,Keelson Metering,generated
+HR-2025-0144,C0105,Ulvermoor Produce Packers,Food processor,IA,Dosing pumps,105000,2025-02-08,2025-07-27,won,,,generated
+HR-2025-0145,C0046,Varrowby Dairy Cooperative,Food processor,IN,Dosing pumps,61000,2025-03-29,2025-07-28,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0146,C0055,Inkwater Municipal Water District,Water utility,GA,Dosing pumps,58000,2024-11-23,2025-08-01,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0147,C0031,Umbermere Beverage Company,Food processor,IL,Dosing pumps,27000,2025-05-31,2025-08-05,won,,,generated
+HR-2025-0148,C0107,Elderholt Dairy Cooperative,Food processor,WI,Dosing pumps,99000,2024-11-30,2025-08-07,lost,Price,Keelson Metering,generated
+HR-2025-0149,C0108,Jessamine Bend Foods Inc.,Food processor,TX,Process pumps,301000,2025-03-31,2025-08-08,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0150,C0037,Marrowby Municipal Water District,Water utility,PA,Dosing pumps,140000,2024-12-31,2025-08-11,won,,,generated
+HR-2025-0151,C0074,Thistlewick Foods Inc.,Food processor,OH,Dosing pumps,33000,2024-11-18,2025-08-13,won,,,generated
+HR-2025-0152,C0045,Juniper Reach Poultry Processing,Food processor,MO,Process pumps,223000,2025-02-26,2025-08-14,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0153,C0007,Elderholt Wastewater Commission,Water utility,MN,Dosing pumps,155000,2025-03-16,2025-08-15,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0154,C0007,Elderholt Wastewater Commission,Water utility,MN,Dosing pumps,74000,2024-12-16,2025-08-16,won,,,generated
+HR-2025-0155,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,38000,2025-01-22,2025-08-25,won,,,generated
+HR-2025-0156,C0102,Mistlewick Wastewater Commission,Water utility,IL,Dosing pumps,61000,2024-12-01,2025-08-25,won,,,generated
+HR-2025-0157,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,33000,2025-06-08,2025-08-27,lost,Technical fit,,generated
+HR-2025-0158,C0007,Elderholt Wastewater Commission,Water utility,MN,Dosing pumps,232000,2025-05-12,2025-08-28,lost,Price,Keelson Metering,generated
+HR-2025-0159,C0047,Coldharrow Beverage Company,Food processor,TX,Process pumps,295000,2025-06-05,2025-08-28,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0160,C0036,Pellmoor Poultry Processing,Food processor,WA,Dosing pumps,53000,2025-03-22,2025-08-30,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0161,C0037,Marrowby Municipal Water District,Water utility,PA,Separators,601000,2025-05-04,2025-08-30,lost,No decision or project cancelled,,generated
+HR-2025-0162,C0107,Elderholt Dairy Cooperative,Food processor,WI,Process pumps,152000,2025-07-19,2025-08-31,won,,,generated
+HR-2025-0163,C0043,Netherholt Foods Inc.,Food processor,OH,Dosing pumps,91000,2025-07-07,2025-09-01,won,,,generated
+HR-2025-0164,C0048,Mossmere Water Authority,Water utility,TX,Process pumps,176000,2025-03-03,2025-09-06,won,,,generated
+HR-2025-0165,C0014,Sedgewick Reach Produce Packers,Food processor,IA,Dosing pumps,170000,2025-04-05,2025-09-06,lost,Lead time,Keelson Metering,generated
+HR-2025-0166,C0055,Inkwater Municipal Water District,Water utility,GA,Dosing pumps,400000,2024-12-25,2025-09-07,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0167,C0033,Gorseby Water Authority,Water utility,PA,Dosing pumps,181000,2025-04-18,2025-09-10,lost,Price,Keelson Metering,generated
+HR-2025-0168,C0104,Coldharrow Municipal Water District,Water utility,MO,Process pumps,244000,2025-07-25,2025-09-10,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0169,C0077,Ashholt Municipal Water District,Water utility,MI,Dosing pumps,110000,2025-03-05,2025-09-12,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0170,C0022,Larchmere Beverage Company,Food processor,IL,Process pumps,230000,2025-07-24,2025-09-12,lost,No decision or project cancelled,,generated
+HR-2025-0171,C0022,Larchmere Beverage Company,Food processor,IL,Dosing pumps,47000,2025-07-14,2025-09-14,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0172,C0015,Yarrowmere Regional Water Utility,Water utility,MO,Dosing pumps,83000,2025-08-07,2025-09-16,won,,,generated
+HR-2025-0173,C0004,Coldharrow Foods Inc.,Food processor,CA,Process pumps,125000,2025-01-08,2025-09-16,won,,,generated
+HR-2025-0174,C0071,Pennantholt Water Authority,Water utility,WA,Dosing pumps,100000,2025-07-13,2025-09-16,won,,,generated
+HR-2025-0175,C0061,Nettleby Water Authority,Water utility,WI,Dosing pumps,120000,2025-08-02,2025-09-21,won,,,generated
+HR-2025-0176,C0110,Bramblemere Poultry Processing,Food processor,IA,Separators,647000,2025-04-07,2025-09-21,won,,,generated
+HR-2025-0177,C0090,Lindenholt Poultry Processing,Food processor,GA,Separators,548000,2025-06-03,2025-09-22,lost,Incumbent supplier relationship,Northgate Separation,generated
+HR-2025-0178,C0034,Orrinby Wastewater Commission,Water utility,MI,Dosing pumps,130000,2025-01-26,2025-09-23,lost,Lead time,Keelson Metering,generated
+HR-2025-0179,C0089,Palebrook Bend Dairy Cooperative,Food processor,IL,Separators,594000,2025-02-05,2025-09-24,lost,Lead time,Northgate Separation,generated
+HR-2025-0180,C0035,Marrowby Poultry Processing,Food processor,MI,Separators,643000,2025-06-30,2025-09-29,won,,,generated
+HR-2025-0181,C0086,Mossmere Municipal Water District,Water utility,IA,Dosing pumps,80000,2025-05-25,2025-09-30,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0182,C0103,Whinholt Wastewater Commission,Water utility,CO,Process pumps,113000,2025-02-06,2025-10-03,won,,,generated
+HR-2025-0183,C0039,Palebrook Bend Wastewater Commission,Water utility,OH,Dosing pumps,39000,2025-03-12,2025-10-03,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0184,C0066,Fenmoor Municipal Water District,Water utility,TX,Process pumps,290000,2025-03-15,2025-10-04,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0185,C0060,Bramblemere Dairy Cooperative,Food processor,NC,Dosing pumps,45000,2025-06-07,2025-10-07,won,,,generated
+HR-2025-0186,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,120000,2025-08-25,2025-10-08,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0187,C0023,Kettlewick Municipal Water District,Water utility,NC,Process pumps,210000,2025-04-19,2025-10-10,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0188,C0109,Juniper Reach Water Authority,Water utility,MN,Dosing pumps,25000,2025-03-25,2025-10-12,won,,,generated
+HR-2025-0189,C0046,Varrowby Dairy Cooperative,Food processor,IN,Dosing pumps,73000,2025-01-20,2025-10-12,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0190,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Process pumps,111000,2025-04-25,2025-10-12,lost,No decision or project cancelled,,generated
+HR-2025-0191,C0012,Wrenmere Foods Inc.,Food processor,CO,Process pumps,345000,2025-05-12,2025-10-13,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0192,C0105,Ulvermoor Produce Packers,Food processor,IA,Separators,411000,2025-02-20,2025-10-14,lost,Price,Northgate Separation,generated
+HR-2025-0193,C0028,Vespermoor Regional Water Utility,Water utility,TX,Process pumps,96000,2025-02-23,2025-10-15,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0194,C0096,Varrowby Regional Water Utility,Water utility,FL,Process pumps,109000,2025-02-01,2025-10-21,won,,,generated
+HR-2025-0195,C0028,Vespermoor Regional Water Utility,Water utility,TX,Process pumps,160000,2025-07-10,2025-10-21,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0196,C0085,Saltmere Reach Produce Packers,Food processor,MO,Dosing pumps,130000,2025-09-11,2025-10-23,won,,,generated
+HR-2025-0197,C0055,Inkwater Municipal Water District,Water utility,GA,Process pumps,175000,2025-05-13,2025-10-23,won,,,generated
+HR-2025-0198,C0044,Gorseby Foods Inc.,Food processor,MI,Dosing pumps,25000,2025-08-11,2025-10-25,lost,Lead time,Keelson Metering,generated
+HR-2025-0199,C0003,Whinholt Foods Inc.,Food processor,IN,Separators,470000,2025-04-29,2025-10-26,won,,,generated
+HR-2025-0200,C0108,Jessamine Bend Foods Inc.,Food processor,TX,Separators,382000,2025-03-31,2025-10-27,won,,,generated
+HR-2025-0201,C0077,Ashholt Municipal Water District,Water utility,MI,Process pumps,61000,2025-03-18,2025-10-29,lost,Technical fit,,generated
+HR-2025-0202,C0004,Coldharrow Foods Inc.,Food processor,CA,Dosing pumps,60000,2025-03-05,2025-11-02,lost,Technical fit,,generated
+HR-2025-0203,C0055,Inkwater Municipal Water District,Water utility,GA,Dosing pumps,38000,2025-02-08,2025-11-03,won,,,generated
+HR-2025-0204,C0057,Quillstead Wastewater Commission,Water utility,CA,Dosing pumps,79000,2025-09-26,2025-11-07,lost,No decision or project cancelled,,generated
+HR-2025-0205,C0101,Rookmere Foods Inc.,Food processor,OH,Process pumps,181000,2025-07-15,2025-11-09,won,,,generated
+HR-2025-0206,C0072,Larchmere Foods Inc.,Food processor,PA,Separators,507000,2025-07-15,2025-11-10,lost,Price,Cobalt Creek Process,generated
+HR-2025-0207,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Separators,570000,2025-03-13,2025-11-12,won,,,generated
+HR-2025-0208,C0097,Coldharrow Regional Water Utility,Water utility,WI,Dosing pumps,52000,2025-02-16,2025-11-13,won,,,generated
+HR-2025-0209,C0093,Netherholt Beverage Company,Food processor,MN,Process pumps,244000,2025-04-06,2025-11-14,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0210,C0088,Eskerholt Dairy Cooperative,Food processor,WI,Dosing pumps,127000,2025-06-30,2025-11-17,won,,,generated
+HR-2025-0211,C0019,Osierwick Dairy Cooperative,Food processor,FL,Process pumps,178000,2025-06-16,2025-11-17,won,,,generated
+HR-2025-0212,C0042,Tansywick Poultry Processing,Food processor,IA,Process pumps,164000,2025-04-23,2025-11-18,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2025-0213,C0035,Marrowby Poultry Processing,Food processor,MI,Dosing pumps,81000,2025-05-05,2025-11-22,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0214,C0095,Nettleby Produce Packers,Food processor,FL,Process pumps,235000,2025-03-16,2025-11-24,lost,Price,Tallgrass Pump Works,generated
+HR-2025-0215,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Process pumps,106000,2025-05-30,2025-11-24,lost,Price,Keelson Metering,generated
+HR-2025-0216,C0047,Coldharrow Beverage Company,Food processor,TX,Dosing pumps,35000,2025-06-22,2025-11-25,lost,Technical fit,,generated
+HR-2025-0217,C0074,Thistlewick Foods Inc.,Food processor,OH,Process pumps,197000,2025-03-07,2025-11-27,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0218,C0058,Jessamine Bend Municipal Water District,Water utility,WI,Dosing pumps,77000,2025-09-27,2025-11-28,won,,,generated
+HR-2025-0219,C0076,Inkwater Regional Water Utility,Water utility,NC,Separators,440000,2025-03-13,2025-11-30,won,,,generated
+HR-2025-0220,C0007,Elderholt Wastewater Commission,Water utility,MN,Process pumps,318000,2025-08-09,2025-11-30,lost,Price,Bramwell Fluid Controls,generated
+HR-2025-0221,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,41000,2025-04-25,2025-12-02,won,,,generated
+HR-2025-0222,C0024,Thistlewick Regional Water Utility,Water utility,NY,Dosing pumps,47000,2025-04-22,2025-12-04,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0223,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Dosing pumps,122000,2025-06-19,2025-12-05,won,,,generated
+HR-2025-0224,C0102,Mistlewick Wastewater Commission,Water utility,IL,Dosing pumps,61000,2025-11-04,2025-12-06,won,,,generated
+HR-2025-0225,C0074,Thistlewick Foods Inc.,Food processor,OH,Dosing pumps,60000,2025-04-19,2025-12-08,lost,Price,Keelson Metering,generated
+HR-2025-0226,C0028,Vespermoor Regional Water Utility,Water utility,TX,Dosing pumps,45000,2025-08-11,2025-12-09,won,,,generated
+HR-2025-0227,C0002,Calderwick Wastewater Commission,Water utility,MO,Separators,626000,2025-05-15,2025-12-11,lost,No decision or project cancelled,,generated
+HR-2025-0228,C0099,Hazelwick Municipal Water District,Water utility,MO,Separators,515000,2025-07-06,2025-12-14,won,,,generated
+HR-2025-0229,C0074,Thistlewick Foods Inc.,Food processor,OH,Process pumps,60000,2025-11-02,2025-12-14,lost,Price,Keelson Metering,generated
+HR-2025-0230,C0010,Bramblemere Beverage Company,Food processor,GA,Process pumps,117000,2025-09-27,2025-12-16,lost,Price,Keelson Metering,generated
+HR-2025-0231,C0023,Kettlewick Municipal Water District,Water utility,NC,Process pumps,563000,2025-04-25,2025-12-17,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2025-0232,C0029,Garnetholt Municipal Water District,Water utility,WA,Process pumps,319000,2025-08-18,2025-12-18,lost,No decision or project cancelled,,generated
+HR-2025-0233,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,385000,2025-05-25,2025-12-19,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2025-0234,C0001,Rookmere Regional Water Utility,Water utility,IN,Dosing pumps,31000,2025-06-21,2025-12-24,lost,Lead time,Keelson Metering,generated
+HR-2025-0235,C0046,Varrowby Dairy Cooperative,Food processor,IN,Process pumps,255000,2025-06-06,2025-12-25,won,,,generated
+HR-2025-0236,C0072,Larchmere Foods Inc.,Food processor,PA,Process pumps,305000,2025-11-19,2025-12-26,won,,,generated
+HR-2025-0237,C0088,Eskerholt Dairy Cooperative,Food processor,WI,Dosing pumps,68000,2025-10-07,2025-12-26,lost,Price,Keelson Metering,generated
+HR-2025-0238,C0022,Larchmere Beverage Company,Food processor,IL,Process pumps,177000,2025-08-24,2025-12-27,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2025-0239,C0026,Inkwater Foods Inc.,Food processor,IL,Dosing pumps,82000,2025-09-16,2025-12-28,won,,,generated
+HR-2025-0240,C0017,Rushholt Produce Packers,Food processor,OH,Dosing pumps,142000,2025-09-23,2025-12-31,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0241,C0018,Saltmere Reach Beverage Company,Food processor,MO,Dosing pumps,62000,2025-11-13,2026-01-01,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0242,C0008,Kestrelmere Water Authority,Water utility,OH,Process pumps,152000,2025-07-22,2026-01-02,won,,,generated
+HR-2026-0243,C0056,Brindlemoor Beverage Company,Food processor,WA,Process pumps,241000,2025-05-25,2026-01-03,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0244,C0071,Pennantholt Water Authority,Water utility,WA,Process pumps,215000,2025-06-29,2026-01-05,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0245,C0042,Tansywick Poultry Processing,Food processor,IA,Dosing pumps,72000,2025-04-15,2026-01-05,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0246,C0071,Pennantholt Water Authority,Water utility,WA,Dosing pumps,122000,2025-06-21,2026-01-07,won,,,generated
+HR-2026-0247,C0021,Pennantholt Foods Inc.,Food processor,NC,Dosing pumps,73000,2025-05-27,2026-01-08,won,,,generated
+HR-2026-0248,C0053,Whinholt Water Authority,Water utility,GA,Dosing pumps,109000,2025-10-12,2026-01-09,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0249,C0045,Juniper Reach Poultry Processing,Food processor,MO,Dosing pumps,48000,2025-05-11,2026-01-11,won,,,generated
+HR-2026-0250,C0047,Coldharrow Beverage Company,Food processor,TX,Separators,555000,2025-07-26,2026-01-13,won,,,generated
+HR-2026-0251,C0002,Calderwick Wastewater Commission,Water utility,MO,Dosing pumps,114000,2025-05-14,2026-01-14,won,,,generated
+HR-2026-0252,C0073,Kettlewick Wastewater Commission,Water utility,OH,Dosing pumps,106000,2025-06-22,2026-01-15,lost,No decision or project cancelled,,generated
+HR-2026-0253,C0104,Coldharrow Municipal Water District,Water utility,MO,Dosing pumps,25000,2025-06-12,2026-01-16,lost,No decision or project cancelled,,generated
+HR-2026-0254,C0012,Wrenmere Foods Inc.,Food processor,CO,Dosing pumps,134000,2025-06-16,2026-01-17,won,,,generated
+HR-2026-0255,C0014,Sedgewick Reach Produce Packers,Food processor,IA,Dosing pumps,79000,2025-12-02,2026-01-25,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0256,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Process pumps,124000,2025-09-01,2026-01-30,lost,Price,Keelson Metering,generated
+HR-2026-0257,C0033,Gorseby Water Authority,Water utility,PA,Process pumps,207000,2025-07-05,2026-02-03,won,,,generated
+HR-2026-0258,C0097,Coldharrow Regional Water Utility,Water utility,WI,Dosing pumps,193000,2025-11-14,2026-02-03,won,,,generated
+HR-2026-0259,C0070,Duskwater Regional Water Utility,Water utility,TX,Separators,667000,2025-05-25,2026-02-04,lost,Incumbent supplier relationship,Cobalt Creek Process,generated
+HR-2026-0260,C0005,Ulvermoor Dairy Cooperative,Food processor,FL,Dosing pumps,54000,2025-12-05,2026-02-07,won,,,generated
+HR-2026-0261,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Process pumps,116000,2025-09-12,2026-02-07,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0262,C0048,Mossmere Water Authority,Water utility,TX,Separators,689000,2025-11-24,2026-02-08,won,,,generated
+HR-2026-0263,C0028,Vespermoor Regional Water Utility,Water utility,TX,Dosing pumps,37000,2025-11-20,2026-02-11,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0264,C0064,Vespermoor Dairy Cooperative,Food processor,IA,Process pumps,87000,2025-06-17,2026-02-14,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0265,C0062,Wrenmere Produce Packers,Food processor,CA,Dosing pumps,79000,2025-08-27,2026-02-15,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0266,C0091,Calderwick Municipal Water District,Water utility,MO,Process pumps,142000,2025-05-24,2026-02-16,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0267,C0024,Thistlewick Regional Water Utility,Water utility,NY,Process pumps,231000,2025-08-31,2026-02-17,won,,,generated
+HR-2026-0268,C0088,Eskerholt Dairy Cooperative,Food processor,WI,Process pumps,154000,2025-09-05,2026-02-17,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0269,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,59000,2025-12-04,2026-02-18,lost,Price,Keelson Metering,generated
+HR-2026-0270,C0084,Sedgewick Reach Beverage Company,Food processor,CO,Separators,522000,2025-06-13,2026-02-19,won,,,generated
+HR-2026-0271,C0107,Elderholt Dairy Cooperative,Food processor,WI,Dosing pumps,98000,2025-07-06,2026-02-19,won,,,generated
+HR-2026-0272,C0105,Ulvermoor Produce Packers,Food processor,IA,Dosing pumps,65000,2025-06-03,2026-02-20,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0273,C0027,Ashholt Beverage Company,Food processor,MN,Dosing pumps,116000,2025-08-26,2026-02-21,lost,Technical fit,,generated
+HR-2026-0274,C0051,Rookmere Municipal Water District,Water utility,WA,Process pumps,213000,2025-06-09,2026-02-22,won,,,generated
+HR-2026-0275,C0077,Ashholt Municipal Water District,Water utility,MI,Process pumps,365000,2025-06-13,2026-02-25,won,,,generated
+HR-2026-0276,C0009,Juniper Reach Regional Water Utility,Water utility,CO,Dosing pumps,25000,2026-01-01,2026-03-03,won,,,generated
+HR-2026-0277,C0041,Calderwick Poultry Processing,Food processor,WA,Dosing pumps,98000,2025-07-09,2026-03-05,won,,,generated
+HR-2026-0278,C0007,Elderholt Wastewater Commission,Water utility,MN,Process pumps,157000,2025-10-31,2026-03-06,won,,,generated
+HR-2026-0279,C0061,Nettleby Water Authority,Water utility,WI,Process pumps,204000,2025-09-16,2026-03-08,won,,,generated
+HR-2026-0280,C0089,Palebrook Bend Dairy Cooperative,Food processor,IL,Dosing pumps,25000,2025-10-19,2026-03-08,lost,Technical fit,,generated
+HR-2026-0281,C0030,Quarrymoor Produce Packers,Food processor,WI,Dosing pumps,220000,2025-10-06,2026-03-09,lost,No decision or project cancelled,,generated
+HR-2026-0282,C0075,Dellholt Water Authority,Water utility,FL,Dosing pumps,46000,2025-09-18,2026-03-17,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0283,C0073,Kettlewick Wastewater Commission,Water utility,OH,Process pumps,277000,2025-08-10,2026-03-18,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0284,C0084,Sedgewick Reach Beverage Company,Food processor,CO,Dosing pumps,42000,2025-12-03,2026-03-18,lost,Technical fit,,generated
+HR-2026-0285,C0019,Osierwick Dairy Cooperative,Food processor,FL,Dosing pumps,63000,2025-12-27,2026-03-19,lost,Price,Keelson Metering,generated
+HR-2026-0286,C0010,Bramblemere Beverage Company,Food processor,GA,Process pumps,108000,2025-08-01,2026-03-22,won,,,generated
+HR-2026-0287,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,40000,2025-09-23,2026-03-22,won,,,generated
+HR-2026-0288,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Process pumps,535000,2025-07-29,2026-03-22,lost,No decision or project cancelled,,generated
+HR-2026-0289,C0040,Lindenholt Wastewater Commission,Water utility,MN,Separators,650000,2025-12-23,2026-03-23,won,,,generated
+HR-2026-0290,C0074,Thistlewick Foods Inc.,Food processor,OH,Separators,769000,2025-09-17,2026-03-23,lost,Technical fit,,generated
+HR-2026-0291,C0047,Coldharrow Beverage Company,Food processor,TX,Dosing pumps,25000,2026-01-03,2026-03-24,lost,No decision or project cancelled,,generated
+HR-2026-0292,C0049,Hazelwick Foods Inc.,Food processor,CA,Dosing pumps,61000,2026-01-23,2026-03-26,lost,Price,Keelson Metering,generated
+HR-2026-0293,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Separators,397000,2025-08-26,2026-03-27,lost,Price,Northgate Separation,generated
+HR-2026-0294,C0016,Fenmoor Water Authority,Water utility,TX,Process pumps,115000,2026-02-28,2026-04-01,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0295,C0076,Inkwater Regional Water Utility,Water utility,NC,Dosing pumps,110000,2026-01-17,2026-04-02,won,,,generated
+HR-2026-0296,C0050,Hazelwick Poultry Processing,Food processor,MO,Process pumps,168000,2025-12-16,2026-04-02,won,,,generated
+HR-2026-0297,C0075,Dellholt Water Authority,Water utility,FL,Process pumps,228000,2025-10-26,2026-04-02,won,,,generated
+HR-2026-0298,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Process pumps,233000,2026-01-04,2026-04-02,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0299,C0086,Mossmere Municipal Water District,Water utility,IA,Process pumps,199000,2025-10-24,2026-04-08,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2026-0300,C0070,Duskwater Regional Water Utility,Water utility,TX,Process pumps,371000,2026-02-27,2026-04-11,won,,,generated
+HR-2026-0301,C0100,Tansywick Municipal Water District,Water utility,NY,Separators,698000,2025-09-17,2026-04-12,won,,,generated
+HR-2026-0302,C0081,Umbermere Regional Water Utility,Water utility,CA,Process pumps,100000,2026-01-09,2026-04-14,lost,Technical fit,,generated
+HR-2026-0303,C0051,Rookmere Municipal Water District,Water utility,WA,Dosing pumps,185000,2025-10-08,2026-04-17,lost,Price,Keelson Metering,generated
+HR-2026-0304,C0002,Calderwick Wastewater Commission,Water utility,MO,Dosing pumps,91000,2025-12-30,2026-04-21,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0305,C0056,Brindlemoor Beverage Company,Food processor,WA,Process pumps,115000,2025-12-24,2026-04-22,lost,Price,Keelson Metering,generated
+HR-2026-0306,C0028,Vespermoor Regional Water Utility,Water utility,TX,Dosing pumps,83000,2025-12-22,2026-04-22,lost,Price,Keelson Metering,generated
+HR-2026-0307,C0048,Mossmere Water Authority,Water utility,TX,Process pumps,350000,2025-11-24,2026-04-22,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2026-0308,C0025,Dellholt Regional Water Utility,Water utility,OH,Dosing pumps,25000,2026-02-18,2026-04-23,lost,No decision or project cancelled,,generated
+HR-2026-0309,C0047,Coldharrow Beverage Company,Food processor,TX,Dosing pumps,45000,2025-08-03,2026-04-24,won,,,generated
+HR-2026-0310,C0088,Eskerholt Dairy Cooperative,Food processor,WI,Dosing pumps,126000,2025-08-02,2026-04-27,lost,Price,Keelson Metering,generated
+HR-2026-0311,C0035,Marrowby Poultry Processing,Food processor,MI,Dosing pumps,132000,2026-02-18,2026-04-27,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0312,C0084,Sedgewick Reach Beverage Company,Food processor,CO,Dosing pumps,104000,2025-10-30,2026-04-28,won,,,generated
+HR-2026-0313,C0069,Osierwick Wastewater Commission,Water utility,NC,Dosing pumps,91000,2025-09-10,2026-04-28,won,,,generated
+HR-2026-0314,C0097,Coldharrow Regional Water Utility,Water utility,WI,Separators,554000,2025-10-31,2026-05-02,won,,,generated
+HR-2026-0315,C0048,Mossmere Water Authority,Water utility,TX,Dosing pumps,115000,2025-11-23,2026-05-04,won,,,generated
+HR-2026-0316,C0026,Inkwater Foods Inc.,Food processor,IL,Dosing pumps,59000,2026-02-02,2026-05-05,won,,,generated
+HR-2026-0317,C0088,Eskerholt Dairy Cooperative,Food processor,WI,Dosing pumps,35000,2026-03-06,2026-05-05,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0318,C0051,Rookmere Municipal Water District,Water utility,WA,Dosing pumps,84000,2026-02-22,2026-05-07,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0319,C0066,Fenmoor Municipal Water District,Water utility,TX,Process pumps,131000,2025-12-20,2026-05-08,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0320,C0054,Hollinwick Produce Packers,Food processor,MI,Dosing pumps,77000,2025-10-02,2026-05-09,won,,,generated
+HR-2026-0321,C0013,Eskerholt Beverage Company,Food processor,CA,Dosing pumps,46000,2025-11-11,2026-05-09,lost,Lead time,Keelson Metering,generated
+HR-2026-0322,C0013,Eskerholt Beverage Company,Food processor,CA,Dosing pumps,38000,2025-10-05,2026-05-16,lost,Lead time,Keelson Metering,generated
+HR-2026-0323,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,64000,2025-12-28,2026-05-17,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0324,C0029,Garnetholt Municipal Water District,Water utility,WA,Process pumps,165000,2025-08-21,2026-05-18,won,,,generated
+HR-2026-0325,C0019,Osierwick Dairy Cooperative,Food processor,FL,Dosing pumps,35000,2025-10-28,2026-05-18,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0326,C0011,Nettleby Regional Water Utility,Water utility,IA,Dosing pumps,61000,2025-12-07,2026-05-25,lost,Lead time,Keelson Metering,generated
+HR-2026-0327,C0103,Whinholt Wastewater Commission,Water utility,CO,Dosing pumps,128000,2026-01-28,2026-05-26,won,,,generated
+HR-2026-0328,C0102,Mistlewick Wastewater Commission,Water utility,IL,Process pumps,105000,2026-01-26,2026-05-26,lost,Price,Keelson Metering,generated
+HR-2026-0329,C0025,Dellholt Regional Water Utility,Water utility,OH,Process pumps,458000,2025-10-07,2026-05-26,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0330,C0110,Bramblemere Poultry Processing,Food processor,IA,Process pumps,179000,2025-11-28,2026-05-27,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0331,C0037,Marrowby Municipal Water District,Water utility,PA,Process pumps,169000,2025-11-06,2026-05-30,won,,,generated
+HR-2026-0332,C0020,Duskwater Poultry Processing,Food processor,WA,Process pumps,221000,2025-12-25,2026-06-01,won,,,generated
+HR-2026-0333,C0015,Yarrowmere Regional Water Utility,Water utility,MO,Dosing pumps,53000,2026-02-18,2026-06-03,won,,,generated
+HR-2026-0334,C0076,Inkwater Regional Water Utility,Water utility,NC,Process pumps,298000,2026-02-09,2026-06-03,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0335,C0020,Duskwater Poultry Processing,Food processor,WA,Separators,536000,2026-02-28,2026-06-03,lost,No decision or project cancelled,,generated
+HR-2026-0336,C0036,Pellmoor Poultry Processing,Food processor,WA,Dosing pumps,65000,2025-10-12,2026-06-03,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0337,C0062,Wrenmere Produce Packers,Food processor,CA,Dosing pumps,40000,2025-11-09,2026-06-04,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0338,C0042,Tansywick Poultry Processing,Food processor,IA,Dosing pumps,47000,2026-01-30,2026-06-05,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0339,C0105,Ulvermoor Produce Packers,Food processor,IA,Dosing pumps,112000,2026-03-04,2026-06-06,won,,,generated
+HR-2026-0340,C0032,Kestrelmere Foods Inc.,Food processor,CA,Process pumps,113000,2026-03-28,2026-06-10,lost,Price,Keelson Metering,generated
+US-SEP-2601,C0045,Juniper Reach Poultry Processing,Food processor,MO,Separators,606000,2026-02-18,2026-06-12,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0342,C0048,Mossmere Water Authority,Water utility,TX,Dosing pumps,182000,2026-02-14,2026-06-17,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2026-0343,C0075,Dellholt Water Authority,Water utility,FL,Process pumps,201000,2025-12-23,2026-06-18,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0344,C0053,Whinholt Water Authority,Water utility,GA,Dosing pumps,62000,2025-10-18,2026-06-23,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0345,C0038,Eskerholt Regional Water Utility,Water utility,CA,Process pumps,253000,2025-10-03,2026-06-25,lost,No decision or project cancelled,,generated
+HR-2026-0346,C0026,Inkwater Foods Inc.,Food processor,IL,Process pumps,227000,2026-04-11,2026-06-26,won,,,generated
+HR-2026-0347,C0014,Sedgewick Reach Produce Packers,Food processor,IA,Dosing pumps,47000,2026-05-06,2026-06-26,won,,,generated
+HR-2026-0348,C0051,Rookmere Municipal Water District,Water utility,WA,Dosing pumps,56000,2026-03-08,2026-06-26,won,,,generated
+HR-2026-0349,C0033,Gorseby Water Authority,Water utility,PA,Dosing pumps,107000,2025-10-02,2026-06-26,lost,Price,Tallgrass Pump Works,generated
+US-SEP-2602,C0058,Jessamine Bend Municipal Water District,Water utility,WI,Separators,506000,2026-03-07,2026-06-26,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0351,C0036,Pellmoor Poultry Processing,Food processor,WA,Dosing pumps,133000,2025-12-03,2026-06-27,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0352,C0012,Wrenmere Foods Inc.,Food processor,CO,Process pumps,189000,2025-10-29,2026-06-30,won,,,generated
+HR-2026-0353,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Process pumps,225000,2026-05-03,2026-07-07,lost,Technical fit,,generated
+US-SEP-2603,C0006,Brindlemoor Regional Water Utility,Water utility,MO,Separators,619000,2026-02-27,2026-07-08,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0355,C0069,Osierwick Wastewater Commission,Water utility,NC,Dosing pumps,60000,2026-01-23,2026-07-09,won,,,generated
+HR-2026-0356,C0054,Hollinwick Produce Packers,Food processor,MI,Process pumps,125000,2025-11-04,2026-07-09,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0357,C0071,Pennantholt Water Authority,Water utility,WA,Dosing pumps,143000,2025-10-20,2026-07-10,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0358,C0098,Mossmere Foods Inc.,Food processor,WA,Dosing pumps,33000,2025-10-16,2026-07-11,lost,Price,Keelson Metering,generated
+HR-2026-0359,C0017,Rushholt Produce Packers,Food processor,OH,Process pumps,112000,2026-03-28,2026-07-14,won,,,generated
+HR-2026-0360,C0026,Inkwater Foods Inc.,Food processor,IL,Dosing pumps,166000,2026-02-16,2026-07-14,lost,Technical fit,,generated
+HR-2026-0361,C0017,Rushholt Produce Packers,Food processor,OH,Dosing pumps,63000,2025-11-01,2026-07-16,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0362,C0049,Hazelwick Foods Inc.,Food processor,CA,Dosing pumps,43000,2025-10-27,2026-07-17,won,,,generated
+HR-2026-0363,C0029,Garnetholt Municipal Water District,Water utility,WA,Process pumps,75000,2026-02-12,2026-07-19,won,,,generated
+US-SEP-2604,C0059,Juniper Reach Wastewater Commission,Water utility,CA,Separators,496000,2025-11-06,2026-07-21,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0365,C0009,Juniper Reach Regional Water Utility,Water utility,CO,Dosing pumps,62000,2026-06-13,2026-07-23,won,,,generated
+HR-2026-0366,C0075,Dellholt Water Authority,Water utility,FL,Process pumps,335000,2026-03-31,2026-07-27,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0367,C0053,Whinholt Water Authority,Water utility,GA,Dosing pumps,34000,2026-05-11,2026-07-28,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0368,C0052,Mistlewick Produce Packers,Food processor,CA,Dosing pumps,25000,2026-05-07,2026-07-31,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0369,C0054,Hollinwick Produce Packers,Food processor,MI,Dosing pumps,82000,2025-11-14,2026-08-03,lost,Price,Keelson Metering,generated
+HR-2026-0370,C0069,Osierwick Wastewater Commission,Water utility,NC,Dosing pumps,43000,2026-03-09,2026-08-04,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+US-SEP-2605,C0017,Rushholt Produce Packers,Food processor,OH,Separators,530000,2026-02-15,2026-08-05,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0372,C0022,Larchmere Beverage Company,Food processor,IL,Dosing pumps,173000,2025-11-14,2026-08-06,won,,,generated
+HR-2026-0373,C0094,Gorseby Municipal Water District,Water utility,WA,Process pumps,88000,2026-06-30,2026-08-06,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0374,C0008,Kestrelmere Water Authority,Water utility,OH,Dosing pumps,165000,2026-02-05,2026-08-09,lost,No decision or project cancelled,,generated
+HR-2026-0375,C0061,Nettleby Water Authority,Water utility,WI,Dosing pumps,75000,2026-01-01,2026-08-12,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0376,C0020,Duskwater Poultry Processing,Food processor,WA,Process pumps,179000,2026-02-05,2026-08-12,lost,Lead time,Tallgrass Pump Works,generated
+HR-2026-0377,C0077,Ashholt Municipal Water District,Water utility,MI,Dosing pumps,109000,2026-01-01,2026-08-15,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0378,C0021,Pennantholt Foods Inc.,Food processor,NC,Process pumps,160000,2026-04-09,2026-08-19,won,,,generated
+US-SEP-2606,C0054,Hollinwick Produce Packers,Food processor,MI,Separators,467000,2026-02-08,2026-08-19,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0380,C0085,Saltmere Reach Produce Packers,Food processor,MO,Dosing pumps,127000,2026-04-24,2026-08-22,won,,,generated
+HR-2026-0381,C0043,Netherholt Foods Inc.,Food processor,OH,Dosing pumps,68000,2026-05-12,2026-08-25,lost,Price,Keelson Metering,generated
+US-SEP-2607,C0014,Sedgewick Reach Produce Packers,Food processor,IA,Separators,476000,2025-12-03,2026-08-28,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0383,C0008,Kestrelmere Water Authority,Water utility,OH,Dosing pumps,65000,2026-05-24,2026-08-29,lost,No decision or project cancelled,,generated
+HR-2026-0384,C0061,Nettleby Water Authority,Water utility,WI,Dosing pumps,57000,2026-06-06,2026-08-31,lost,Technical fit,,generated
+HR-2026-0385,C0100,Tansywick Municipal Water District,Water utility,NY,Process pumps,157000,2026-04-20,2026-09-02,won,,,generated
+HR-2026-0386,C0032,Kestrelmere Foods Inc.,Food processor,CA,Dosing pumps,139000,2026-07-01,2026-09-03,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0387,C0061,Nettleby Water Authority,Water utility,WI,Dosing pumps,26000,2026-04-23,2026-09-03,lost,Lead time,Bramwell Fluid Controls,generated
+HR-2026-0388,C0091,Calderwick Municipal Water District,Water utility,MO,Dosing pumps,74000,2026-04-10,2026-09-04,lost,Technical fit,,generated
+HR-2026-0389,C0085,Saltmere Reach Produce Packers,Food processor,MO,Dosing pumps,98000,2026-05-21,2026-09-09,lost,Price,Tallgrass Pump Works,generated
+US-SEP-2608,C0099,Hazelwick Municipal Water District,Water utility,MO,Separators,674000,2026-08-09,2026-09-09,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0391,C0096,Varrowby Regional Water Utility,Water utility,FL,Dosing pumps,26000,2025-12-19,2026-09-11,won,,,generated
+HR-2026-0392,C0070,Duskwater Regional Water Utility,Water utility,TX,Dosing pumps,62000,2026-04-27,2026-09-11,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0393,C0053,Whinholt Water Authority,Water utility,GA,Process pumps,168000,2026-01-31,2026-09-12,won,,,generated
+HR-2026-0394,C0033,Gorseby Water Authority,Water utility,PA,Process pumps,210000,2025-12-21,2026-09-12,lost,No decision or project cancelled,,generated
+HR-2026-0395,C0107,Elderholt Dairy Cooperative,Food processor,WI,Dosing pumps,31000,2026-07-04,2026-09-15,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0396,C0033,Gorseby Water Authority,Water utility,PA,Dosing pumps,87000,2026-02-15,2026-09-19,lost,Lead time,Keelson Metering,generated
+HR-2026-0397,C0070,Duskwater Regional Water Utility,Water utility,TX,Dosing pumps,52000,2026-02-05,2026-09-19,lost,Technical fit,,generated
+US-SEP-2609,C0102,Mistlewick Wastewater Commission,Water utility,IL,Separators,481000,2026-05-20,2026-09-23,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0399,C0054,Hollinwick Produce Packers,Food processor,MI,Dosing pumps,63000,2026-02-07,2026-09-26,lost,Price,Bramwell Fluid Controls,generated
+HR-2026-0400,C0048,Mossmere Water Authority,Water utility,TX,Process pumps,308000,2026-07-18,2026-09-27,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0401,C0043,Netherholt Foods Inc.,Food processor,OH,Dosing pumps,180000,2026-04-25,2026-09-28,won,,,generated
+HR-2026-0402,C0016,Fenmoor Water Authority,Water utility,TX,Process pumps,274000,2026-05-15,2026-10-01,lost,Lead time,Keelson Metering,generated
+HR-2026-0403,C0105,Ulvermoor Produce Packers,Food processor,IA,Process pumps,195000,2026-08-15,2026-10-06,won,,,generated
+US-SEP-2610,C0082,Kestrelmere Beverage Company,Food processor,GA,Separators,618000,2026-04-09,2026-10-07,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0405,C0106,Brindlemoor Wastewater Commission,Water utility,IN,Dosing pumps,128000,2026-02-16,2026-10-11,won,,,generated
+HR-2026-0406,C0021,Pennantholt Foods Inc.,Food processor,NC,Dosing pumps,205000,2026-04-20,2026-10-11,won,,,generated
+HR-2026-0407,C0020,Duskwater Poultry Processing,Food processor,WA,Dosing pumps,38000,2026-04-07,2026-10-11,lost,Lead time,Bramwell Fluid Controls,generated
+US-SEP-2611,C0083,Hollinwick Poultry Processing,Food processor,WI,Separators,727000,2026-06-18,2026-10-14,won,,,generated (one of the 11 open US separator orders)
+HR-2026-0409,C0016,Fenmoor Water Authority,Water utility,TX,Process pumps,269000,2026-03-27,2026-10-15,lost,Lead time,Keelson Metering,generated
+HR-2026-0410,C0046,Varrowby Dairy Cooperative,Food processor,IN,Process pumps,372000,2026-04-24,2026-10-16,lost,Technical fit,,generated
+HR-2026-0411,C0051,Rookmere Municipal Water District,Water utility,WA,Process pumps,146000,2026-04-13,2026-10-17,won,,,generated
+HR-2026-0412,C0063,Fallowick Wastewater Commission,Water utility,OH,Separators,773000,2026-03-23,2026-10-18,lost,Price,Cobalt Creek Process,generated
+HR-2026-0413,C0071,Pennantholt Water Authority,Water utility,WA,Dosing pumps,65000,2026-03-10,2026-10-18,lost,Lead time,Keelson Metering,generated
+HR-2026-0414,C0038,Eskerholt Regional Water Utility,Water utility,CA,Dosing pumps,95000,2026-08-08,2026-10-19,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0415,C0072,Larchmere Foods Inc.,Food processor,PA,Dosing pumps,25000,2026-08-23,2026-10-19,lost,Technical fit,,generated
+HR-2026-0416,C0065,Yarrowmere Wastewater Commission,Water utility,NY,Process pumps,157000,2026-04-12,2026-10-25,won,,,generated
+HR-2026-0417,C0009,Juniper Reach Regional Water Utility,Water utility,CO,Dosing pumps,42000,2026-03-15,2026-10-25,lost,Incumbent supplier relationship,Tallgrass Pump Works,generated
+HR-2026-0418,C0062,Wrenmere Produce Packers,Food processor,CA,Process pumps,150000,2026-07-18,2026-10-31,lost,Price,Keelson Metering,generated
+HR-2026-0419,C0033,Gorseby Water Authority,Water utility,PA,Dosing pumps,50000,2026-09-02,2026-11-02,lost,Lead time,Keelson Metering,generated
+HR-2026-0420,C0103,Whinholt Wastewater Commission,Water utility,CO,Dosing pumps,50000,2026-10-03,2026-11-03,won,,,generated
+HR-2026-0421,C0108,Jessamine Bend Foods Inc.,Food processor,TX,Dosing pumps,212000,2026-04-28,2026-11-03,lost,Incumbent supplier relationship,Bramwell Fluid Controls,generated
+HR-2026-0422,C0081,Umbermere Regional Water Utility,Water utility,CA,Dosing pumps,56000,2026-07-06,2026-11-04,lost,No decision or project cancelled,,generated
+HR-2026-0423,C0003,Whinholt Foods Inc.,Food processor,IN,Dosing pumps,55000,2026-05-14,2026-11-05,won,,,generated
+HR-2026-0424,C0045,Juniper Reach Poultry Processing,Food processor,MO,Dosing pumps,25000,2026-05-28,2026-11-08,won,,,generated
+HR-2026-0425,C0066,Fenmoor Municipal Water District,Water utility,TX,Dosing pumps,103000,2026-05-04,2026-11-09,won,,,generated
+HR-2026-0426,C0003,Whinholt Foods Inc.,Food processor,IN,Process pumps,188000,2026-07-04,2026-11-09,lost,Price,Keelson Metering,generated
+HR-2026-0427,C0058,Jessamine Bend Municipal Water District,Water utility,WI,Process pumps,217000,2026-02-22,2026-11-09,lost,Incumbent supplier relationship,Keelson Metering,generated
+HR-2026-0428,C0023,Kettlewick Municipal Water District,Water utility,NC,Dosing pumps,64000,2026-06-23,2026-11-11,lost,Price,Tallgrass Pump Works,generated
+HR-2026-0429,C0021,Pennantholt Foods Inc.,Food processor,NC,Dosing pumps,117000,2026-02-19,2026-11-11,lost,Price,Keelson Metering,generated
+HR-2026-0430,C0098,Mossmere Foods Inc.,Food processor,WA,Dosing pumps,69000,2026-06-09,2026-11-21,won,,,generated

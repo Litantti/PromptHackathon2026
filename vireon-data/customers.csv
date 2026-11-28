@@ -1,0 +1,181 @@
+customer_id,name,market,country,us_state,segment,channel,customer_since,us_service_contract,source
+C0001,Rookmere Regional Water Utility,United States,United States,IN,Water utility,Harbor Ridge,2016,yes,generated
+C0002,Calderwick Wastewater Commission,United States,United States,MO,Water utility,Harbor Ridge,2018,yes,generated
+C0003,Whinholt Foods Inc.,United States,United States,IN,Food processor,Harbor Ridge,2023,yes,generated
+C0004,Coldharrow Foods Inc.,United States,United States,CA,Food processor,Harbor Ridge,2013,yes,generated
+C0005,Ulvermoor Dairy Cooperative,United States,United States,FL,Food processor,Harbor Ridge,2016,yes,generated
+C0006,Brindlemoor Regional Water Utility,United States,United States,MO,Water utility,Harbor Ridge,2019,yes,generated
+C0007,Elderholt Wastewater Commission,United States,United States,MN,Water utility,Harbor Ridge,2009,yes,generated
+C0008,Kestrelmere Water Authority,United States,United States,OH,Water utility,Harbor Ridge,2016,yes,generated
+C0009,Juniper Reach Regional Water Utility,United States,United States,CO,Water utility,Harbor Ridge,2016,yes,generated
+C0010,Bramblemere Beverage Company,United States,United States,GA,Food processor,Harbor Ridge,2021,yes,generated
+C0011,Nettleby Regional Water Utility,United States,United States,IA,Water utility,Harbor Ridge,2019,yes,generated
+C0012,Wrenmere Foods Inc.,United States,United States,CO,Food processor,Harbor Ridge,2013,yes,generated
+C0013,Eskerholt Beverage Company,United States,United States,CA,Food processor,Harbor Ridge,2012,yes,generated
+C0014,Sedgewick Reach Produce Packers,United States,United States,IA,Food processor,Harbor Ridge,2013,yes,generated
+C0015,Yarrowmere Regional Water Utility,United States,United States,MO,Water utility,Harbor Ridge,2022,yes,generated
+C0016,Fenmoor Water Authority,United States,United States,TX,Water utility,Harbor Ridge,2015,yes,generated
+C0017,Rushholt Produce Packers,United States,United States,OH,Food processor,Harbor Ridge,2017,yes,generated
+C0018,Saltmere Reach Beverage Company,United States,United States,MO,Food processor,Harbor Ridge,2012,yes,generated
+C0019,Osierwick Dairy Cooperative,United States,United States,FL,Food processor,Harbor Ridge,2015,yes,generated
+C0020,Duskwater Poultry Processing,United States,United States,WA,Food processor,Harbor Ridge,2022,yes,generated
+C0021,Pennantholt Foods Inc.,United States,United States,NC,Food processor,Harbor Ridge,2014,yes,generated
+C0022,Larchmere Beverage Company,United States,United States,IL,Food processor,Harbor Ridge,2017,yes,generated
+C0023,Kettlewick Municipal Water District,United States,United States,NC,Water utility,Harbor Ridge,2020,yes,generated
+C0024,Thistlewick Regional Water Utility,United States,United States,NY,Water utility,Harbor Ridge,2018,yes,generated
+C0025,Dellholt Regional Water Utility,United States,United States,OH,Water utility,Harbor Ridge,2014,yes,generated
+C0026,Inkwater Foods Inc.,United States,United States,IL,Food processor,Harbor Ridge,2022,yes,generated
+C0027,Ashholt Beverage Company,United States,United States,MN,Food processor,Harbor Ridge,2015,yes,generated
+C0028,Vespermoor Regional Water Utility,United States,United States,TX,Water utility,Harbor Ridge,2009,yes,generated
+C0029,Garnetholt Municipal Water District,United States,United States,WA,Water utility,Harbor Ridge,2010,yes,generated
+C0030,Quarrymoor Produce Packers,United States,United States,WI,Food processor,Harbor Ridge,2010,yes,generated
+C0031,Umbermere Beverage Company,United States,United States,IL,Food processor,Harbor Ridge,2022,yes,generated
+C0032,Kestrelmere Foods Inc.,United States,United States,CA,Food processor,Harbor Ridge,2021,yes,generated
+C0033,Gorseby Water Authority,United States,United States,PA,Water utility,Harbor Ridge,2021,yes,generated
+C0034,Orrinby Wastewater Commission,United States,United States,MI,Water utility,Harbor Ridge,2014,yes,generated
+C0035,Marrowby Poultry Processing,United States,United States,MI,Food processor,Harbor Ridge,2024,yes,generated
+C0036,Pellmoor Poultry Processing,United States,United States,WA,Food processor,Harbor Ridge,2023,yes,generated
+C0037,Marrowby Municipal Water District,United States,United States,PA,Water utility,Harbor Ridge,2023,yes,generated
+C0038,Eskerholt Regional Water Utility,United States,United States,CA,Water utility,Harbor Ridge,2011,yes,generated
+C0039,Palebrook Bend Wastewater Commission,United States,United States,OH,Water utility,Harbor Ridge,2017,yes,generated
+C0040,Lindenholt Wastewater Commission,United States,United States,MN,Water utility,Harbor Ridge,2017,yes,generated
+C0041,Calderwick Poultry Processing,United States,United States,WA,Food processor,Harbor Ridge,2019,yes,generated
+C0042,Tansywick Poultry Processing,United States,United States,IA,Food processor,Harbor Ridge,2012,yes,generated
+C0043,Netherholt Foods Inc.,United States,United States,OH,Food processor,Harbor Ridge,2012,yes,generated
+C0044,Gorseby Foods Inc.,United States,United States,MI,Food processor,Harbor Ridge,2014,yes,generated
+C0045,Juniper Reach Poultry Processing,United States,United States,MO,Food processor,Harbor Ridge,2018,yes,generated
+C0046,Varrowby Dairy Cooperative,United States,United States,IN,Food processor,Harbor Ridge,2021,yes,generated
+C0047,Coldharrow Beverage Company,United States,United States,TX,Food processor,Harbor Ridge,2010,yes,generated
+C0048,Mossmere Water Authority,United States,United States,TX,Water utility,Harbor Ridge,2021,yes,generated
+C0049,Hazelwick Foods Inc.,United States,United States,CA,Food processor,Harbor Ridge,2021,yes,generated
+C0050,Hazelwick Poultry Processing,United States,United States,MO,Food processor,Harbor Ridge,2017,yes,generated
+C0051,Rookmere Municipal Water District,United States,United States,WA,Water utility,Harbor Ridge,2021,yes,generated
+C0052,Mistlewick Produce Packers,United States,United States,CA,Food processor,Harbor Ridge,2009,yes,generated
+C0053,Whinholt Water Authority,United States,United States,GA,Water utility,Harbor Ridge,2009,yes,generated
+C0054,Hollinwick Produce Packers,United States,United States,MI,Food processor,Harbor Ridge,2014,yes,generated
+C0055,Inkwater Municipal Water District,United States,United States,GA,Water utility,Harbor Ridge,2011,yes,generated
+C0056,Brindlemoor Beverage Company,United States,United States,WA,Food processor,Harbor Ridge,2016,yes,generated
+C0057,Quillstead Wastewater Commission,United States,United States,CA,Water utility,Harbor Ridge,2017,yes,generated
+C0058,Jessamine Bend Municipal Water District,United States,United States,WI,Water utility,Harbor Ridge,2016,yes,generated
+C0059,Juniper Reach Wastewater Commission,United States,United States,CA,Water utility,Harbor Ridge,2010,yes,generated
+C0060,Bramblemere Dairy Cooperative,United States,United States,NC,Food processor,Harbor Ridge,2014,yes,generated
+C0061,Nettleby Water Authority,United States,United States,WI,Water utility,Harbor Ridge,2015,yes,generated
+C0062,Wrenmere Produce Packers,United States,United States,CA,Food processor,Harbor Ridge,2021,yes,generated
+C0063,Fallowick Wastewater Commission,United States,United States,OH,Water utility,Harbor Ridge,2015,yes,generated
+C0064,Vespermoor Dairy Cooperative,United States,United States,IA,Food processor,Harbor Ridge,2013,yes,generated
+C0065,Yarrowmere Wastewater Commission,United States,United States,NY,Water utility,Harbor Ridge,2009,yes,generated
+C0066,Fenmoor Municipal Water District,United States,United States,TX,Water utility,Harbor Ridge,2009,yes,generated
+C0067,Garnetholt Beverage Company,United States,United States,NC,Food processor,Harbor Ridge,2023,yes,generated
+C0068,Saltmere Reach Dairy Cooperative,United States,United States,MI,Food processor,Harbor Ridge,2021,yes,generated
+C0069,Osierwick Wastewater Commission,United States,United States,NC,Water utility,Harbor Ridge,2012,yes,generated
+C0070,Duskwater Regional Water Utility,United States,United States,TX,Water utility,Harbor Ridge,2015,yes,generated
+C0071,Pennantholt Water Authority,United States,United States,WA,Water utility,Harbor Ridge,2010,yes,generated
+C0072,Larchmere Foods Inc.,United States,United States,PA,Food processor,Harbor Ridge,2017,yes,generated
+C0073,Kettlewick Wastewater Commission,United States,United States,OH,Water utility,Harbor Ridge,2022,yes,generated
+C0074,Thistlewick Foods Inc.,United States,United States,OH,Food processor,Harbor Ridge,2018,yes,generated
+C0075,Dellholt Water Authority,United States,United States,FL,Water utility,Harbor Ridge,2018,yes,generated
+C0076,Inkwater Regional Water Utility,United States,United States,NC,Water utility,Harbor Ridge,2023,yes,generated
+C0077,Ashholt Municipal Water District,United States,United States,MI,Water utility,Harbor Ridge,2012,yes,generated
+C0078,Tansywick Wastewater Commission,United States,United States,WI,Water utility,Harbor Ridge,2009,yes,generated
+C0079,Garnetholt Regional Water Utility,United States,United States,MI,Water utility,Harbor Ridge,2017,yes,generated
+C0080,Osierwick Regional Water Utility,United States,United States,OH,Water utility,Harbor Ridge,2010,no,generated
+C0081,Umbermere Regional Water Utility,United States,United States,CA,Water utility,Harbor Ridge,2017,no,generated
+C0082,Kestrelmere Beverage Company,United States,United States,GA,Food processor,Harbor Ridge,2010,no,generated
+C0083,Hollinwick Poultry Processing,United States,United States,WI,Food processor,Harbor Ridge,2010,no,generated
+C0084,Sedgewick Reach Beverage Company,United States,United States,CO,Food processor,Harbor Ridge,2014,no,generated
+C0085,Saltmere Reach Produce Packers,United States,United States,MO,Food processor,Harbor Ridge,2013,no,generated
+C0086,Mossmere Municipal Water District,United States,United States,IA,Water utility,Harbor Ridge,2016,no,generated
+C0087,Nettleby Foods Inc.,United States,United States,GA,Food processor,Harbor Ridge,2012,no,generated
+C0088,Eskerholt Dairy Cooperative,United States,United States,WI,Food processor,Harbor Ridge,2018,no,generated
+C0089,Palebrook Bend Dairy Cooperative,United States,United States,IL,Food processor,Harbor Ridge,2014,no,generated
+C0090,Lindenholt Poultry Processing,United States,United States,GA,Food processor,Harbor Ridge,2011,no,generated
+C0091,Calderwick Municipal Water District,United States,United States,MO,Water utility,Harbor Ridge,2021,no,generated
+C0092,Frostmere Wastewater Commission,United States,United States,NY,Water utility,Harbor Ridge,2017,no,generated
+C0093,Netherholt Beverage Company,United States,United States,MN,Food processor,Harbor Ridge,2015,no,generated
+C0094,Gorseby Municipal Water District,United States,United States,WA,Water utility,Harbor Ridge,2020,no,generated
+C0095,Nettleby Produce Packers,United States,United States,FL,Food processor,Harbor Ridge,2011,no,generated
+C0096,Varrowby Regional Water Utility,United States,United States,FL,Water utility,Harbor Ridge,2015,no,generated
+C0097,Coldharrow Regional Water Utility,United States,United States,WI,Water utility,Harbor Ridge,2017,no,generated
+C0098,Mossmere Foods Inc.,United States,United States,WA,Food processor,Harbor Ridge,2014,no,generated
+C0099,Hazelwick Municipal Water District,United States,United States,MO,Water utility,Harbor Ridge,2012,no,generated
+C0100,Tansywick Municipal Water District,United States,United States,NY,Water utility,Harbor Ridge,2024,no,generated
+C0101,Rookmere Foods Inc.,United States,United States,OH,Food processor,Harbor Ridge,2012,no,generated
+C0102,Mistlewick Wastewater Commission,United States,United States,IL,Water utility,Harbor Ridge,2017,no,generated
+C0103,Whinholt Wastewater Commission,United States,United States,CO,Water utility,Harbor Ridge,2017,no,generated
+C0104,Coldharrow Municipal Water District,United States,United States,MO,Water utility,Harbor Ridge,2022,no,generated
+C0105,Ulvermoor Produce Packers,United States,United States,IA,Food processor,Harbor Ridge,2017,no,generated
+C0106,Brindlemoor Wastewater Commission,United States,United States,IN,Water utility,Harbor Ridge,2016,no,generated
+C0107,Elderholt Dairy Cooperative,United States,United States,WI,Food processor,Harbor Ridge,2011,no,generated
+C0108,Jessamine Bend Foods Inc.,United States,United States,TX,Food processor,Harbor Ridge,2012,no,generated
+C0109,Juniper Reach Water Authority,United States,United States,MN,Water utility,Harbor Ridge,2018,no,generated
+C0110,Bramblemere Poultry Processing,United States,United States,IA,Food processor,Harbor Ridge,2018,no,generated
+C0111,Maliang Water Services Pte Ltd,Southeast Asia,Singapore,,Water utility,Vireon Singapore team,2018,,generated
+C0112,Tahoa Food Industries Pte Ltd,Southeast Asia,Singapore,,Food processor,Vireon Singapore team,2019,,generated
+C0113,Nuhoa Food Industries Pte Ltd,Southeast Asia,Singapore,,Food processor,Vireon Singapore team,2021,,generated
+C0114,Kehoa Water Services Pte Ltd,Southeast Asia,Singapore,,Water utility,Vireon Singapore team,2021,,generated
+C0115,Lalasih Water Services Pte Ltd,Southeast Asia,Singapore,,Water utility,Vireon Singapore team,2021,,generated
+C0116,Sesari Food Industries Pte Ltd,Southeast Asia,Singapore,,Food processor,Vireon Singapore team,2022,,generated
+C0117,Harani Water Services Pte Ltd,Southeast Asia,Singapore,,Water utility,Vireon Singapore team,2023,,generated
+C0118,Runam Food Industries Pte Ltd,Southeast Asia,Singapore,,Food processor,Vireon Singapore team,2023,,generated
+C0119,Tipura Water Board,Southeast Asia,Malaysia,,Water utility,Vireon Singapore team,2016,,generated
+C0120,Pewangi Water Board,Southeast Asia,Malaysia,,Water utility,Vireon Singapore team,2021,,generated
+C0121,Nulasih Food Processing Sdn Bhd,Southeast Asia,Malaysia,,Food processor,Vireon Singapore team,2019,,generated
+C0122,Tandera Food Processing Sdn Bhd,Southeast Asia,Malaysia,,Food processor,Vireon Singapore team,2022,,generated
+C0123,Mandera Food Processing Sdn Bhd,Southeast Asia,Malaysia,,Food processor,Vireon Singapore team,2019,,generated
+C0124,Dothanh Food Processing Sdn Bhd,Southeast Asia,Malaysia,,Food processor,Vireon Singapore team,2017,,generated
+C0125,Hamabang Food Processing Sdn Bhd,Southeast Asia,Malaysia,,Food processor,Vireon Singapore team,2016,,generated
+C0126,Laliang Foods JSC,Southeast Asia,Vietnam,,Food processor,Vireon Singapore team,2024,,generated
+C0127,Ruthanh Foods JSC,Southeast Asia,Vietnam,,Food processor,Vireon Singapore team,2021,,generated
+C0128,Mawangi Foods JSC,Southeast Asia,Vietnam,,Food processor,Vireon Singapore team,2014,,generated
+C0129,Halasih Water Supply JSC,Southeast Asia,Vietnam,,Water utility,Vireon Singapore team,2015,,generated
+C0130,Dohoa Foods JSC,Southeast Asia,Vietnam,,Food processor,Vireon Singapore team,2023,,generated
+C0131,Randera Foods JSC,Southeast Asia,Vietnam,,Food processor,Vireon Singapore team,2023,,generated
+C0132,"Landera Food Products Co., Ltd.",Southeast Asia,Thailand,,Food processor,Vireon Singapore team,2019,,generated
+C0133,Nundera Waterworks Authority,Southeast Asia,Thailand,,Water utility,Vireon Singapore team,2023,,generated
+C0134,Tiloka Waterworks Authority,Southeast Asia,Thailand,,Water utility,Vireon Singapore team,2015,,generated
+C0135,"Handera Food Products Co., Ltd.",Southeast Asia,Thailand,,Food processor,Vireon Singapore team,2026,,generated
+C0136,PT Bipura Pangan,Southeast Asia,Indonesia,,Food processor,Vireon Singapore team,2014,,generated
+C0137,PT Dowangi Pangan,Southeast Asia,Indonesia,,Food processor,Vireon Singapore team,2023,,generated
+C0138,PT Suthanh Pangan,Southeast Asia,Indonesia,,Food processor,Vireon Singapore team,2024,,generated
+C0139,Kanam Water District,Southeast Asia,Philippines,,Water utility,Vireon Singapore team,2016,,generated
+C0140,Ruhoa Food Corporation,Southeast Asia,Philippines,,Food processor,Vireon Singapore team,2024,,generated
+C0141,Felfeld Vesi Oy,Nordics,Finland,,Water utility,Direct,1995,,generated
+C0142,Jorton Meijeri Oy,Nordics,Finland,,Food processor,Direct,2000,,generated
+C0143,Mardal Vesi Oy,Nordics,Finland,,Water utility,Direct,2018,,generated
+C0144,Ulmere Meijeri Oy,Nordics,Finland,,Food processor,Direct,2011,,generated
+C0145,Helton Vesi Oy,Nordics,Finland,,Water utility,Direct,2000,,generated
+C0146,Torholm Meijeri Oy,Nordics,Finland,,Food processor,Direct,1997,,generated
+C0147,Talvik Vatten AB,Nordics,Sweden,,Water utility,Direct,2016,,generated
+C0148,Talberg Vatten AB,Nordics,Sweden,,Water utility,Direct,2011,,generated
+C0149,Vesdorf Vatten AB,Nordics,Sweden,,Water utility,Direct,2021,,generated
+C0150,Talheim Livsmedel AB,Nordics,Sweden,,Food processor,Direct,2012,,generated
+C0151,Dorton Vatten AB,Nordics,Sweden,,Water utility,Direct,2012,,generated
+C0152,Marach Næringsmidler AS,Nordics,Norway,,Food processor,Direct,2013,,generated
+C0153,Kalfeld Vann og Avløp KF,Nordics,Norway,,Water utility,Direct,1999,,generated
+C0154,Ilmach Næringsmidler AS,Nordics,Norway,,Food processor,Direct,1997,,generated
+C0155,Jorstad Næringsmidler AS,Nordics,Norway,,Food processor,Direct,2016,,generated
+C0156,Lummere Mejeri A/S,Nordics,Denmark,,Food processor,Direct,2005,,generated
+C0157,Felfeld Mejeri A/S,Nordics,Denmark,,Food processor,Direct,2019,,generated
+C0158,Ulach Forsyning A/S,Nordics,Denmark,,Water utility,Direct,2015,,generated
+C0159,Lumton Lebensmittel GmbH,Rest of Europe,Germany,,Food processor,Direct,2018,,generated
+C0160,Stadtwerke Linberg,Rest of Europe,Germany,,Water utility,Direct,1999,,generated
+C0161,Stadtwerke Ostmere,Rest of Europe,Germany,,Water utility,Direct,1999,,generated
+C0162,Stadtwerke Havberg,Rest of Europe,Germany,,Water utility,Direct,2013,,generated
+C0163,Stadtwerke Norholm,Rest of Europe,Germany,,Water utility,Direct,2002,,generated
+C0164,Linholm Lebensmittel GmbH,Rest of Europe,Germany,,Food processor,Direct,2007,,generated
+C0165,Linfeld Lebensmittel GmbH,Rest of Europe,Germany,,Food processor,Direct,2017,,generated
+C0166,Waterbedrijf Linach,Rest of Europe,Netherlands,,Water utility,Direct,1995,,generated
+C0167,Ilmby Zuivel B.V.,Rest of Europe,Netherlands,,Food processor,Direct,2021,,generated
+C0168,Waterbedrijf Granfeld,Rest of Europe,Netherlands,,Water utility,Direct,2000,,generated
+C0169,Waterbedrijf Granvik,Rest of Europe,Netherlands,,Water utility,Direct,1997,,generated
+C0170,Ravfeld Przetwórstwo Spożywcze,Rest of Europe,Poland,,Food processor,Direct,2012,,generated
+C0171,Wodociągi Valaholm,Rest of Europe,Poland,,Water utility,Direct,2012,,generated
+C0172,Wodociągi Tordal,Rest of Europe,Poland,,Water utility,Direct,2019,,generated
+C0173,Selheim Przetwórstwo Spożywcze,Rest of Europe,Poland,,Food processor,Direct,2017,,generated
+C0174,Havach Potraviny a.s.,Rest of Europe,Czechia,,Food processor,Direct,2004,,generated
+C0175,Ostice Potraviny a.s.,Rest of Europe,Czechia,,Food processor,Direct,2011,,generated
+C0176,Vodárny Vesdorf a.s.,Rest of Europe,Czechia,,Water utility,Direct,2012,,generated
+C0177,Kalholm Water plc,Rest of Europe,United Kingdom,,Water utility,Direct,2004,,generated
+C0178,Ravvik Water plc,Rest of Europe,United Kingdom,,Water utility,Direct,2004,,generated
+C0179,Ranton Water plc,Rest of Europe,United Kingdom,,Water utility,Direct,2015,,generated
+C0180,Torvik Foods Ltd,Rest of Europe,United Kingdom,,Food processor,Direct,2015,,generated

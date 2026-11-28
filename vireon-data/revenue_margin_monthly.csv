@@ -1,0 +1,385 @@
+month,period_status,market,product_line,net_revenue_eur,cost_of_sales_eur,of_which_import_duty_eur,gross_margin_eur,gross_margin_pct,source
+2024-12,closed,Nordics,Dosing pumps,4094270,2587046,0,1507224,36.8,generated
+2024-12,closed,Nordics,Process pumps,3746068,2634938,0,1111130,29.7,generated
+2024-12,closed,Nordics,Separators,2840158,1897256,0,942902,33.2,generated
+2024-12,closed,Nordics,Lifecycle service,5666603,2921368,0,2745235,48.4,generated
+2024-12,closed,Rest of Europe,Dosing pumps,5848230,3748200,0,2100030,35.9,generated
+2024-12,closed,Rest of Europe,Process pumps,5288262,3688612,0,1599650,30.2,generated
+2024-12,closed,Rest of Europe,Separators,3825329,2554974,0,1270355,33.2,generated
+2024-12,closed,Rest of Europe,Lifecycle service,7674276,4071818,0,3602458,46.9,generated
+2024-12,closed,United States,Dosing pumps,3313464,2227977,73154,1085487,32.8,generated (consistent with us_equipment_margin_monthly.csv)
+2024-12,closed,United States,Process pumps,1701700,1198077,37570,503623,29.6,generated (consistent with us_equipment_margin_monthly.csv)
+2024-12,closed,United States,Separators,404250,253183,10500,151067,37.4,generated (consistent with us_equipment_margin_monthly.csv)
+2024-12,closed,United States,Lifecycle service,1609592,886310,0,723282,44.9,generated
+2024-12,closed,Southeast Asia,Dosing pumps,1139078,764417,24888,374661,32.9,generated
+2024-12,closed,Southeast Asia,Process pumps,585014,425401,13108,159613,27.3,generated
+2024-12,closed,Southeast Asia,Separators,280384,191199,5497,89185,31.8,generated
+2024-12,closed,Southeast Asia,Lifecycle service,666959,378288,0,288671,43.3,generated
+2025-01,closed,Nordics,Dosing pumps,2876604,1834458,0,1042146,36.2,generated
+2025-01,closed,Nordics,Process pumps,2845488,1968388,0,877100,30.8,generated
+2025-01,closed,Nordics,Separators,1829293,1233068,0,596225,32.6,generated
+2025-01,closed,Nordics,Lifecycle service,5013097,2584673,0,2428424,48.4,generated
+2025-01,closed,Rest of Europe,Dosing pumps,4186898,2720150,0,1466748,35.0,generated
+2025-01,closed,Rest of Europe,Process pumps,3843858,2659310,0,1184548,30.8,generated
+2025-01,closed,Rest of Europe,Separators,2870044,1950111,0,919933,32.1,generated
+2025-01,closed,Rest of Europe,Lifecycle service,6801101,3497157,0,3303944,48.6,generated
+2025-01,closed,United States,Dosing pumps,2188648,1485799,48321,702849,32.1,generated (consistent with us_equipment_margin_monthly.csv)
+2025-01,closed,United States,Process pumps,1230460,867052,27166,363408,29.5,generated (consistent with us_equipment_margin_monthly.csv)
+2025-01,closed,United States,Separators,1300530,840516,33780,460014,35.4,generated (consistent with us_equipment_margin_monthly.csv)
+2025-01,closed,United States,Lifecycle service,1507288,827531,0,679757,45.1,generated
+2025-01,closed,Southeast Asia,Dosing pumps,851307,571604,18398,279703,32.9,generated
+2025-01,closed,Southeast Asia,Process pumps,420424,305020,9655,115404,27.4,generated
+2025-01,closed,Southeast Asia,Separators,207528,142296,4175,65232,31.4,generated
+2025-01,closed,Southeast Asia,Lifecycle service,599603,336797,0,262806,43.8,generated
+2025-02,closed,Nordics,Dosing pumps,3105391,1950579,0,1154812,37.2,generated
+2025-02,closed,Nordics,Process pumps,3173521,2265114,0,908407,28.6,generated
+2025-02,closed,Nordics,Separators,1934395,1304045,0,630350,32.6,generated
+2025-02,closed,Nordics,Lifecycle service,5174935,2689592,0,2485343,48.0,generated
+2025-02,closed,Rest of Europe,Dosing pumps,4087474,2618717,0,1468757,35.9,generated
+2025-02,closed,Rest of Europe,Process pumps,4059036,2866919,0,1192117,29.4,generated
+2025-02,closed,Rest of Europe,Separators,2966202,1988673,0,977529,33.0,generated
+2025-02,closed,Rest of Europe,Lifecycle service,6982384,3637409,0,3344975,47.9,generated
+2025-02,closed,United States,Dosing pumps,2364824,1613942,52210,750882,31.8,generated (consistent with us_equipment_margin_monthly.csv)
+2025-02,closed,United States,Process pumps,1178100,820202,26010,357898,30.4,generated (consistent with us_equipment_margin_monthly.csv)
+2025-02,closed,United States,Separators,377300,242944,9800,134356,35.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-02,closed,United States,Lifecycle service,1511357,830555,0,680802,45.0,generated
+2025-02,closed,Southeast Asia,Dosing pumps,853002,571665,18666,281337,33.0,generated
+2025-02,closed,Southeast Asia,Process pumps,451049,321623,9761,129426,28.7,generated
+2025-02,closed,Southeast Asia,Separators,225003,156008,4133,68995,30.7,generated
+2025-02,closed,Southeast Asia,Lifecycle service,625514,341782,0,283732,45.4,generated
+2025-03,closed,Nordics,Dosing pumps,3221682,2030338,0,1191344,37.0,generated
+2025-03,closed,Nordics,Process pumps,3401951,2422918,0,979033,28.8,generated
+2025-03,closed,Nordics,Separators,2261867,1517652,0,744215,32.9,generated
+2025-03,closed,Nordics,Lifecycle service,5433929,2812929,0,2621000,48.2,generated
+2025-03,closed,Rest of Europe,Dosing pumps,4889358,3124807,0,1764551,36.1,generated
+2025-03,closed,Rest of Europe,Process pumps,4580613,3170215,0,1410398,30.8,generated
+2025-03,closed,Rest of Europe,Separators,3690728,2445222,0,1245506,33.7,generated
+2025-03,closed,Rest of Europe,Lifecycle service,7354758,3841577,0,3513181,47.8,generated
+2025-03,closed,United States,Dosing pumps,2662968,1799769,58793,863199,32.4,generated (consistent with us_equipment_margin_monthly.csv)
+2025-03,closed,United States,Process pumps,1309000,942497,28900,366503,28.0,generated (consistent with us_equipment_margin_monthly.csv)
+2025-03,closed,United States,Separators,903210,582217,23460,320993,35.5,generated (consistent with us_equipment_margin_monthly.csv)
+2025-03,closed,United States,Lifecycle service,1503421,820924,0,682497,45.4,generated
+2025-03,closed,Southeast Asia,Dosing pumps,1002811,661245,19902,341566,34.1,generated
+2025-03,closed,Southeast Asia,Process pumps,500370,357143,11339,143227,28.6,generated
+2025-03,closed,Southeast Asia,Separators,240035,164740,5802,75295,31.4,generated
+2025-03,closed,Southeast Asia,Lifecycle service,648282,378813,0,269469,41.6,generated
+2025-04,closed,Nordics,Dosing pumps,3150781,2033512,0,1117269,35.5,generated
+2025-04,closed,Nordics,Process pumps,3275135,2316306,0,958829,29.3,generated
+2025-04,closed,Nordics,Separators,2132491,1426834,0,705657,33.1,generated
+2025-04,closed,Nordics,Lifecycle service,5403223,2800410,0,2602813,48.2,generated
+2025-04,closed,Rest of Europe,Dosing pumps,4775771,3070251,0,1705520,35.7,generated
+2025-04,closed,Rest of Europe,Process pumps,4126233,2851093,0,1275140,30.9,generated
+2025-04,closed,Rest of Europe,Separators,3099808,2041189,0,1058619,34.2,generated
+2025-04,closed,Rest of Europe,Lifecycle service,7200646,3748964,0,3451682,47.9,generated
+2025-04,closed,United States,Dosing pumps,2845920,1945427,62832,900493,31.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-04,closed,United States,Process pumps,1492260,1047685,32946,444575,29.8,generated (consistent with us_equipment_margin_monthly.csv)
+2025-04,closed,United States,Separators,772310,510333,20060,261977,33.9,generated (consistent with us_equipment_margin_monthly.csv)
+2025-04,closed,United States,Lifecycle service,1496891,810753,0,686138,45.8,generated
+2025-04,closed,Southeast Asia,Dosing pumps,1027471,698836,26191,328635,32.0,generated
+2025-04,closed,Southeast Asia,Process pumps,455435,326741,8424,128694,28.3,generated
+2025-04,closed,Southeast Asia,Separators,249376,170470,4977,78906,31.6,generated
+2025-04,closed,Southeast Asia,Lifecycle service,635983,355949,0,280034,44.0,generated
+2025-05,closed,Nordics,Dosing pumps,3593908,2272906,0,1321002,36.8,generated
+2025-05,closed,Nordics,Process pumps,3078536,2175580,0,902956,29.3,generated
+2025-05,closed,Nordics,Separators,2292374,1539127,0,753247,32.9,generated
+2025-05,closed,Nordics,Lifecycle service,5285415,2735376,0,2550039,48.2,generated
+2025-05,closed,Rest of Europe,Dosing pumps,4987915,3255778,0,1732137,34.7,generated
+2025-05,closed,Rest of Europe,Process pumps,4270895,2977454,0,1293441,30.3,generated
+2025-05,closed,Rest of Europe,Separators,3331385,2246584,0,1084801,32.6,generated
+2025-05,closed,Rest of Europe,Lifecycle service,7257203,3800022,0,3457181,47.6,generated
+2025-05,closed,United States,Dosing pumps,2202200,1778155,334620,424045,19.3,generated (consistent with us_equipment_margin_monthly.csv)
+2025-05,closed,United States,Process pumps,1256640,1056264,190944,200376,15.9,generated (consistent with us_equipment_margin_monthly.csv)
+2025-05,closed,United States,Separators,1502270,967161,39020,535109,35.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-05,closed,United States,Lifecycle service,1467609,801324,0,666285,45.4,generated
+2025-05,closed,Southeast Asia,Dosing pumps,1027030,685451,21564,341579,33.3,generated
+2025-05,closed,Southeast Asia,Process pumps,508880,361707,11756,147173,28.9,generated
+2025-05,closed,Southeast Asia,Separators,253293,174974,5920,78319,30.9,generated
+2025-05,closed,Southeast Asia,Lifecycle service,673492,380186,0,293306,43.6,generated
+2025-06,closed,Nordics,Dosing pumps,3647139,2304085,0,1343054,36.8,generated
+2025-06,closed,Nordics,Process pumps,3496467,2447492,0,1048975,30.0,generated
+2025-06,closed,Nordics,Separators,2448932,1645137,0,803795,32.8,generated
+2025-06,closed,Nordics,Lifecycle service,5451758,2825619,0,2626139,48.2,generated
+2025-06,closed,Rest of Europe,Dosing pumps,5085778,3246265,0,1839513,36.2,generated
+2025-06,closed,Rest of Europe,Process pumps,4797072,3399355,0,1397717,29.1,generated
+2025-06,closed,Rest of Europe,Separators,3703749,2525281,0,1178468,31.8,generated
+2025-06,closed,Rest of Europe,Lifecycle service,7248499,3698004,0,3550495,49.0,generated
+2025-06,closed,United States,Dosing pumps,2861369,2152611,434779,708758,24.8,generated (consistent with us_equipment_margin_monthly.csv)
+2025-06,closed,United States,Process pumps,1583366,1245787,240589,337579,21.3,generated (consistent with us_equipment_margin_monthly.csv)
+2025-06,closed,United States,Separators,1155770,756636,30020,399134,34.5,generated (consistent with us_equipment_margin_monthly.csv)
+2025-06,closed,United States,Lifecycle service,1482696,833152,0,649544,43.8,generated
+2025-06,closed,Southeast Asia,Dosing pumps,1059497,720730,21093,338767,32.0,generated
+2025-06,closed,Southeast Asia,Process pumps,534325,387924,8561,146401,27.4,generated
+2025-06,closed,Southeast Asia,Separators,261095,182900,5465,78195,29.9,generated
+2025-06,closed,Southeast Asia,Lifecycle service,674986,378835,0,296151,43.9,generated
+2025-07,closed,Nordics,Dosing pumps,2721441,1771086,0,950355,34.9,generated
+2025-07,closed,Nordics,Process pumps,2399380,1651749,0,747631,31.2,generated
+2025-07,closed,Nordics,Separators,1678499,1132763,0,545736,32.5,generated
+2025-07,closed,Nordics,Lifecycle service,4987333,2653576,0,2333757,46.8,generated
+2025-07,closed,Rest of Europe,Dosing pumps,3615028,2336508,0,1278520,35.4,generated
+2025-07,closed,Rest of Europe,Process pumps,3398346,2407590,0,990756,29.2,generated
+2025-07,closed,Rest of Europe,Separators,2654323,1772720,0,881603,33.2,generated
+2025-07,closed,Rest of Europe,Lifecycle service,6847706,3597400,0,3250306,47.5,generated
+2025-07,closed,United States,Dosing pumps,2041744,1547205,310239,494539,24.2,generated (consistent with us_equipment_margin_monthly.csv)
+2025-07,closed,United States,Process pumps,1074427,845528,163257,228899,21.3,generated (consistent with us_equipment_margin_monthly.csv)
+2025-07,closed,United States,Separators,1034880,668838,26880,366042,35.4,generated (consistent with us_equipment_margin_monthly.csv)
+2025-07,closed,United States,Lifecycle service,1403249,764137,0,639112,45.5,generated
+2025-07,closed,Southeast Asia,Dosing pumps,837051,560422,17864,276629,33.0,generated
+2025-07,closed,Southeast Asia,Process pumps,376022,273225,8217,102797,27.3,generated
+2025-07,closed,Southeast Asia,Separators,190263,133209,4093,57054,30.0,generated
+2025-07,closed,Southeast Asia,Lifecycle service,624728,351706,0,273022,43.7,generated
+2025-08,closed,Nordics,Dosing pumps,3037276,1923457,0,1113819,36.7,generated
+2025-08,closed,Nordics,Process pumps,2963855,2091404,0,872451,29.4,generated
+2025-08,closed,Nordics,Separators,1990275,1312640,0,677635,34.0,generated
+2025-08,closed,Nordics,Lifecycle service,5256982,2705795,0,2551187,48.5,generated
+2025-08,closed,Rest of Europe,Dosing pumps,4469994,2899058,0,1570936,35.1,generated
+2025-08,closed,Rest of Europe,Process pumps,3884340,2706761,0,1177579,30.3,generated
+2025-08,closed,Rest of Europe,Separators,3085585,2055278,0,1030307,33.4,generated
+2025-08,closed,Rest of Europe,Lifecycle service,7092940,3683180,0,3409760,48.1,generated
+2025-08,closed,United States,Dosing pumps,2349104,1748574,356942,600530,25.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-08,closed,United States,Process pumps,1272348,999316,193331,273032,21.5,generated (consistent with us_equipment_margin_monthly.csv)
+2025-08,closed,United States,Separators,716870,478152,18620,238718,33.3,generated (consistent with us_equipment_margin_monthly.csv)
+2025-08,closed,United States,Lifecycle service,1430716,770870,0,659846,46.1,generated
+2025-08,closed,Southeast Asia,Dosing pumps,858237,572485,18314,285752,33.3,generated
+2025-08,closed,Southeast Asia,Process pumps,458165,326499,7973,131666,28.7,generated
+2025-08,closed,Southeast Asia,Separators,222670,155354,4190,67316,30.2,generated
+2025-08,closed,Southeast Asia,Lifecycle service,646073,359485,0,286588,44.4,generated
+2025-09,closed,Nordics,Dosing pumps,3743826,2412333,0,1331493,35.6,generated
+2025-09,closed,Nordics,Process pumps,3321260,2343170,0,978090,29.4,generated
+2025-09,closed,Nordics,Separators,2304200,1589718,0,714482,31.0,generated
+2025-09,closed,Nordics,Lifecycle service,5417736,2850935,0,2566801,47.4,generated
+2025-09,closed,Rest of Europe,Dosing pumps,5107181,3330746,0,1776435,34.8,generated
+2025-09,closed,Rest of Europe,Process pumps,4725138,3276946,0,1448192,30.6,generated
+2025-09,closed,Rest of Europe,Separators,3630016,2467249,0,1162767,32.0,generated
+2025-09,closed,Rest of Europe,Lifecycle service,7459960,3793670,0,3666290,49.1,generated
+2025-09,closed,United States,Dosing pumps,2832097,2248326,551707,583771,20.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-09,closed,United States,Process pumps,1441994,1216998,280908,224996,15.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-09,closed,United States,Separators,858550,559306,22300,299244,34.9,generated (consistent with us_equipment_margin_monthly.csv)
+2025-09,closed,United States,Lifecycle service,1515991,825318,0,690673,45.6,generated
+2025-09,closed,Southeast Asia,Dosing pumps,1106600,730082,23613,376518,34.0,generated
+2025-09,closed,Southeast Asia,Process pumps,528732,381026,11054,147706,27.9,generated
+2025-09,closed,Southeast Asia,Separators,269903,187364,6348,82539,30.6,generated
+2025-09,closed,Southeast Asia,Lifecycle service,693783,385585,0,308198,44.4,generated
+2025-10,closed,Nordics,Dosing pumps,3905534,2466378,0,1439156,36.8,generated
+2025-10,closed,Nordics,Process pumps,3215705,2246175,0,969530,30.1,generated
+2025-10,closed,Nordics,Separators,2099060,1397604,0,701456,33.4,generated
+2025-10,closed,Nordics,Lifecycle service,5509869,2794649,0,2715220,49.3,generated
+2025-10,closed,Rest of Europe,Dosing pumps,5115079,3305503,0,1809576,35.4,generated
+2025-10,closed,Rest of Europe,Process pumps,4619137,3312767,0,1306370,28.3,generated
+2025-10,closed,Rest of Europe,Separators,3439445,2350830,0,1088615,31.7,generated
+2025-10,closed,Rest of Europe,Lifecycle service,7522291,3935807,0,3586484,47.7,generated
+2025-10,closed,United States,Dosing pumps,2754851,2124116,536659,630735,22.9,generated (consistent with us_equipment_margin_monthly.csv)
+2025-10,closed,United States,Process pumps,1524723,1232633,297024,292090,19.2,generated (consistent with us_equipment_margin_monthly.csv)
+2025-10,closed,United States,Separators,1321320,842091,34320,479229,36.3,generated (consistent with us_equipment_margin_monthly.csv)
+2025-10,closed,United States,Lifecycle service,1553344,852898,0,700446,45.1,generated
+2025-10,closed,Southeast Asia,Dosing pumps,1003231,669290,18792,333941,33.3,generated
+2025-10,closed,Southeast Asia,Process pumps,566911,397807,11451,169104,29.8,generated
+2025-10,closed,Southeast Asia,Separators,275289,188111,5525,87178,31.7,generated
+2025-10,closed,Southeast Asia,Lifecycle service,716096,400700,0,315396,44.0,generated
+2025-11,closed,Nordics,Dosing pumps,3567006,2301642,0,1265364,35.5,generated
+2025-11,closed,Nordics,Process pumps,3462286,2437217,0,1025069,29.6,generated
+2025-11,closed,Nordics,Separators,2403858,1618510,0,785348,32.7,generated
+2025-11,closed,Nordics,Lifecycle service,5500425,2790303,0,2710122,49.3,generated
+2025-11,closed,Rest of Europe,Dosing pumps,5109302,3298764,0,1810538,35.4,generated
+2025-11,closed,Rest of Europe,Process pumps,4869306,3338995,0,1530311,31.4,generated
+2025-11,closed,Rest of Europe,Separators,3631094,2432199,0,1198895,33.0,generated
+2025-11,closed,Rest of Europe,Lifecycle service,7607411,3937041,0,3670370,48.2,generated
+2025-11,closed,United States,Dosing pumps,2815564,2175808,548486,639756,22.7,generated (consistent with us_equipment_margin_monthly.csv)
+2025-11,closed,United States,Process pumps,1466080,1186826,285600,279254,19.0,generated (consistent with us_equipment_margin_monthly.csv)
+2025-11,closed,United States,Separators,897050,568884,23300,328166,36.6,generated (consistent with us_equipment_margin_monthly.csv)
+2025-11,closed,United States,Lifecycle service,1545040,853262,0,691778,44.8,generated
+2025-11,closed,Southeast Asia,Dosing pumps,1094642,727587,26168,367055,33.5,generated
+2025-11,closed,Southeast Asia,Process pumps,584591,420232,13298,164359,28.1,generated
+2025-11,closed,Southeast Asia,Separators,298399,205788,6188,92611,31.0,generated
+2025-11,closed,Southeast Asia,Lifecycle service,694981,380846,0,314135,45.2,generated
+2025-12,closed,Nordics,Dosing pumps,4079918,2640368,0,1439550,35.3,generated
+2025-12,closed,Nordics,Process pumps,3822898,2675921,0,1146977,30.0,generated
+2025-12,closed,Nordics,Separators,2801049,1898118,0,902931,32.2,generated
+2025-12,closed,Nordics,Lifecycle service,5706659,3043274,0,2663385,46.7,generated
+2025-12,closed,Rest of Europe,Dosing pumps,5984389,3802484,0,2181905,36.5,generated
+2025-12,closed,Rest of Europe,Process pumps,5319455,3656941,0,1662514,31.3,generated
+2025-12,closed,Rest of Europe,Separators,4253896,2873896,0,1380000,32.4,generated
+2025-12,closed,Rest of Europe,Lifecycle service,7748245,4121755,0,3626490,46.8,generated
+2025-12,closed,United States,Dosing pumps,3081183,2361202,600230,719981,23.4,generated (consistent with us_equipment_margin_monthly.csv)
+2025-12,closed,United States,Process pumps,1671331,1362010,325584,309321,18.5,generated (consistent with us_equipment_margin_monthly.csv)
+2025-12,closed,United States,Separators,1565410,1038321,40660,527089,33.7,generated (consistent with us_equipment_margin_monthly.csv)
+2025-12,closed,United States,Lifecycle service,1584385,853571,0,730814,46.1,generated
+2025-12,closed,Southeast Asia,Dosing pumps,1359545,911961,26786,447584,32.9,generated
+2025-12,closed,Southeast Asia,Process pumps,611875,438992,11583,172883,28.3,generated
+2025-12,closed,Southeast Asia,Separators,326494,222732,6473,103762,31.8,generated
+2025-12,closed,Southeast Asia,Lifecycle service,740711,414681,0,326030,44.0,generated
+2026-01,closed,Nordics,Dosing pumps,3180240,2074489,0,1105751,34.8,generated
+2026-01,closed,Nordics,Process pumps,2947754,2031824,0,915930,31.1,generated
+2026-01,closed,Nordics,Separators,1751150,1175627,0,575523,32.9,generated
+2026-01,closed,Nordics,Lifecycle service,5202962,2764699,0,2438263,46.9,generated
+2026-01,closed,Rest of Europe,Dosing pumps,4437197,2796365,0,1640832,37.0,generated
+2026-01,closed,Rest of Europe,Process pumps,3882950,2724558,0,1158392,29.8,generated
+2026-01,closed,Rest of Europe,Separators,2992169,2030991,0,961178,32.1,generated
+2026-01,closed,Rest of Europe,Lifecycle service,7250486,3812928,0,3437558,47.4,generated
+2026-01,closed,United States,Dosing pumps,2269147,1751544,442042,517603,22.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-01,closed,United States,Process pumps,1231507,995735,239904,235772,19.1,generated (consistent with us_equipment_margin_monthly.csv)
+2026-01,closed,United States,Separators,976360,628527,25360,347833,35.6,generated (consistent with us_equipment_margin_monthly.csv)
+2026-01,closed,United States,Lifecycle service,1488399,807403,0,680996,45.8,generated
+2026-01,closed,Southeast Asia,Dosing pumps,951205,643876,22522,307329,32.3,generated
+2026-01,closed,Southeast Asia,Process pumps,474266,344246,9555,130020,27.4,generated
+2026-01,closed,Southeast Asia,Separators,219838,150757,4804,69081,31.4,generated
+2026-01,closed,Southeast Asia,Lifecycle service,682983,383557,0,299426,43.8,generated
+2026-02,closed,Nordics,Dosing pumps,3264463,2072121,0,1192342,36.5,generated
+2026-02,closed,Nordics,Process pumps,3043221,2085364,0,957857,31.5,generated
+2026-02,closed,Nordics,Separators,2008411,1331219,0,677192,33.7,generated
+2026-02,closed,Nordics,Lifecycle service,5149714,2663986,0,2485728,48.3,generated
+2026-02,closed,Rest of Europe,Dosing pumps,4619324,2940610,0,1678714,36.3,generated
+2026-02,closed,Rest of Europe,Process pumps,3965022,2765629,0,1199393,30.2,generated
+2026-02,closed,Rest of Europe,Separators,3201489,2098544,0,1102945,34.5,generated
+2026-02,closed,Rest of Europe,Lifecycle service,7208217,3768635,0,3439582,47.7,generated
+2026-02,closed,United States,Dosing pumps,2284325,1756889,444998,527436,23.1,generated (consistent with us_equipment_margin_monthly.csv)
+2026-02,closed,United States,Process pumps,1231507,987083,239904,244424,19.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-02,closed,United States,Separators,743050,497776,19300,245274,33.0,generated (consistent with us_equipment_margin_monthly.csv)
+2026-02,closed,United States,Lifecycle service,1494495,815430,0,679065,45.4,generated
+2026-02,closed,Southeast Asia,Dosing pumps,1000890,680669,20417,320221,32.0,generated
+2026-02,closed,Southeast Asia,Process pumps,512189,368345,10997,143844,28.1,generated
+2026-02,closed,Southeast Asia,Separators,262641,183873,6514,78768,30.0,generated
+2026-02,closed,Southeast Asia,Lifecycle service,683455,385207,0,298248,43.6,generated
+2026-03,closed,Nordics,Dosing pumps,3841314,2473272,0,1368042,35.6,generated
+2026-03,closed,Nordics,Process pumps,3267591,2220170,0,1047421,32.1,generated
+2026-03,closed,Nordics,Separators,2332482,1594838,0,737644,31.6,generated
+2026-03,closed,Nordics,Lifecycle service,5321290,2719851,0,2601439,48.9,generated
+2026-03,closed,Rest of Europe,Dosing pumps,5029946,3257985,0,1771961,35.2,generated
+2026-03,closed,Rest of Europe,Process pumps,4533494,3162717,0,1370777,30.2,generated
+2026-03,closed,Rest of Europe,Separators,3355649,2243528,0,1112121,33.1,generated
+2026-03,closed,Rest of Europe,Lifecycle service,7514909,3961482,0,3553427,47.3,generated
+2026-03,closed,United States,Dosing pumps,2572712,2018972,501178,553740,21.5,generated (consistent with us_equipment_margin_monthly.csv)
+2026-03,closed,United States,Process pumps,1319472,1072643,257040,246829,18.7,generated (consistent with us_equipment_margin_monthly.csv)
+2026-03,closed,United States,Separators,974820,638389,25320,336431,34.5,generated (consistent with us_equipment_margin_monthly.csv)
+2026-03,closed,United States,Lifecycle service,1490362,821846,0,668516,44.9,generated
+2026-03,closed,Southeast Asia,Dosing pumps,1102003,738318,21070,363685,33.0,generated
+2026-03,closed,Southeast Asia,Process pumps,572421,411001,12673,161420,28.2,generated
+2026-03,closed,Southeast Asia,Separators,285597,198621,6157,86976,30.5,generated
+2026-03,closed,Southeast Asia,Lifecycle service,728294,406100,0,322194,44.2,generated
+2026-04,closed,Nordics,Dosing pumps,3394225,2178793,0,1215432,35.8,generated
+2026-04,closed,Nordics,Process pumps,3034626,2115130,0,919496,30.3,generated
+2026-04,closed,Nordics,Separators,2061737,1401175,0,660562,32.0,generated
+2026-04,closed,Nordics,Lifecycle service,5304682,2749112,0,2555570,48.2,generated
+2026-04,closed,Rest of Europe,Dosing pumps,4782695,3044757,0,1737938,36.3,generated
+2026-04,closed,Rest of Europe,Process pumps,4161662,2941457,0,1220205,29.3,generated
+2026-04,closed,Rest of Europe,Separators,3449441,2287035,0,1162406,33.7,generated
+2026-04,closed,Rest of Europe,Lifecycle service,7207681,3728900,0,3478781,48.3,generated
+2026-04,closed,United States,Dosing pumps,2223612,1697529,433171,526083,23.7,generated (consistent with us_equipment_margin_monthly.csv)
+2026-04,closed,United States,Process pumps,1319472,1069018,257040,250454,19.0,generated (consistent with us_equipment_margin_monthly.csv)
+2026-04,closed,United States,Separators,1563100,1022420,40600,540680,34.6,generated (consistent with us_equipment_margin_monthly.csv)
+2026-04,closed,United States,Lifecycle service,1460360,800267,0,660093,45.2,generated
+2026-04,closed,Southeast Asia,Dosing pumps,1059543,706089,21431,353454,33.4,generated
+2026-04,closed,Southeast Asia,Process pumps,572621,414313,13362,158308,27.6,generated
+2026-04,closed,Southeast Asia,Separators,263192,181716,6339,81476,31.0,generated
+2026-04,closed,Southeast Asia,Lifecycle service,716346,408315,0,308031,43.0,generated
+2026-05,closed,Nordics,Dosing pumps,3630602,2326669,0,1303933,35.9,generated
+2026-05,closed,Nordics,Process pumps,3219156,2226833,0,992323,30.8,generated
+2026-05,closed,Nordics,Separators,2292385,1552092,0,740293,32.3,generated
+2026-05,closed,Nordics,Lifecycle service,5443453,2854536,0,2588917,47.6,generated
+2026-05,closed,Rest of Europe,Dosing pumps,5144929,3321853,0,1823076,35.4,generated
+2026-05,closed,Rest of Europe,Process pumps,4564460,3168236,0,1396224,30.6,generated
+2026-05,closed,Rest of Europe,Separators,3489401,2329151,0,1160250,33.3,generated
+2026-05,closed,Rest of Europe,Lifecycle service,7326765,3822403,0,3504362,47.8,generated
+2026-05,closed,United States,Dosing pumps,2360216,1817699,459782,542517,23.0,generated (consistent with us_equipment_margin_monthly.csv)
+2026-05,closed,United States,Process pumps,1290150,1055280,251328,234870,18.2,generated (consistent with us_equipment_margin_monthly.csv)
+2026-05,closed,United States,Separators,1506120,1010604,39120,495516,32.9,generated (consistent with us_equipment_margin_monthly.csv)
+2026-05,closed,United States,Lifecycle service,1536093,831475,0,704618,45.9,generated
+2026-05,closed,Southeast Asia,Dosing pumps,1074233,710175,23474,364058,33.9,generated
+2026-05,closed,Southeast Asia,Process pumps,531998,377759,12680,154239,29.0,generated
+2026-05,closed,Southeast Asia,Separators,275073,194166,6653,80907,29.4,generated
+2026-05,closed,Southeast Asia,Lifecycle service,757170,429892,0,327278,43.2,generated
+2026-06,closed,Nordics,Dosing pumps,3844112,2480728,0,1363384,35.5,generated
+2026-06,closed,Nordics,Process pumps,3431534,2344598,0,1086936,31.7,generated
+2026-06,closed,Nordics,Separators,2450098,1653505,0,796593,32.5,generated
+2026-06,closed,Nordics,Lifecycle service,5602365,2929575,0,2672790,47.7,generated
+2026-06,closed,Rest of Europe,Dosing pumps,5399418,3505525,0,1893893,35.1,generated
+2026-06,closed,Rest of Europe,Process pumps,5037467,3584297,0,1453170,28.8,generated
+2026-06,closed,Rest of Europe,Separators,3734269,2498664,0,1235605,33.1,generated
+2026-06,closed,Rest of Europe,Lifecycle service,7592203,3949001,0,3643202,48.0,generated
+2026-06,closed,United States,Dosing pumps,2375395,1857979,462739,517416,21.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-06,closed,United States,Process pumps,1407437,1137836,274176,269601,19.2,generated (consistent with us_equipment_margin_monthly.csv)
+2026-06,closed,United States,Separators,930160,592031,24160,338129,36.4,generated (consistent with us_equipment_margin_monthly.csv)
+2026-06,closed,United States,Lifecycle service,1591656,876989,0,714667,44.9,generated
+2026-06,closed,Southeast Asia,Dosing pumps,1204144,800627,26129,403517,33.5,generated
+2026-06,closed,Southeast Asia,Process pumps,599226,430533,13574,168693,28.2,generated
+2026-06,closed,Southeast Asia,Separators,304108,205225,6525,98883,32.5,generated
+2026-06,closed,Southeast Asia,Lifecycle service,763670,422010,0,341660,44.7,generated
+2026-07,closed,Nordics,Dosing pumps,2973929,1906623,0,1067306,35.9,generated
+2026-07,closed,Nordics,Process pumps,2540710,1791401,0,749309,29.5,generated
+2026-07,closed,Nordics,Separators,1708561,1148769,0,559792,32.8,generated
+2026-07,closed,Nordics,Lifecycle service,5109336,2595551,0,2513785,49.2,generated
+2026-07,closed,Rest of Europe,Dosing pumps,4191574,2620062,0,1571512,37.5,generated
+2026-07,closed,Rest of Europe,Process pumps,3492535,2455394,0,1037141,29.7,generated
+2026-07,closed,Rest of Europe,Separators,2804441,1913904,0,890537,31.8,generated
+2026-07,closed,Rest of Europe,Lifecycle service,7076674,3625363,0,3451311,48.8,generated
+2026-07,closed,United States,Dosing pumps,1897280,1445176,369600,452104,23.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-07,closed,United States,Process pumps,996934,817217,194208,179717,18.0,generated (consistent with us_equipment_margin_monthly.csv)
+2026-07,closed,United States,Separators,1597750,1039099,41500,558651,35.0,generated (consistent with us_equipment_margin_monthly.csv)
+2026-07,closed,United States,Lifecycle service,1370675,754862,0,615813,44.9,generated
+2026-07,closed,Southeast Asia,Dosing pumps,921413,623098,21429,298315,32.4,generated
+2026-07,closed,Southeast Asia,Process pumps,424536,309976,9399,114560,27.0,generated
+2026-07,closed,Southeast Asia,Separators,216320,147688,5216,68632,31.7,generated
+2026-07,closed,Southeast Asia,Lifecycle service,697853,397635,0,300218,43.0,generated
+2026-08,closed,Nordics,Dosing pumps,3113127,1976581,0,1136546,36.5,generated
+2026-08,closed,Nordics,Process pumps,3052796,2139127,0,913669,29.9,generated
+2026-08,closed,Nordics,Separators,2031332,1406711,0,624621,30.7,generated
+2026-08,closed,Nordics,Lifecycle service,5246350,2774009,0,2472341,47.1,generated
+2026-08,closed,Rest of Europe,Dosing pumps,4471799,2837118,0,1634681,36.6,generated
+2026-08,closed,Rest of Europe,Process pumps,4183547,2972410,0,1211137,29.0,generated
+2026-08,closed,Rest of Europe,Separators,2995428,2024236,0,971192,32.4,generated
+2026-08,closed,Rest of Europe,Lifecycle service,7299505,3677055,0,3622450,49.6,generated
+2026-08,closed,United States,Dosing pumps,2117364,1638345,412474,479019,22.6,generated (consistent with us_equipment_margin_monthly.csv)
+2026-08,closed,United States,Process pumps,1143542,933139,222768,210403,18.4,generated (consistent with us_equipment_margin_monthly.csv)
+2026-08,closed,United States,Separators,492800,339382,32000,153418,31.1,generated (consistent with us_equipment_margin_monthly.csv)
+2026-08,closed,United States,Lifecycle service,1443644,794610,0,649034,45.0,generated
+2026-08,closed,Southeast Asia,Dosing pumps,1032401,687093,21785,345308,33.4,generated
+2026-08,closed,Southeast Asia,Process pumps,489182,352051,8833,137131,28.0,generated
+2026-08,closed,Southeast Asia,Separators,263882,182571,5341,81311,30.8,generated
+2026-08,closed,Southeast Asia,Lifecycle service,736272,410893,0,325379,44.2,generated
+2026-09,closed,Nordics,Dosing pumps,3992202,2520284,0,1471918,36.9,generated
+2026-09,closed,Nordics,Process pumps,3479941,2466703,0,1013238,29.1,generated
+2026-09,closed,Nordics,Separators,2379430,1570026,0,809404,34.0,generated
+2026-09,closed,Nordics,Lifecycle service,5582980,2905841,0,2677139,48.0,generated
+2026-09,closed,Rest of Europe,Dosing pumps,5390726,3488507,0,1902219,35.3,generated
+2026-09,closed,Rest of Europe,Process pumps,4557084,3212682,0,1344402,29.5,generated
+2026-09,closed,Rest of Europe,Separators,3803471,2557520,0,1245951,32.8,generated
+2026-09,closed,Rest of Europe,Lifecycle service,7822692,4047236,0,3775456,48.3,generated
+2026-09,closed,United States,Dosing pumps,2443697,1892951,476045,550746,22.5,generated (consistent with us_equipment_margin_monthly.csv)
+2026-09,closed,United States,Process pumps,1436758,1165152,279888,271606,18.9,generated (consistent with us_equipment_margin_monthly.csv)
+2026-09,closed,United States,Separators,1039500,712565,67500,326935,31.5,generated (consistent with us_equipment_margin_monthly.csv)
+2026-09,closed,United States,Lifecycle service,1519553,835921,0,683632,45.0,generated
+2026-09,closed,Southeast Asia,Dosing pumps,1203677,810028,26870,393649,32.7,generated
+2026-09,closed,Southeast Asia,Process pumps,591882,421854,10478,170028,28.7,generated
+2026-09,closed,Southeast Asia,Separators,297216,206277,5817,90939,30.6,generated
+2026-09,closed,Southeast Asia,Lifecycle service,759046,421019,0,338027,44.5,generated
+2026-10,closed,Nordics,Dosing pumps,4052969,2573484,0,1479485,36.5,generated
+2026-10,closed,Nordics,Process pumps,3372196,2395261,0,976935,29.0,generated
+2026-10,closed,Nordics,Separators,2370290,1586812,0,783478,33.1,generated
+2026-10,closed,Nordics,Lifecycle service,5530459,2876839,0,2653620,48.0,generated
+2026-10,closed,Rest of Europe,Dosing pumps,5786875,3672034,0,2114841,36.5,generated
+2026-10,closed,Rest of Europe,Process pumps,4952233,3461379,0,1490854,30.1,generated
+2026-10,closed,Rest of Europe,Separators,3723180,2464241,0,1258939,33.8,generated
+2026-10,closed,Rest of Europe,Lifecycle service,7636217,4017941,0,3618276,47.4,generated
+2026-10,closed,United States,Dosing pumps,2360216,1827851,459782,532365,22.6,generated (consistent with us_equipment_margin_monthly.csv)
+2026-10,closed,United States,Process pumps,1436758,1151953,279888,284805,19.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-10,closed,United States,Separators,2306150,1596583,149750,709567,30.8,generated (consistent with us_equipment_margin_monthly.csv)
+2026-10,closed,United States,Lifecycle service,1419283,776284,0,642999,45.3,generated
+2026-10,closed,Southeast Asia,Dosing pumps,1188620,793170,24576,395450,33.3,generated
+2026-10,closed,Southeast Asia,Process pumps,621271,448673,13331,172598,27.8,generated
+2026-10,closed,Southeast Asia,Separators,317414,216392,6989,101022,31.8,generated
+2026-10,closed,Southeast Asia,Lifecycle service,793708,444902,0,348806,43.9,generated
+2026-11,flash,Nordics,Dosing pumps,3769623,2448538,0,1321085,35.0,generated
+2026-11,flash,Nordics,Process pumps,3504651,2441478,0,1063173,30.3,generated
+2026-11,flash,Nordics,Separators,2573108,1729002,0,844106,32.8,generated
+2026-11,flash,Nordics,Lifecycle service,5461732,2798889,0,2662843,48.8,generated
+2026-11,flash,Rest of Europe,Dosing pumps,5387654,3422955,0,1964699,36.5,generated
+2026-11,flash,Rest of Europe,Process pumps,4796679,3404636,0,1392043,29.0,generated
+2026-11,flash,Rest of Europe,Separators,4018741,2617253,0,1401488,34.9,generated
+2026-11,flash,Rest of Europe,Lifecycle service,7823643,4077488,0,3746155,47.9,generated
+2026-11,flash,United States,Dosing pumps,2420929,1866820,471610,554109,22.9,generated (consistent with us_equipment_margin_monthly.csv)
+2026-11,flash,United States,Process pumps,1436758,1185200,279888,251558,17.5,generated (consistent with us_equipment_margin_monthly.csv)
+2026-11,flash,United States,Separators,0,0,0,0,,generated (consistent with us_equipment_margin_monthly.csv)
+2026-11,flash,United States,Lifecycle service,1488886,822238,0,666648,44.8,generated
+2026-11,flash,Southeast Asia,Dosing pumps,1152428,763074,23962,389354,33.8,generated
+2026-11,flash,Southeast Asia,Process pumps,642509,462979,14448,179530,27.9,generated
+2026-11,flash,Southeast Asia,Separators,323853,218782,7658,105071,32.4,generated
+2026-11,flash,Southeast Asia,Lifecycle service,789851,450335,0,339516,43.0,generated

@@ -1,0 +1,25 @@
+month,period_status,lost_deals,lost_on_price,price_share_pct,trailing_12m_lost_deals,trailing_12m_lost_on_price,trailing_12m_price_share_pct,source
+2024-12,closed,8,1,12.5,,,,generated
+2025-01,closed,7,1,14.3,,,,generated
+2025-02,closed,8,1,12.5,,,,generated
+2025-03,closed,9,2,22.2,,,,generated
+2025-04,closed,7,1,14.3,,,,generated
+2025-05,closed,9,3,33.3,,,,generated
+2025-06,closed,10,4,40.0,,,,generated
+2025-07,closed,9,3,33.3,,,,generated
+2025-08,closed,10,4,40.0,,,,generated
+2025-09,closed,11,5,45.5,,,,generated
+2025-10,closed,12,6,50.0,,,,generated
+2025-11,closed,11,5,45.5,111,36,32.4,generated
+2025-12,closed,12,5,41.7,115,40,34.8,generated
+2026-01,closed,9,4,44.4,117,43,36.8,generated
+2026-02,closed,10,5,50.0,119,47,39.5,generated
+2026-03,closed,11,4,36.4,121,49,40.5,generated
+2026-04,closed,12,5,41.7,126,53,42.1,generated
+2026-05,closed,11,5,45.5,128,55,43.0,generated
+2026-06,closed,12,6,50.0,130,57,43.8,generated
+2026-07,closed,9,4,44.4,130,58,44.6,generated
+2026-08,closed,10,4,40.0,130,58,44.6,generated
+2026-09,closed,11,5,45.5,130,58,44.6,generated
+2026-10,closed,10,3,30.0,128,55,43.0,demo-env (hand reading 30 on 2026-11-04)
+2026-11,month to date (to 2026-11-23),7,3,42.9,124,53,42.7,generated

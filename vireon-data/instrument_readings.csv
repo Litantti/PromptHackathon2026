@@ -1,0 +1,11 @@
+instrument_id,read_at,value,outcome,rationale,evidence,source
+renewals,2026-07-06,94,holding,17 of 18 contracts renewed.,"Service renewal report, second quarter",demo-env
+tariff-rate,2026-08-03,5,holding,The tariff is 5 percent.,"US trade bulletin, August",demo-env
+brno-assembly-hours,2026-09-14,480,holding,Brno is fully staffed.,"Brno staffing plan, September",demo-env
+renewals,2026-10-16,84,weakened,Three of 19 contracts asked for a discount and lapsed.,"Service renewal report, third quarter",demo-env
+brno-assembly-hours,2026-10-19,410,holding,Two fitters leave Brno in November.,"Brno staffing plan, October",demo-env
+tariff-rate,2026-10-21,15,not holding,The US raises the tariff to 15 percent from November.,"US trade bulletin, October",demo-env
+us-duty-rate,2026-11-04,15.1,holding,Read from the sales notes.,Sales notes,demo-env
+tariffs-end-probability,2026-11-04,29,holding,Read from the sales notes.,Sales notes,demo-env
+lost-on-price,2026-11-04,30,weakened,Read from the sales notes (October).,Sales notes,demo-env
+tariffs-end-probability,2026-11-15,31,holding,Prediction market price.,Demo series,demo-env

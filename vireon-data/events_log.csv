@@ -1,0 +1,37 @@
+date,date_precision,category,market,event,source
+2025-04-09,exact,tariff,United States,US announces an additional tariff on EU goods from 1 May; EU-made pumps go from 1.7% to 11.7%,generated
+2025-04-30,month,orders,United States,US customers pull pump orders forward ahead of the tariff (April shipments +12%),generated
+2025-05-01,exact,tariff,United States,Effective US duty rate on EU dosing pumps rises to 11.7%,demo-env
+2025-05-01,exact,market,United States,Prediction market on 'US tariffs on EU goods end within 12 months' opens at about 50%,generated
+2025-06-01,exact,pricing,United States,Vireon adds an 8% tariff surcharge to the US pump price list; separator list prices unchanged,generated
+2025-07-01,month,competitor,United States,"Local US pump makers (Tallgrass Pump Works, Keelson Metering) raise list prices about 1.5%",generated
+2025-08-20,exact,tariff,United States,US-EU framework announced: 15% all-in tariff on most EU goods from 1 September; process equipment stays carved out,generated
+2025-09-01,exact,tariff,United States,Effective US duty rate on EU dosing pumps reaches 15.0%,demo-env
+2025-10-01,exact,pricing,United States,US pump surcharge raised to 12% of list price,demo-env (12% surcharge); date generated
+2025-10-01,exact,people,United States,US hiring freeze,demo-env (storyline mentions the US hiring freeze); date generated
+2025-11-12,exact,marketing,Southeast Asia,Singapore team exhibits at a regional water-industry trade fair in Kuala Lumpur,generated
+2026-02-01,month,competitor,Southeast Asia,A regional pump maker opens a service centre in Ho Chi Minh City,generated
+2026-03-01,month,competitor,United States,Local US pump makers raise list prices about 2%,generated
+2026-05-14,exact,competitor,United States,Tallgrass Pump Works opens a second US plant and offers 8-week lead times,generated
+2026-06-30,exact,decision,United States,Decision adopted: renew US lifecycle service contracts at list price,demo-env
+2026-07-06,exact,tariff,United States,US announces a 5% tariff on EU process equipment from 1 August,generated
+2026-07-06,exact,reading,United States,US service renewals Q2 2026: 94% (17 of 18),demo-env
+2026-07-15,exact,decision,United States,Decision adopted: hold US list prices through the tariff,demo-env
+2026-08-03,exact,reading,United States,US tariff on EU process equipment: 5%,demo-env
+2026-09-01,exact,decision,Czechia,Decision adopted: assemble US separator orders in Brno,demo-env
+2026-09-14,exact,reading,Czechia,Brno gives 480 assembly hours a week to US orders (fully staffed),demo-env
+2026-09-25,exact,people,Czechia,Two Brno separator fitters resign; they leave in November,demo-env (leave in November); resignation date generated
+2026-10-16,exact,reading,United States,US service renewals Q3 2026: 84%; three of 19 customers asked for a discount and let their contracts lapse (Kettlewick Wastewater Commission; Garnetholt Beverage Company; Fenmoor Municipal Water District),demo-env; customer names generated
+2026-10-19,exact,reading,Czechia,Brno assembly hours for US orders: 410 a week,demo-env
+2026-10-20,exact,meeting,,"Leadership team weekly: US tariff, Brno staffing, US service renewals",demo-env
+2026-10-21,exact,tariff,United States,US raises its tariff on EU process equipment from 5% to 15% from 1 November,demo-env
+2026-10-22,month,distributor,United States,Harbor Ridge reports that four of the eleven open separator customers ask for price protection (Juniper Reach Poultry Processing; Brindlemoor Regional Water Utility; Juniper Reach Wastewater Commission; Rushholt Produce Packers),demo-env; date and names generated
+2026-10-26,exact,meeting,United States,"US tariff response meeting: hold list prices, add a surcharge, or bring US final assembly forward (outcome open)",demo-env
+2026-10-28,exact,meeting,Czechia,Brno assembly capacity meeting,demo-env
+2026-10-31,month,orders,United States,"US separator shipments pulled forward before the 15% tariff: 5 units in October, none in November",generated
+2026-11-01,exact,tariff,United States,15% US tariff on EU process equipment takes effect: 15% on everything Vireon ships from Europe,demo-env
+2026-11-04,exact,reading,United States,"Spearhead indicators: US duty rate 15.1%, tariff-end probability 29%, lost-on-price share 30% (October)",demo-env
+2026-11-06,exact,people,Czechia,First Brno fitter leaves,demo-env (two fitters leave in November); date generated
+2026-11-15,exact,market,United States,Prediction market: 31% that US tariffs on EU goods end within 12 months,demo-env
+2026-11-16,month,decision,Southeast Asia,Sales director proposes Southeast Asia as the 2027 spearhead market (EUR 6M),demo-env (November 2026); day generated
+2026-11-20,exact,people,Czechia,Second Brno fitter leaves,demo-env (two fitters leave in November); date generated

@@ -1,0 +1,12 @@
+country,site,role,source
+Finland,Tampere,"HQ, engineering and final assembly",demo-env
+Czechia,Brno,Assembly plant (separators; US separator orders since Sep 2026),demo-env
+Singapore,Singapore,Southeast Asia sales and service team,demo-env
+United States,US field service (remote),Lifecycle service field engineers; sales via Harbor Ridge,demo-env
+Sweden,Gothenburg,Sales and service office,generated
+Norway,Bergen,Sales and service office,generated
+Denmark,Aarhus,Sales and service office,generated
+Germany,Düsseldorf,Sales and service office,generated
+Netherlands,Rotterdam,Sales and service office,generated
+Poland,Poznań,Sales and service office,generated
+United Kingdom,Leeds,Sales and service office,generated

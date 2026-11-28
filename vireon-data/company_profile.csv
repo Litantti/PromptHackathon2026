@@ -1,0 +1,16 @@
+item,value,source
+Company,Vireon (fictional),demo-env
+Business,Industrial pumping and dosing equipment and separators,demo-env
+Customers,Water utilities and food processors,demo-env
+Revenue,About EUR 520 million a year,demo-env
+Net revenue calendar 2025 (this dataset),EUR 513.8 million,generated
+Net revenue Dec 2025-Nov 2026 (this dataset),EUR 526.7 million,generated
+Operations,11 countries (see sites.csv),demo-env
+Strategy,Grow internationally,demo-env
+Plants,"Engineering and final assembly in Tampere, Finland; the Brno plant in Czechia assembles separators for US orders",demo-env
+Southeast Asia,Sales and service team in Singapore with customers in water treatment and food processing,demo-env
+United States,Sales through distributor Harbor Ridge (3% rebate on US volume growth); US customers buy lifecycle service contracts,demo-env
+Harbor Ridge commercial model,Vireon invoices US customers delivered duty paid at list price and is importer of record; Harbor Ridge earns a 23% distributor commission on list value plus the growth rebate,generated (needed for the tariff brief's 31% -> 18% margin step)
+Spearhead market budget 2027,EUR 6.0 million,demo-env
+Employees end of Oct 2026 (this dataset),2120,generated
+Reporting currency,EUR,generated

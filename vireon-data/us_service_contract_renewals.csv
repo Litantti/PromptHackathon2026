@@ -1,0 +1,169 @@
+quarter,contract_id,customer_id,customer_name,anniversary_date,annual_value_eur,outcome,discount_requested,lapse_reason,source
+2024-Q4,SC-US-011,C0011,Nettleby Regional Water Utility,2024-10-03,176000,renewed at list price,no,,generated
+2024-Q4,SC-US-001,C0001,Rookmere Regional Water Utility,2024-10-06,134000,renewed at list price,no,,generated
+2024-Q4,SC-US-003,C0003,Whinholt Foods Inc.,2024-10-16,65000,renewed at list price,no,,generated
+2024-Q4,SC-US-007,C0007,Elderholt Wastewater Commission,2024-10-17,144000,renewed at list price,no,,generated
+2024-Q4,SC-US-014,C0014,Sedgewick Reach Produce Packers,2024-10-17,184000,renewed at list price,no,,generated
+2024-Q4,SC-US-012,C0012,Wrenmere Foods Inc.,2024-10-22,78000,renewed at list price,no,,generated
+2024-Q4,SC-US-018,C0018,Saltmere Reach Beverage Company,2024-10-22,114000,renewed at list price,no,,generated
+2024-Q4,SC-US-015,C0015,Yarrowmere Regional Water Utility,2024-10-26,134000,renewed at list price,no,,generated
+2024-Q4,SC-US-009,C0009,Juniper Reach Regional Water Utility,2024-11-01,80000,renewed at list price,no,,generated
+2024-Q4,SC-US-005,C0005,Ulvermoor Dairy Cooperative,2024-11-02,90000,renewed at list price,no,,generated
+2024-Q4,SC-US-010,C0010,Bramblemere Beverage Company,2024-11-08,173000,lapsed,no,Plant closure,generated
+2024-Q4,SC-US-013,C0013,Eskerholt Beverage Company,2024-11-08,176000,renewed at list price,no,,generated
+2024-Q4,SC-US-008,C0008,Kestrelmere Water Authority,2024-11-09,151000,renewed at list price,no,,generated
+2024-Q4,SC-US-016,C0016,Fenmoor Water Authority,2024-11-11,55000,renewed at list price,no,,generated
+2024-Q4,SC-US-002,C0002,Calderwick Wastewater Commission,2024-11-28,171000,renewed at list price,no,,generated
+2024-Q4,SC-US-006,C0006,Brindlemoor Regional Water Utility,2024-12-04,108000,renewed at list price,no,,generated
+2024-Q4,SC-US-004,C0004,Coldharrow Foods Inc.,2024-12-08,67000,renewed at list price,no,,generated
+2024-Q4,SC-US-017,C0017,Rushholt Produce Packers,2024-12-20,183000,renewed at list price,no,,generated
+2024-Q4,SC-US-019,C0019,Osierwick Dairy Cooperative,2024-12-21,178000,renewed at list price,no,,generated
+2024-Q4,SC-US-020,C0020,Duskwater Poultry Processing,2024-12-24,170000,renewed at list price,no,,generated
+2025-Q1,SC-US-034,C0034,Orrinby Wastewater Commission,2025-01-07,74000,renewed at list price,no,,generated
+2025-Q1,SC-US-032,C0032,Kestrelmere Foods Inc.,2025-01-10,182000,renewed at list price,no,,generated
+2025-Q1,SC-US-035,C0035,Marrowby Poultry Processing,2025-01-12,179000,renewed at list price,no,,generated
+2025-Q1,SC-US-022,C0022,Larchmere Beverage Company,2025-01-19,75000,renewed at list price,no,,generated
+2025-Q1,SC-US-027,C0027,Ashholt Beverage Company,2025-01-26,134000,renewed at list price,no,,generated
+2025-Q1,SC-US-028,C0028,Vespermoor Regional Water Utility,2025-01-28,163000,renewed at list price,no,,generated
+2025-Q1,SC-US-031,C0031,Umbermere Beverage Company,2025-02-02,181000,renewed at list price,no,,generated
+2025-Q1,SC-US-021,C0021,Pennantholt Foods Inc.,2025-02-08,103000,renewed at list price,no,,generated
+2025-Q1,SC-US-024,C0024,Thistlewick Regional Water Utility,2025-02-08,151000,renewed at list price,no,,generated
+2025-Q1,SC-US-025,C0025,Dellholt Regional Water Utility,2025-02-12,142000,renewed at list price,no,,generated
+2025-Q1,SC-US-036,C0036,Pellmoor Poultry Processing,2025-02-19,140000,renewed at list price,no,,generated
+2025-Q1,SC-US-026,C0026,Inkwater Foods Inc.,2025-02-25,104000,renewed at list price,no,,generated
+2025-Q1,SC-US-030,C0030,Quarrymoor Produce Packers,2025-03-05,171000,renewed at list price,no,,generated
+2025-Q1,SC-US-033,C0033,Gorseby Water Authority,2025-03-05,174000,renewed at list price,no,,generated
+2025-Q1,SC-US-037,C0037,Marrowby Municipal Water District,2025-03-08,139000,lapsed,no,Maintenance taken in-house,generated
+2025-Q1,SC-US-023,C0023,Kettlewick Municipal Water District,2025-03-17,75000,renewed at list price,no,,generated
+2025-Q1,SC-US-029,C0029,Garnetholt Municipal Water District,2025-03-17,148000,renewed at list price,no,,generated
+2025-Q2,SC-US-046,C0046,Varrowby Dairy Cooperative,2025-04-05,176000,renewed at list price,no,,generated
+2025-Q2,SC-US-048,C0048,Mossmere Water Authority,2025-04-07,149000,renewed at list price,no,,generated
+2025-Q2,SC-US-038,C0038,Eskerholt Regional Water Utility,2025-04-10,150000,renewed at list price,no,,generated
+2025-Q2,SC-US-042,C0042,Tansywick Poultry Processing,2025-04-13,112000,renewed at list price,no,,generated
+2025-Q2,SC-US-047,C0047,Coldharrow Beverage Company,2025-04-14,162000,renewed at list price,no,,generated
+2025-Q2,SC-US-050,C0050,Hazelwick Poultry Processing,2025-04-16,148000,renewed at list price,no,,generated
+2025-Q2,SC-US-051,C0051,Rookmere Municipal Water District,2025-05-05,158000,renewed at list price,no,,generated
+2025-Q2,SC-US-041,C0041,Calderwick Poultry Processing,2025-05-11,94000,renewed at list price,no,,generated
+2025-Q2,SC-US-052,C0052,Mistlewick Produce Packers,2025-05-14,82000,renewed at list price,no,,generated
+2025-Q2,SC-US-053,C0053,Whinholt Water Authority,2025-05-20,156000,renewed at list price,no,,generated
+2025-Q2,SC-US-054,C0054,Hollinwick Produce Packers,2025-05-22,144000,renewed at list price,no,,generated
+2025-Q2,SC-US-055,C0055,Inkwater Municipal Water District,2025-05-26,71000,renewed at list price,no,,generated
+2025-Q2,SC-US-039,C0039,Palebrook Bend Wastewater Commission,2025-06-09,108000,renewed at list price,no,,generated
+2025-Q2,SC-US-043,C0043,Netherholt Foods Inc.,2025-06-14,139000,renewed at list price,no,,generated
+2025-Q2,SC-US-040,C0040,Lindenholt Wastewater Commission,2025-06-20,109000,renewed at list price,no,,generated
+2025-Q2,SC-US-049,C0049,Hazelwick Foods Inc.,2025-06-21,151000,renewed at list price,no,,generated
+2025-Q2,SC-US-044,C0044,Gorseby Foods Inc.,2025-06-22,92000,renewed at list price,no,,generated
+2025-Q2,SC-US-045,C0045,Juniper Reach Poultry Processing,2025-06-24,168000,renewed at list price,no,,generated
+2025-Q3,SC-US-060,C0060,Bramblemere Dairy Cooperative,2025-07-05,102000,renewed at list price,no,,generated
+2025-Q3,SC-US-073,C0073,Kettlewick Wastewater Commission,2025-07-11,81000,renewed at list price,no,,generated
+2025-Q3,SC-US-067,C0067,Garnetholt Beverage Company,2025-07-14,59000,renewed at list price,no,,generated
+2025-Q3,SC-US-057,C0057,Quillstead Wastewater Commission,2025-07-25,115000,renewed at list price,no,,generated
+2025-Q3,SC-US-070,C0070,Duskwater Regional Water Utility,2025-07-25,139000,renewed at list price,no,,generated
+2025-Q3,SC-US-065,C0065,Yarrowmere Wastewater Commission,2025-08-11,126000,renewed at list price,no,,generated
+2025-Q3,SC-US-069,C0069,Osierwick Wastewater Commission,2025-08-13,137000,renewed at list price,no,,generated
+2025-Q3,SC-US-071,C0071,Pennantholt Water Authority,2025-08-15,81000,renewed at list price,no,,generated
+2025-Q3,SC-US-063,C0063,Fallowick Wastewater Commission,2025-08-19,133000,renewed at list price,no,,generated
+2025-Q3,SC-US-061,C0061,Nettleby Water Authority,2025-08-21,171000,renewed at list price,no,,generated
+2025-Q3,SC-US-056,C0056,Brindlemoor Beverage Company,2025-08-23,123000,renewed at list price,no,,generated
+2025-Q3,SC-US-072,C0072,Larchmere Foods Inc.,2025-09-03,74000,renewed at list price,no,,generated
+2025-Q3,SC-US-066,C0066,Fenmoor Municipal Water District,2025-09-04,97000,renewed at list price,no,,generated
+2025-Q3,SC-US-074,C0074,Thistlewick Foods Inc.,2025-09-08,99000,lapsed,no,Switched to a local service provider,generated
+2025-Q3,SC-US-062,C0062,Wrenmere Produce Packers,2025-09-11,125000,renewed at list price,no,,generated
+2025-Q3,SC-US-064,C0064,Vespermoor Dairy Cooperative,2025-09-20,91000,renewed at list price,no,,generated
+2025-Q3,SC-US-068,C0068,Saltmere Reach Dairy Cooperative,2025-09-24,66000,renewed at list price,no,,generated
+2025-Q3,SC-US-059,C0059,Juniper Reach Wastewater Commission,2025-09-25,85000,renewed at list price,no,,generated
+2025-Q3,SC-US-058,C0058,Jessamine Bend Municipal Water District,2025-09-27,100000,renewed at list price,no,,generated
+2025-Q4,SC-US-011,C0011,Nettleby Regional Water Utility,2025-10-03,176000,renewed at list price,no,,generated
+2025-Q4,SC-US-001,C0001,Rookmere Regional Water Utility,2025-10-06,134000,renewed at list price,no,,generated
+2025-Q4,SC-US-003,C0003,Whinholt Foods Inc.,2025-10-16,65000,renewed at list price,no,,generated
+2025-Q4,SC-US-007,C0007,Elderholt Wastewater Commission,2025-10-17,144000,renewed at list price,no,,generated
+2025-Q4,SC-US-014,C0014,Sedgewick Reach Produce Packers,2025-10-17,184000,lapsed,no,Plant closure,generated
+2025-Q4,SC-US-012,C0012,Wrenmere Foods Inc.,2025-10-22,78000,renewed at list price,no,,generated
+2025-Q4,SC-US-018,C0018,Saltmere Reach Beverage Company,2025-10-22,114000,renewed at list price,no,,generated
+2025-Q4,SC-US-015,C0015,Yarrowmere Regional Water Utility,2025-10-26,134000,renewed at list price,no,,generated
+2025-Q4,SC-US-009,C0009,Juniper Reach Regional Water Utility,2025-11-01,80000,renewed at list price,no,,generated
+2025-Q4,SC-US-005,C0005,Ulvermoor Dairy Cooperative,2025-11-02,90000,renewed at list price,yes,,generated
+2025-Q4,SC-US-013,C0013,Eskerholt Beverage Company,2025-11-08,176000,lapsed,no,Switched to a local service provider,generated
+2025-Q4,SC-US-008,C0008,Kestrelmere Water Authority,2025-11-09,151000,renewed at list price,no,,generated
+2025-Q4,SC-US-016,C0016,Fenmoor Water Authority,2025-11-11,55000,renewed at list price,no,,generated
+2025-Q4,SC-US-075,C0075,Dellholt Water Authority,2025-11-27,58000,renewed at list price,no,,generated
+2025-Q4,SC-US-002,C0002,Calderwick Wastewater Commission,2025-11-28,171000,renewed at list price,no,,generated
+2025-Q4,SC-US-006,C0006,Brindlemoor Regional Water Utility,2025-12-04,108000,renewed at list price,no,,generated
+2025-Q4,SC-US-004,C0004,Coldharrow Foods Inc.,2025-12-08,67000,renewed at list price,no,,generated
+2025-Q4,SC-US-017,C0017,Rushholt Produce Packers,2025-12-20,183000,renewed at list price,no,,generated
+2025-Q4,SC-US-019,C0019,Osierwick Dairy Cooperative,2025-12-21,178000,renewed at list price,no,,generated
+2025-Q4,SC-US-076,C0076,Inkwater Regional Water Utility,2025-12-22,100000,renewed at list price,no,,generated
+2025-Q4,SC-US-020,C0020,Duskwater Poultry Processing,2025-12-24,170000,renewed at list price,no,,generated
+2026-Q1,SC-US-034,C0034,Orrinby Wastewater Commission,2026-01-07,74000,renewed at list price,no,,generated
+2026-Q1,SC-US-032,C0032,Kestrelmere Foods Inc.,2026-01-10,182000,renewed at list price,no,,generated
+2026-Q1,SC-US-035,C0035,Marrowby Poultry Processing,2026-01-12,179000,renewed at list price,no,,generated
+2026-Q1,SC-US-022,C0022,Larchmere Beverage Company,2026-01-19,75000,renewed at list price,no,,generated
+2026-Q1,SC-US-027,C0027,Ashholt Beverage Company,2026-01-26,134000,renewed at list price,no,,generated
+2026-Q1,SC-US-028,C0028,Vespermoor Regional Water Utility,2026-01-28,163000,renewed at list price,no,,generated
+2026-Q1,SC-US-031,C0031,Umbermere Beverage Company,2026-02-02,181000,renewed at list price,no,,generated
+2026-Q1,SC-US-021,C0021,Pennantholt Foods Inc.,2026-02-08,103000,renewed at list price,no,,generated
+2026-Q1,SC-US-024,C0024,Thistlewick Regional Water Utility,2026-02-08,151000,renewed at list price,no,,generated
+2026-Q1,SC-US-025,C0025,Dellholt Regional Water Utility,2026-02-12,142000,renewed at list price,no,,generated
+2026-Q1,SC-US-036,C0036,Pellmoor Poultry Processing,2026-02-19,140000,lapsed,yes,Asked for a discount and let the contract lapse,generated
+2026-Q1,SC-US-026,C0026,Inkwater Foods Inc.,2026-02-25,104000,renewed at list price,no,,generated
+2026-Q1,SC-US-030,C0030,Quarrymoor Produce Packers,2026-03-05,171000,renewed at list price,no,,generated
+2026-Q1,SC-US-033,C0033,Gorseby Water Authority,2026-03-05,174000,renewed at list price,no,,generated
+2026-Q1,SC-US-023,C0023,Kettlewick Municipal Water District,2026-03-17,75000,renewed at list price,no,,generated
+2026-Q1,SC-US-029,C0029,Garnetholt Municipal Water District,2026-03-17,148000,renewed at list price,no,,generated
+2026-Q2,SC-US-046,C0046,Varrowby Dairy Cooperative,2026-04-05,176000,renewed at list price,no,,generated
+2026-Q2,SC-US-048,C0048,Mossmere Water Authority,2026-04-07,149000,renewed at list price,no,,generated
+2026-Q2,SC-US-038,C0038,Eskerholt Regional Water Utility,2026-04-10,150000,renewed at list price,no,,generated
+2026-Q2,SC-US-042,C0042,Tansywick Poultry Processing,2026-04-13,112000,renewed at list price,no,,generated
+2026-Q2,SC-US-047,C0047,Coldharrow Beverage Company,2026-04-14,162000,renewed at list price,no,,generated
+2026-Q2,SC-US-050,C0050,Hazelwick Poultry Processing,2026-04-16,148000,renewed at list price,no,,generated
+2026-Q2,SC-US-051,C0051,Rookmere Municipal Water District,2026-05-05,158000,lapsed,no,Site consolidated into another plant,generated
+2026-Q2,SC-US-041,C0041,Calderwick Poultry Processing,2026-05-11,94000,renewed at list price,no,,generated
+2026-Q2,SC-US-052,C0052,Mistlewick Produce Packers,2026-05-14,82000,renewed at list price,no,,generated
+2026-Q2,SC-US-053,C0053,Whinholt Water Authority,2026-05-20,156000,renewed at list price,no,,generated
+2026-Q2,SC-US-054,C0054,Hollinwick Produce Packers,2026-05-22,144000,renewed at list price,no,,generated
+2026-Q2,SC-US-055,C0055,Inkwater Municipal Water District,2026-05-26,71000,renewed at list price,no,,generated
+2026-Q2,SC-US-039,C0039,Palebrook Bend Wastewater Commission,2026-06-09,108000,renewed at list price,no,,generated
+2026-Q2,SC-US-043,C0043,Netherholt Foods Inc.,2026-06-14,139000,renewed at list price,no,,generated
+2026-Q2,SC-US-040,C0040,Lindenholt Wastewater Commission,2026-06-20,109000,renewed at list price,no,,generated
+2026-Q2,SC-US-049,C0049,Hazelwick Foods Inc.,2026-06-21,151000,renewed at list price,no,,generated
+2026-Q2,SC-US-044,C0044,Gorseby Foods Inc.,2026-06-22,92000,renewed at list price,no,,generated
+2026-Q2,SC-US-045,C0045,Juniper Reach Poultry Processing,2026-06-24,168000,renewed at list price,no,,generated
+2026-Q3,SC-US-060,C0060,Bramblemere Dairy Cooperative,2026-07-05,102000,renewed at list price,no,,generated
+2026-Q3,SC-US-073,C0073,Kettlewick Wastewater Commission,2026-07-11,81000,lapsed,yes,Asked for a discount and let the contract lapse,generated
+2026-Q3,SC-US-067,C0067,Garnetholt Beverage Company,2026-07-14,59000,lapsed,yes,Asked for a discount and let the contract lapse,generated
+2026-Q3,SC-US-057,C0057,Quillstead Wastewater Commission,2026-07-25,115000,renewed at list price,no,,generated
+2026-Q3,SC-US-070,C0070,Duskwater Regional Water Utility,2026-07-25,139000,renewed at list price,no,,generated
+2026-Q3,SC-US-065,C0065,Yarrowmere Wastewater Commission,2026-08-11,126000,renewed at list price,no,,generated
+2026-Q3,SC-US-069,C0069,Osierwick Wastewater Commission,2026-08-13,137000,renewed at list price,no,,generated
+2026-Q3,SC-US-071,C0071,Pennantholt Water Authority,2026-08-15,81000,renewed at list price,no,,generated
+2026-Q3,SC-US-063,C0063,Fallowick Wastewater Commission,2026-08-19,133000,renewed at list price,no,,generated
+2026-Q3,SC-US-061,C0061,Nettleby Water Authority,2026-08-21,171000,renewed at list price,no,,generated
+2026-Q3,SC-US-056,C0056,Brindlemoor Beverage Company,2026-08-23,123000,renewed at list price,no,,generated
+2026-Q3,SC-US-072,C0072,Larchmere Foods Inc.,2026-09-03,74000,renewed at list price,no,,generated
+2026-Q3,SC-US-066,C0066,Fenmoor Municipal Water District,2026-09-04,97000,lapsed,yes,Asked for a discount and let the contract lapse,generated
+2026-Q3,SC-US-062,C0062,Wrenmere Produce Packers,2026-09-11,125000,renewed at list price,no,,generated
+2026-Q3,SC-US-064,C0064,Vespermoor Dairy Cooperative,2026-09-20,91000,renewed at list price,no,,generated
+2026-Q3,SC-US-077,C0077,Ashholt Municipal Water District,2026-09-22,61000,renewed at list price,no,,generated
+2026-Q3,SC-US-068,C0068,Saltmere Reach Dairy Cooperative,2026-09-24,66000,renewed at list price,no,,generated
+2026-Q3,SC-US-059,C0059,Juniper Reach Wastewater Commission,2026-09-25,85000,renewed at list price,no,,generated
+2026-Q3,SC-US-058,C0058,Jessamine Bend Municipal Water District,2026-09-27,100000,renewed at list price,no,,generated
+2026-Q4,SC-US-011,C0011,Nettleby Regional Water Utility,2026-10-03,176000,renewed at list price,no,,generated
+2026-Q4,SC-US-001,C0001,Rookmere Regional Water Utility,2026-10-06,134000,lapsed,yes,Asked for a discount and let the contract lapse,generated
+2026-Q4,SC-US-003,C0003,Whinholt Foods Inc.,2026-10-16,65000,renewed at list price,no,,generated
+2026-Q4,SC-US-007,C0007,Elderholt Wastewater Commission,2026-10-17,144000,renewed at list price,no,,generated
+2026-Q4,SC-US-012,C0012,Wrenmere Foods Inc.,2026-10-22,78000,renewed at list price,no,,generated
+2026-Q4,SC-US-018,C0018,Saltmere Reach Beverage Company,2026-10-22,114000,renewed at list price,no,,generated
+2026-Q4,SC-US-015,C0015,Yarrowmere Regional Water Utility,2026-10-26,134000,renewed at list price,no,,generated
+2026-Q4,SC-US-009,C0009,Juniper Reach Regional Water Utility,2026-11-01,80000,renewed at list price,no,,generated
+2026-Q4,SC-US-005,C0005,Ulvermoor Dairy Cooperative,2026-11-02,90000,renewed at list price,no,,generated
+2026-Q4,SC-US-008,C0008,Kestrelmere Water Authority,2026-11-09,151000,renewed at list price,no,,generated
+2026-Q4,SC-US-016,C0016,Fenmoor Water Authority,2026-11-11,55000,in negotiation,yes,Asked for a discount; renewal open past its anniversary,generated
+2026-Q4,SC-US-075,C0075,Dellholt Water Authority,2026-11-27,58000,not yet due,no,,generated
+2026-Q4,SC-US-002,C0002,Calderwick Wastewater Commission,2026-11-28,171000,not yet due,no,,generated
+2026-Q4,SC-US-006,C0006,Brindlemoor Regional Water Utility,2026-12-04,108000,not yet due,no,,generated
+2026-Q4,SC-US-004,C0004,Coldharrow Foods Inc.,2026-12-08,67000,not yet due,no,,generated
+2026-Q4,SC-US-017,C0017,Rushholt Produce Packers,2026-12-20,183000,not yet due,no,,generated
+2026-Q4,SC-US-078,C0078,Tansywick Wastewater Commission,2026-12-20,89000,not yet due,no,,generated
+2026-Q4,SC-US-019,C0019,Osierwick Dairy Cooperative,2026-12-21,178000,not yet due,no,,generated
+2026-Q4,SC-US-076,C0076,Inkwater Regional Water Utility,2026-12-22,100000,not yet due,no,,generated
+2026-Q4,SC-US-020,C0020,Duskwater Poultry Processing,2026-12-24,170000,not yet due,no,,generated

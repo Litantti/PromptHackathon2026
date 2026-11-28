@@ -1,0 +1,7 @@
+instrument_id,assumption_id,question,look_at,unit,cadence,holding,weakened,not_holding,revisit_when,data_file,source
+tariff-rate,us-tariff,What tariff does the US charge on EU process equipment?,The US trade bulletin,percent,every 31 days,below 10,10 to 15,15 or more,Tariff reaches 10%,tariff_schedule.csv,demo-env
+brno-assembly-hours,brno-hours,How many assembly hours a week does the Brno plant give to US orders?,The Brno weekly staffing plan,hours per week,every 31 days,400 or more,300 to 400,below 300,Below 400 hours a week,brno_assembly_hours_weekly.csv,demo-env
+renewals,renewal-rate,What share of US lifecycle service contracts renewed at list price?,The quarterly service renewal report,percent,every 31 days,90 or more,80 to 90,below 80,Fewer than 90% renew,us_service_renewals_quarterly.csv,demo-env
+us-duty-rate,us-tariffs-stay-high,Effective US duty rate on EU dosing-pump imports,"USITC import data, public",percent of customs value,monthly,12 or more,6 to 12,below 6,Below 5% (proposal),us_duty_rate_eu_dosing_pumps_monthly.csv,demo-env
+tariffs-end-probability,us-tariffs-stay-high,Probability that US tariffs on EU goods end within 12 months,"Prediction market price, public",percent probability,daily,below 40,40 to 70,70 or more,Above 70% (proposal),us_tariffs_end_probability_daily.csv,demo-env
+lost-on-price,us-tariffs-stay-high,Share of lost US deals with price as the loss reason,"Joint pipeline with Harbor Ridge, internal",percent of lost deals,monthly,35 or more,25 to 35,below 25,Below 20% (proposal),us_lost_deals_price_share_monthly.csv,demo-env

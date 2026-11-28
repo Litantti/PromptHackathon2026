@@ -1,0 +1,13 @@
+country,product_group,effective_from,effective_to,tariff_pct,source,note
+United States,Dosing and process pumps (EU-made),,2025-04-30,1.7,demo-env (demo series Jan-Apr 2025),Normal duty before the 2025 tariff rounds
+United States,Dosing and process pumps (EU-made),2025-05-01,2025-08-31,11.7,demo-env (demo series),Additional tariff on EU goods
+United States,Dosing and process pumps (EU-made),2025-09-01,,15.0,demo-env (demo series; '15% on EU-made pumps'),All-in tariff on EU goods
+United States,Process equipment: separators (EU-made),,2026-07-31,2.0,generated,Carved out of the 2025 tariff rounds
+United States,Process equipment: separators (EU-made),2026-08-01,2026-10-31,5.0,"demo-env (US trade bulletin, August)",Carve-out narrowed
+United States,Process equipment: separators (EU-made),2026-11-01,,15.0,"demo-env (US trade bulletin, October)",Carve-out ends: 15% on everything shipped from Europe
+Singapore,Pumps and separators (EU-made),,,0.0,generated (within demo-env range 0-5%),Under trade agreement
+Vietnam,Pumps and separators (EU-made),,,0.0,generated (within demo-env range 0-5%),Under trade agreement
+Malaysia,Pumps and separators (EU-made),,,0.0,generated (within demo-env range 0-5%),
+Philippines,Pumps and separators (EU-made),,,3.0,generated (within demo-env range 0-5%),
+Thailand,Pumps and separators (EU-made),,,5.0,generated (within demo-env range 0-5%),
+Indonesia,Pumps and separators (EU-made),,,5.0,generated (within demo-env range 0-5%),

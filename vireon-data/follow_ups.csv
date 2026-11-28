@@ -1,0 +1,3 @@
+follow_up_id,meeting_id,owner,action,due_on,status,from_decision,source
+tariff-exposure,leadership-weekly,Demo presenter,List the open US orders the tariff reaches before the tariff response.,2026-10-25,in progress,hold-us-prices,demo-env
+lapsed-renewals,leadership-weekly,Demo presenter,Call the three US accounts whose service contracts lapsed.,2026-10-28,in progress,renew-service-contracts,demo-env
