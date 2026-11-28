@@ -205,6 +205,12 @@ def main():
     host = os.environ.get("HOST", "127.0.0.1")
     handler = partial(Handler, directory=HERE)
     httpd = ThreadingHTTPServer((host, port), handler)
+    # Maritime: the public web URL goes to the exposed port (--port), health checks to $PORT. Serve both.
+    exposed = int(os.environ.get("__MARITIME_EXPOSED_PORT") or 0)
+    if exposed and exposed != port:
+        web = ThreadingHTTPServer((host, exposed), handler)
+        threading.Thread(target=web.serve_forever, daemon=True).start()
+        print("Also serving on http://%s:%d (public web port)" % (host, exposed), flush=True)
     if LIVE_AI:
         ai = "on: %s via %s (your Claude subscription, no API key)" % (AGENT_MODEL, CLAUDE_BIN)
     elif CLAUDE_BIN:
