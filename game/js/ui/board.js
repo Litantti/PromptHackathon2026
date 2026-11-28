@@ -143,7 +143,7 @@ function renderMeters(build = false) {
       + groups.flatMap((g) => g.meters).map((m) => `
       <div class="meter" data-id="${esc(m.id)}">
         <div class="m-head">${icon(m.icon, 'm-ic')}<span class="m-name">${esc(m.name)}</span>${meterInfo(m)}</div>
-        <div class="m-val"><span data-val></span><span class="m-delta" data-delta></span></div>${m.hint ? `<div class="m-hint">${esc(m.hint)}</div>` : ''}
+        <div class="m-val"><span data-val></span><span class="m-delta" data-delta></span></div><div class="m-from" data-from></div>${m.hint ? `<div class="m-hint">${esc(m.hint)}</div>` : ''}
         <div class="bar"><div class="fill" data-fill></div>${m.amber !== undefined ? '<div class="tick amber" data-amber></div>' : ''}${m.red !== undefined ? '<div class="tick red" data-red></div>' : ''}</div>
       </div>`).join('');
   }
@@ -181,27 +181,31 @@ function tween(node, m, to) {
   requestAnimationFrame(step);
 }
 function snap(meters) { for (const k of Object.keys(meters)) { G.shown[k] = meters[k]; updateMeter(k, meters[k]); } }
-// History view: change over the viewed quarter on each meter, and a label on the meter strip.
-function setMeterDeltas(from, to) {
+// History view: each meter shows its value at the end of the viewed quarter, the change during it
+// and, on a line of its own, where it started; the strip gets a label. "Q1 2027" is shortened to "Q1".
+const shortRound = (label) => label.replace(/\s+\d{4}$/, '');
+function setMeterDeltas(from, to, quarter = '') {
   for (const m of G.scn.meters) {
     const d = document.querySelector(`.meter[data-id="${m.id}"]`);
     const node = d?.querySelector('[data-delta]');
     if (!node) continue;
-    if (!from || !to) { node.textContent = ''; node.className = 'm-delta'; continue; }
+    const start = d.querySelector('[data-from]');
+    if (!from || !to) { node.textContent = ''; node.className = 'm-delta'; if (start) start.textContent = ''; continue; }
     const delta = to[m.id] - from[m.id];
     const flat = Math.abs(delta) < 10 ** -((m.decimals ?? 0) + 1);
     const good = m.higherIsBetter ? delta > 0 : delta < 0;
     node.textContent = flat ? '±0' : `${delta > 0 ? '▲' : '▼'} ${signed(delta, m.decimals ?? 0)}`;
     node.className = `m-delta ${flat ? 'flat' : good ? 'good' : 'bad'}`;
-    d.setAttribute('aria-label', `${d.getAttribute('aria-label')}, change over the quarter ${flat ? 'none' : signed(delta, m.decimals ?? 0)}`);
+    if (start) start.textContent = `Start of ${quarter}: ${withUnit(from[m.id], m)}`;
+    d.setAttribute('aria-label', `${d.getAttribute('aria-label')}, start of ${quarter} ${withUnit(from[m.id], m)}, change during ${quarter} ${flat ? 'none' : signed(delta, m.decimals ?? 0)}`);
   }
 }
-function setMetersTag(text) {
+function setMetersTag(text, quarter = '') {
   const tag = $('#metersTag');
   $('#meters').classList.toggle('viewing', !!text);
   if (!tag) return;
   tag.classList.toggle('hidden', !text);
-  tag.innerHTML = text ? `${icon('clock', 'tiny')} ${esc(text)} <span class="muted">· change over the quarter</span>` : '';
+  tag.innerHTML = text ? `${icon('clock', 'tiny')} ${esc(text)} <span class="muted">· arrows show the change during ${esc(quarter)}</span>` : '';
 }
 function nudge(effects) {
   for (const e of effects) {
@@ -650,8 +654,9 @@ function viewRound(r) {
   G.view = r;
   renderRecordView(record);
   snap(record.metersEnd);
-  setMeterDeltas(record.metersStart, record.metersEnd);
-  setMetersTag(`End of ${roundLabel(G.scn, r)}`);
+  const label = roundLabel(G.scn, r);
+  setMeterDeltas(record.metersStart, record.metersEnd, shortRound(label));
+  setMetersTag(`End of ${label}`, shortRound(label));
   renderTurns();
   markTimeline();
   renderDecision();

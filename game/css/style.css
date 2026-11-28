@@ -36,7 +36,8 @@ button.danger { color: #ff9c9c; }
 .iconbtn { padding: 7px 9px; }
 
 /* ---------- info (ⓘ) + popover */
-.info { padding: 0; width: 1.45em; height: 1.45em; border-radius: 50%; justify-content: center; font-size: .82rem; line-height: 1; background: transparent; border: 1px solid var(--teal-d); color: var(--teal); flex: none; vertical-align: middle; }
+/* One circle: the button's own border, with a plain bold "i" inside (the ⓘ glyph drew a second circle). */
+.info { padding: 0; width: 1.45em; height: 1.45em; border-radius: 50%; justify-content: center; font-size: .82rem; font-weight: 700; font-family: Georgia, "Times New Roman", serif; line-height: 1; background: transparent; border: 1px solid var(--teal-d); color: var(--teal); flex: none; vertical-align: middle; }
 .info:hover, .info[aria-expanded="true"] { background: var(--teal-bg); border-color: var(--teal); }
 .pop { position: absolute; z-index: 80; width: min(440px, 92vw); max-height: 70vh; overflow: auto; background: #0f1b2e; border: 1px solid var(--teal); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 14px 40px rgba(0,0,0,.55); font-size: .92rem; }
 .pop:focus { outline: none; }
@@ -80,6 +81,8 @@ button.linkbtn:hover { color: var(--text); }
 .m-delta { font-size: .78rem; font-weight: 700; margin-left: 8px; white-space: nowrap; }
 .m-grouplabel { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3px; margin-bottom: -4px; }
 .m-hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.m-from { font-size: .72rem; color: #cfd8e6; margin-top: 2px; }
+.m-from:empty { display: none; }
 .seat { transition: opacity .3s; }
 .table.spotlight .seat:not(.acting) { opacity: .45; }
 .ledger-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }

@@ -211,7 +211,8 @@ def save_ask(scenario, agent_id, question, answer):
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
-        if "/api/" in (args[0] if args else ""):
+        # send_error() logs an HTTPStatus as the first argument: compare its text, or every 404 crashes the reply
+        if args and "/api/" in str(args[0]):
             sys.stderr.write("%s\n" % (fmt % args))
 
     def _json(self, code, obj):
