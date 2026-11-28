@@ -59,6 +59,8 @@ def first_number(text):
 
 # ---------------------------------------------------------------- company
 G = "Company and proposal"
+add("case.today", "Today in the case", CASE_TODAY.isoformat(), "date", "README.md",
+    "vireon-data/README.md: \"Today in the case is 2026-11-23.\"", G)
 profile = {r["item"]: r["value"] for r in read("company_profile.csv")}
 add("co.revenue", "Group revenue", profile["Revenue"], "", "company_profile.csv", group=G)
 commission_pct = first_number(re.search(r"(\d+)% distributor commission",

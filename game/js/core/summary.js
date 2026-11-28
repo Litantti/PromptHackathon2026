@@ -65,7 +65,10 @@ function biggestChain(scn, s) {
   if (!best) return null;
   const h = best.h;
   const nodes = h.chain.filter((n) => n.kind === 'player' || n.impact < 0 || n.reactsTo.some((x) => x !== 'player') || n.kind === 'world');
-  const moves = meterMoves(scn, h.metersStart, h.metersEnd).filter((m) => m.impact < -0.01).sort((a, b) => a.impact - b.impact).slice(0, 3);
+  // What the chain itself did: agents and knock-ons only (not the decision's own effects or news).
+  const moves = (h.situation.chainMoved || meterMoves(scn, h.metersStart, h.metersEnd))
+    .map((m) => (h.situation.chainMoved ? { id: m.id, name: meterOf(scn, m.id).name, delta: m.chain, impact: m.chainImpact } : m))
+    .filter((m) => m.impact < -0.01).sort((a, b) => a.impact - b.impact).slice(0, 3);
   return {
     round: h.round, label: roundLabel(scn, h.round), option: h.option.name, nodes, moves, links: best.linked,
     steps: h.actions.filter((a) => a.impact < 0 || a.reactsTo.some((x) => x !== 'player')).map((a) => ({ agent: a.agent, headline: a.headline, reactsTo: a.reactsTo, quote: a.quote, why: a.why, effects: a.effects, facts: a.facts })),

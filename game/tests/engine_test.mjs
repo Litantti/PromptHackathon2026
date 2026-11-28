@@ -77,12 +77,32 @@ check(strong.sc.total >= prop.sc.total + 12, `strengthened SEA path should score
 check(!strong.s.history[1].actions.some((a) => a.agent === 'sales' && a.kind === 'discount'), 'a rewritten plan stops the discount spiral');
 play(vireon, 'US spearhead then Brno fix', ['budget_us', 'brno_fix', 'ren_discount']);
 
+// The December review is the regular window for pay: the strengthened proposal is a round-1 card, and a mid-year
+// rewrite costs a quarter of friction.
+const dec = play(vireon, 'SEA with pay rewritten in December, then Brno fixed', ['budget_sea_pay', 'brno_fix', 'hold']);
+check(dec.records[0].metersEnd.alignment >= 60, 'pay rewritten in December: alignment is not red after round 1');
+check(act(dec.records[0], 'sales').lever === 'chase_market' && dec.records[0].actions.find((a) => a.agent === 'sales').effects.some((e) => e.meter === 'sea' && e.delta > 0), 'with pay rewritten, sales go all in on SEA');
+check(dec.sc.total >= prop.sc.total + 12, `the December package scores clearly better than the proposal (${dec.sc.total} vs ${prop.sc.total})`);
+check(strong.records[1].decisionApplied.some((ap) => ap.id === 'alignment' && ap.set) && strong.records[2].carried.some((ap) => ap.id === 'alignment' && ap.delta > 0), 'a mid-year rewrite: friction now, settled next quarter');
+
+// Attribution: each meter's change is split by source and the parts add up; news is not read as the agents' doing.
+for (const r of [...prop.records, ...strong.records]) {
+  for (const m of r.situation.moved) {
+    const sum = Object.values(m.parts).reduce((a, b) => a + b, 0);
+    check(Math.abs(sum - m.delta) < 1e-6, `${m.id} in round ${r.round}: parts add up to the change`);
+  }
+}
+const ren3 = prop.records[2].situation.moved.find((m) => m.id === 'renewals');
+check(ren3 && ren3.parts.news > 0 && ren3.parts.agent < 0, 'Q3 renewals: the new quarter base is news, the lapses are agents');
+check(!prop.records[0].situation.chainMoved.some((m) => m.id === 'alignment'), 'the decision itself moving alignment is not a chain result');
+check(prop.records[0].situation.because.some((b) => b.cat === 'decision') && prop.records[0].situation.because.some((b) => b.cat === 'news'), 'biggest causes include the decision and the news');
+
 // option menus depend on what the agents did
 const s0 = createGame(vireon);
 const d1 = currentDecision(vireon, s0);
 const afterR1 = playRound(vireon, s0, 'budget_sea').state;
 const d2 = currentDecision(vireon, afterR1);
-check(d1.options.length === 3 && d2.options.length >= 2 && d2.options.length <= 4, 'two to four option cards per round');
+check(d1.options.length === 4 && d2.options.length >= 2 && d2.options.length <= 4, 'two to four option cards per round');
 check(d2.options.some((o) => o.id === 'brno_fix' && o.isNew) && d2.options.some((o) => o.id === 'us_surcharge'), 'round 2 offers the Brno fix (because operations delayed shipments) and the tariff response');
 check(!d2.options.some((o) => o.id === 'brno_fix' && !o.isNew) && d1.options.every((o) => o.id.startsWith('budget_')), 'round 1 cards are the budget decision');
 const afterUS = playRound(vireon, s0, 'budget_us').state;

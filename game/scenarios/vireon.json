@@ -123,6 +123,11 @@
    "note": "Duty returns to the pre-November separator rate from this date"
   },
   {
+   "id": "OFFCYCLE_FRICTION",
+   "value": 15,
+   "note": "Alignment points lost for one quarter when pay is rewritten outside the December review (the plan changes only at the start of a fiscal year)"
+  },
+  {
    "id": "SALES_PIVOT_PENALTY",
    "value": 15,
    "note": "Alignment lost when sales chases the reopening US while pay still points there"
@@ -464,6 +469,55 @@
      "icon": "flag"
     },
     {
+     "id": "budget_sea_pay",
+     "name": "SEA spearhead + December pay rewrite",
+     "category": "decision",
+     "cost": "EUR 6M to Southeast Asia; pay rewritten in December",
+     "summary": "Fund the Southeast Asia plan and point 2027 pay at it.",
+     "description": "Same EUR 6M plan. In the December review, bonus, accelerator, quotas and new-hire commission follow Southeast Asia; the executive LTI still needs the board.",
+     "effects": [
+      {
+       "meter": "alignment",
+       "set": 83,
+       "label": "Pay rewritten in the December review",
+       "facts": [
+        "inc.sales_bonus",
+        "inc.accelerator",
+        "inc.review"
+       ]
+      },
+      {
+       "meter": "sea",
+       "delta": 12,
+       "label": "Spearhead spend behind Southeast Asia"
+      }
+     ],
+     "ongoing": [
+      {
+       "meter": "sea",
+       "delta": 2.0,
+       "label": "The spearhead pipeline matures"
+      }
+     ],
+     "alternative": "sea",
+     "facts": [
+      "inc.review",
+      "inc.sales_bonus",
+      "inc.sea_new_hires",
+      "inc.lti",
+      "budget.line1"
+     ],
+     "pushback": [
+      "sales",
+      "legislation"
+     ],
+     "pushbackWhy": {
+      "sales": "The sales director's own bonus is rewritten.",
+      "legislation": "Indonesia and Thailand are drafting local-content rules."
+     },
+     "icon": "flag"
+    },
+    {
      "id": "budget_us",
      "name": "US spearhead (EUR 6M)",
      "category": "decision",
@@ -646,31 +700,37 @@
      "category": "people",
      "cost": "Board approval; one quarter of friction",
      "summary": "Point pay at the chosen spearhead.",
-     "description": "Bonus, accelerator, quotas and new-hire commission follow the chosen market. The executive LTI needs the board.",
+     "description": "Outside the December review, so it needs the board and costs a quarter of friction (alignment 15 points lower until next quarter). Bonus, accelerator, quotas and new-hire commission follow the chosen market. The executive LTI needs the board.",
      "effects": [
       {
        "meter": "alignment",
-       "set": 83,
+       "set": 68,
        "when": {
         "alternative": "sea"
        },
-       "label": "Pay now follows the spearhead"
+       "label": "Pay follows the spearhead, mid-year: one quarter of friction"
       },
       {
        "meter": "alignment",
-       "set": 92,
+       "set": 77,
        "when": {
         "alternative": "split"
        },
-       "label": "Pay now follows the spearhead"
+       "label": "Pay follows the spearhead, mid-year: one quarter of friction"
       },
       {
        "meter": "alignment",
-       "set": 100,
+       "set": 85,
        "when": {
         "alternative": "us"
        },
-       "label": "Pay now follows the spearhead"
+       "label": "Pay follows the spearhead, mid-year: one quarter of friction"
+      },
+      {
+       "meter": "alignment",
+       "delta": 15,
+       "delay": 1,
+       "label": "The mid-year change settles"
       }
      ],
      "once": true,
@@ -2929,7 +2989,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        }
       ]
@@ -3190,7 +3257,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        },
        {
@@ -3278,7 +3352,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        }
       ]
@@ -3320,7 +3401,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        }
       ]
@@ -3358,7 +3446,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        }
       ]
@@ -3398,7 +3493,14 @@
        },
        {
         "not": {
-         "played": "incentives"
+         "any": [
+          {
+           "played": "incentives"
+          },
+          {
+           "played": "budget_sea_pay"
+          }
+         ]
         }
        }
       ]
@@ -3442,7 +3544,14 @@
         ]
        },
        {
-        "played": "incentives"
+        "any": [
+         {
+          "played": "incentives"
+         },
+         {
+          "played": "budget_sea_pay"
+         }
+        ]
        }
       ]
      },
@@ -4258,6 +4367,74 @@
    ]
   }
  ],
+ "briefing": {
+  "title": "The situation in four points",
+  "asOf": "Case date 23 Nov 2026",
+  "points": [
+   "The US tariff on EU separators rose from 5% to 15% on 1 Nov 2026. If list prices hold, the US separator margin falls from 31% to 18%.",
+   "11 US separator orders worth EUR 6.2M ship before the end of March; 4 of those customers ask for price protection.",
+   "Shipping them on time needs 462 Brno assembly hours a week; the latest week gave 368, and two separator fitters leave in November.",
+   "US service renewals fell to 84% last quarter, below the 90% the June decision assumed."
+  ],
+  "proposal": "The sales director proposes putting the whole EUR 6M 2027 spearhead budget into Southeast Asia, where the dosing-pump market grows 10.4% a year, and not making the US the spearhead this year.",
+  "decisions": [
+   {
+    "title": "Hold US list prices through the tariff",
+    "owner": "Jonas Lehto (Chief Commercial Officer)",
+    "statusLabel": "Fired",
+    "status": "15% on 21 Oct 2026; response (hold, surcharge or bring US final assembly forward) still open",
+    "tone": "fired",
+    "facts": [
+     "dec.hold-us-prices"
+    ]
+   },
+   {
+    "title": "Renew US lifecycle service contracts at list price",
+    "owner": "Oskari Laine (Executive Vice President, Lifecycle Services)",
+    "statusLabel": "Condition met",
+    "status": "84% on 16 Oct 2026",
+    "tone": "fired",
+    "facts": [
+     "dec.renew-service-contracts"
+    ]
+   },
+   {
+    "title": "Assemble US separator orders in Brno",
+    "owner": "Aino Niemi (Chief Operating Officer)",
+    "statusLabel": "Armed, but stale",
+    "status": "Last reading 410 h/week, 35 days ago; the weekly sheet says 368.",
+    "tone": "stale",
+    "facts": [
+     "dec.brno-assembly"
+    ]
+   },
+   {
+    "title": "International growth: Southeast Asia as the 2027 spearhead market",
+    "owner": "Sales director",
+    "statusLabel": "Proposed",
+    "status": "Tripwire armed (duty 15.1%). None of its 3 assumptions has an owner.",
+    "tone": "proposed",
+    "facts": [
+     "dec.spearhead-southeast-asia"
+    ]
+   }
+  ],
+  "facts": [
+   "case.today",
+   "tariff.sep_current",
+   "orders.margin_5",
+   "orders.margin_15",
+   "orders.count",
+   "orders.total_list",
+   "orders.pp_count",
+   "brno.required_per_week",
+   "brno.latest_actual_hours",
+   "evt.fitters_resign",
+   "ren.latest_rate",
+   "ren.threshold",
+   "mkt.sea_growth_pct"
+  ]
+ },
  "scoring": {
   "weights": {
    "margin": 1,
@@ -4270,6 +4447,15 @@
   }
  },
  "facts": [
+  {
+   "id": "case.today",
+   "label": "Today in the case",
+   "value": "2026-11-23",
+   "unit": "date",
+   "source": "README.md",
+   "note": "vireon-data/README.md: \"Today in the case is 2026-11-23.\"",
+   "group": "Company and proposal"
+  },
   {
    "id": "co.revenue",
    "label": "Group revenue",

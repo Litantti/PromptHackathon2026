@@ -3,6 +3,15 @@
  "case_date": "2026-11-23",
  "facts": [
   {
+   "id": "case.today",
+   "label": "Today in the case",
+   "value": "2026-11-23",
+   "unit": "date",
+   "source_file": "README.md",
+   "note": "vireon-data/README.md: \"Today in the case is 2026-11-23.\"",
+   "group": "Company and proposal"
+  },
+  {
    "id": "co.revenue",
    "label": "Group revenue",
    "value": "About EUR 520 million a year",

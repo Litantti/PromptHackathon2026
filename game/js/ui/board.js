@@ -2,6 +2,7 @@
 // Round: decision cards → six agents react one at a time (arrows show who they react to) → world update → what changed + new decision.
 import {
   createGame, currentDecision, beginRound, actFor, finishRound, validateChoice, band, meterOf, signalOf, agentOf, roundLabel, isOver, optionById,
+  SOURCE_LABEL, breachedAtStart,
 } from '../core/engine.js';
 import { agentContext, categoryOf } from '../core/agents.js';
 import { thresholdText } from '../core/summary.js';
@@ -25,6 +26,7 @@ export function startGame(scn, ctx) {
   $('#domino').textContent = 'The domino chain of the round appears here.';
   $('#situation').className = 'situation muted';
   $('#situation').textContent = 'After the agents act, a short summary of what changed appears here.';
+  $('#sitTitle').textContent = 'What changed';
   $('#sitSub').textContent = '';
   $('#reactSub').textContent = 'Decide to see how the six agents respond.';
   resetEvent();
@@ -39,6 +41,33 @@ export function startGame(scn, ctx) {
   renderSeats();
   renderTurns();
   renderDecision();
+  renderBriefing();
+}
+
+// ------------------------------------------------------------------ opening briefing (before round 1)
+// The scenario's own briefing (situation, proposal, decisions in force) plus the tripwires that were already
+// breached before the first decision, so they are not read as consequences of round 1.
+function renderBriefing() {
+  const { scn } = G;
+  const b = scn.briefing || null;
+  const already = breachedAtStart(scn);
+  if (!b && !already.length) return;
+  const pts = (b?.points || []).map((p) => `<li>${esc(p)}</li>`).join('');
+  const decs = (b?.decisions || []).map((d) => `<li class="bd ${esc(d.tone || '')}"><span class="bd-status">${esc(d.statusLabel || '')}</span><span class="bd-body"><b>${esc(d.title)}</b><span class="bd-line">${esc(d.status || '')}${d.owner ? ` · owner: ${esc(d.owner)}` : ''}</span></span></li>`).join('');
+  const off = already.map((x) => {
+    const a = scn.assumptions.find((y) => y.id === x.assumption);
+    const def = a.meter ? meterOf(scn, a.meter) : signalOf(scn, a.signal);
+    return `<li><b>${esc(def.name)}</b> already ${esc(thresholdText(scn, a))}: ${esc(withUnit(x.value, def))} · owner: ${esc(a.owner || 'none')}</li>`;
+  }).join('');
+  $('#sitTitle').textContent = 'Before you decide';
+  $('#sitSub').textContent = b?.asOf || '';
+  const box = $('#situation');
+  box.className = 'situation briefing';
+  box.innerHTML = `${b?.title ? `<div class="brief-title">${esc(b.title)} ${infoBtn({ title: 'The opening briefing', what: 'What the leadership team knows before the first decision. Every number comes from the case data.', facts: b.facts || [] }, 'About the briefing')}</div>` : ''}
+    ${pts ? `<ul class="brief-points">${pts}</ul>` : ''}
+    ${b?.proposal ? `<p class="brief-proposal"><b>On the table:</b> ${esc(b.proposal)}</p>` : ''}
+    ${decs ? `<div class="b-title">Decisions already in force</div><ul class="brief-decs">${decs}</ul>` : ''}
+    ${off ? `<div class="b-title">Already off track before you start</div><ul class="brief-off">${off}</ul>` : ''}`;
 }
 export function currentGame() { return G; }
 
@@ -55,6 +84,7 @@ function applyChip(scn, ap) {
   if (ap.kind === 'signal') { const def = signalOf(scn, ap.id); return `<span class="chip sig" title="${esc(ap.label)}">${esc(`${def.name} → ${withUnit(ap.after, def)}`)}</span>`; }
   return deltaChip(scn, ap.id, ap.delta, ap.label);
 }
+const PART_ORDER = ['decision', 'earlier', 'news', 'agent', 'knockon'];
 const SOURCE_TEXT = { rules: 'Scenario rule table', template: 'Generic rule-based template', ai: 'Live AI (validated, effects clamped to the lever limits)', cache: 'Saved AI run (replayed offline)', 'rules-fallback': 'Rule-based fallback (the AI reply was unusable)' };
 
 // ------------------------------------------------------------------ top: rounds + meters
@@ -434,7 +464,7 @@ export async function commit() {
   for (const f of record.worldRules) { toast(`${f.label}: ${f.text}`); await sleep(STEP_MS * 0.6); }
   snap(record.afterAgents.meters);
   for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
-  for (const al of record.alerts) { $('#alerts').appendChild(alertNode(al)); await sleep(250); }
+  for (const al of record.alerts.filter((x) => x.kind !== 'already')) { $('#alerts').appendChild(alertNode(al)); await sleep(250); } // pre-game breaches are in the briefing
   await sleep(300);
 
   G.s = state;
@@ -479,16 +509,20 @@ function renderSituation(record) {
   const sit = record.situation;
   const box = $('#situation');
   box.className = 'situation';
+  $('#sitTitle').textContent = 'What changed';
   const rows = sit.moved.map((m) => {
     const def = meterOf(scn, m.id);
     const good = m.impact > 0;
-    return `<li class="${good ? 'up' : 'down'}"><span class="dot ${m.band}"></span><b>${esc(def.name)}</b> ${good ? 'rose' : 'fell'} ${esc(withUnit(m.from, def))} → ${esc(withUnit(m.to, def))}</li>`;
+    const parts = m.parts ? PART_ORDER.filter((k) => m.parts[k] !== undefined && Math.round(Math.abs(m.parts[k]) * 10 ** (def.decimals ?? 0)) > 0).map((k) => `${SOURCE_LABEL[k]} ${signed(m.parts[k], def.decimals ?? 0)}`) : [];
+    return `<li class="${good ? 'up' : 'down'}"><span class="dot ${m.band}"></span><span><b>${esc(def.name)}</b> ${good ? 'rose' : 'fell'} ${esc(withUnit(m.from, def))} → ${esc(withUnit(m.to, def))}${parts.length ? `<span class="parts">${esc(parts.join(' · '))}</span>` : ''}</span></li>`;
   }).join('');
-  const because = sit.because.map((b) => `<li>${esc(agentLabel(agentOf(scn, b.agent) || { name: b.agent }))}: ${esc(b.text)}${b.meter ? ` → ${esc(meterShort(scn, b.meter))} ${esc(signed(b.delta, meterOf(scn, b.meter).decimals ?? 0))}` : ''}</li>`).join('');
-  const gone = record.decision.gone.length ? '' : '';
+  const because = sit.because.map((b) => {
+    const who = b.who || agentLabel(agentOf(scn, b.agent) || { name: b.agent }); // older saved records carry only "agent"
+    return `<li><span class="cause ${esc(b.cat || 'agent')}">${esc(who)}</span> ${esc(b.text)}${b.meter ? ` → ${esc(meterShort(scn, b.meter))} ${esc(signed(b.delta, meterOf(scn, b.meter).decimals ?? 0))}` : ''}</li>`;
+  }).join('');
   $('#sitSub').textContent = roundLabel(scn, record.round);
   box.innerHTML = `${rows ? `<ul class="changes">${rows}</ul>` : '<p class="muted">The meters barely moved.</p>'}
-    ${because ? `<div class="because"><div class="b-title">Biggest causes ${infoBtn({ title: 'Biggest causes', what: 'The agent actions that cost you most this round, with the meter each one hit hardest.' })}</div><ul>${because}</ul></div>` : ''}${gone}`;
+    ${because ? `<div class="because"><div class="b-title">Biggest causes ${infoBtn({ title: 'Biggest causes', what: 'What cost you most this round, whatever the source: your decision, news, an agent or a knock-on effect, with the meter each one hit hardest.', lines: ['Each meter above shows its change split by source, so a new quarter that resets a number is not read as the agents\' doing.'] })}</div><ul>${because}</ul></div>` : ''}`;
 }
 function resetEvent(text = '') {
   $('#event').className = text ? 'event muted' : 'event';
@@ -536,7 +570,7 @@ function renderRecordView(record, now = false) {
   for (const a of record.actions) showAction(a);
   for (const a of scn.agents) setMood(a.id, record.agentScores[a.id].after, record.agentScores[a.id].before);
   $('#alerts').innerHTML = '';
-  for (const al of [...record.alerts, ...record.eventAlerts]) $('#alerts').appendChild(alertNode(al));
+  for (const al of [...record.alerts, ...record.eventAlerts].filter((x) => x.kind !== 'already')) $('#alerts').appendChild(alertNode(al));
   renderDomino(record);
   renderSituation(record);
   renderEvent(record);
