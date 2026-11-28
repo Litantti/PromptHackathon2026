@@ -1,7 +1,8 @@
 // ui/summary.js: the board summary (end screen) and its print/PDF export.
 import { buildSummary } from '../core/summary.js';
+import { decisionRecord, csvFiles } from '../core/ledger.js';
 import { meterOf, band, agentOf, optionById } from '../core/engine.js';
-import { $, esc, withUnit, num, signed } from './dom.js';
+import { $, esc, withUnit, num, signed, download } from './dom.js';
 import { icon, AGENT_ICON } from './icons.js';
 import { infoBtn } from './info.js';
 import { chainHtml } from './domino.js';
@@ -12,8 +13,15 @@ export function renderSummary(scn, state, path, { onAgain, onBack, onHome, mode 
   // Let the "computing" note paint before the path search runs.
   setTimeout(() => {
     const d = buildSummary(scn, state, path);
+    d.record = decisionRecord(scn, state, path, d, mode);
     root.innerHTML = html(scn, d, mode);
     $('#printBtn').onclick = () => window.print();
+    const files = csvFiles(d.record);
+    root.querySelectorAll('[data-ledger]').forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.ledger;
+      if (f.endsWith('.json')) download(`${scn.id}-${f}`, JSON.stringify({ decisions: d.record.decisions, assumptions: d.record.assumptions, instruments: d.record.instruments }, null, 2));
+      else download(`${scn.id}-${f}`, files[f], 'text/csv');
+    }));
     $('#againBtn').onclick = onAgain;
     $('#backBtn').onclick = onBack;
     $('#homeBtn2').onclick = onHome;
@@ -38,10 +46,10 @@ function winnerSection(scn, w) {
   const t = w.top;
   const rows = w.rows.map((r) => `<tr><th>${icon(AGENT_ICON[r.agent.id], 'tiny')} ${esc(label(r.agent))}</th><td>${r.start}</td><td>${r.end}</td><td class="${r.gain > 0 ? 'worse' : r.gain < 0 ? 'better' : ''}">${r.gain > 0 ? '▲' : r.gain < 0 ? '▼' : ''}${Math.abs(r.gain)}</td></tr>`).join('');
   return `<div class="winner">
-      <div class="win-head"><span class="avatar ${esc(agentOf(scn, t.id).side)}">${icon(AGENT_ICON[t.id])}</span><div><div class="win-name">${esc(label(agentOf(scn, t.id)))} ${infoBtn({ title: `${label(agentOf(scn, t.id))}: mood ${t.start} → ${t.end}`, what: t.objective, lines: t.move ? [`Biggest move against you (${t.move.round}): ${t.move.headline}`, `Why it benefits them: ${t.move.why}`] : [], facts: t.move ? t.move.facts : [] })}</div>
-        <div class="muted">mood ${t.start} → ${t.end} (▲${t.gain}) · ${esc(t.objective)}</div></div></div>
+      <div class="win-head"><span class="avatar ${esc(agentOf(scn, t.id).side)}">${icon(AGENT_ICON[t.id])}</span><div><div class="win-name">${esc(label(agentOf(scn, t.id)))} ${infoBtn({ title: `${label(agentOf(scn, t.id))}: position ${t.start} → ${t.end}`, what: t.objective, lines: t.move ? [`Biggest move against you (${t.move.round}): ${t.move.headline}`, `Why it benefits them: ${t.move.why}`] : [], facts: t.move ? t.move.facts : [] })}</div>
+        <div class="muted">position ${t.start} → ${t.end} (▲${t.gain}) · ${esc(t.objective)}</div></div></div>
       ${t.move ? `<p class="win-move">${esc(t.move.round)}: <b>${esc(t.move.headline)}</b> <span class="muted">“${esc(t.move.quote)}”</span></p>` : ''}
-      <details class="mood-table"><summary>All six moods</summary><table class="cmp"><thead><tr><th>Agent</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
+      <details class="mood-table"><summary>All six positions</summary><table class="cmp"><thead><tr><th>Agent</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
 }
 
 // ------------------------------------------------------------------ before you commit
@@ -83,6 +91,18 @@ function auditSection(scn, d) {
     <h2>Tripwire audit ${infoBtn({ title: 'Tripwire audit', what: 'Would the plan\'s own tripwires have warned the leadership team in time? Each signal is read against its instrument\'s bands (holding, weakened, not holding) from the case data, and against the trigger written into the decision.' }, 'About the tripwire audit')}</h2>
     ${rows ? `<table class="cmp audit"><thead><tr><th>Tripwire</th><th>End value · its own instrument</th><th>Trigger</th><th>Did it warn in time?</th><th>Better tripwire</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
     ${stale || a.unowned.length ? `<ul class="audit-notes">${stale}${a.unowned.length ? `<li><b>${a.unowned.length} tripwire${a.unowned.length > 1 ? 's have' : ' has'} no owner:</b> ${esc(a.unowned.join(' · '))}</li>` : ''}</ul>` : ''}
+  </section>`;
+}
+
+// ------------------------------------------------------------------ decision record (case-data schema)
+function ledgerSection(rec) {
+  if (!rec.decisions.length) return '';
+  const rows = rec.decisions.map((x) => `<tr><td><b>${esc(x.title)}</b><div class="small muted">${esc(x.decision_id)}</div></td><td class="small">${esc(x.owner || 'No owner')}</td><td class="small">${esc(x.impact)} · ${esc(x.reversibility)}</td><td class="small">${esc(x.expected_outcome)}</td></tr>`).join('');
+  return `<section class="ledger">
+    <h2>Decision record ${infoBtn({ title: 'Decision record', what: 'The rehearsal written out in the case data\'s own schema: decisions.csv, assumptions.csv and instruments.csv, with the same columns as the Vireon mock data. Each decision has an owner, impact and reversibility, the rationale from the rehearsal, the alternative, and tripwires; the assumptions include the ones the rehearsal surfaced; the instruments carry the better triggers from the tripwire audit.', lines: ['Status is "proposed": nothing is decided until the leadership team signs it off.'] }, 'About the decision record')}</h2>
+    <p class="lead small">Ready for a decision ledger: ${rec.decisions.length} decision${rec.decisions.length > 1 ? 's' : ''}, ${rec.assumptions.length} assumptions, ${rec.instruments.length} instruments.</p>
+    <table class="cmp"><thead><tr><th>Decision</th><th>Owner</th><th>Impact · reversibility</th><th>Expected in the rehearsal</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="ledger-btns no-print">${Object.keys(csvFiles(rec)).map((f) => `<button type="button" class="ghost small" data-ledger="${esc(f)}">${icon('download', 'tiny')} ${esc(f)}</button>`).join('')}<button type="button" class="ghost small" data-ledger="decision-record.json">${icon('download', 'tiny')} All as JSON</button></div>
   </section>`;
 }
 
@@ -168,6 +188,8 @@ function html(scn, d, mode) {
       <h2>Decision points</h2>
       <ul class="dpoints">${d.decisions.map((x) => `<li><span class="dp-when">${esc(x.when)}</span><span class="dp-what">${esc(x.what)}</span>${x.facts?.length ? infoBtn({ title: x.when, what: x.what, facts: x.facts }) : ''}</li>`).join('')}</ul>
     </section>
+
+    ${ledgerSection(d.record)}
 
     <div class="sum-buttons no-print">
       <button id="againBtn" class="primary big" type="button">${icon('play')} Play again</button>

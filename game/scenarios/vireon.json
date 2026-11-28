@@ -315,6 +315,7 @@
    "good": 100,
    "higherIsBetter": true,
    "explanation": "How well the 2027 incentive plan pays people for the chosen strategy. 50 until the budget is chosen.",
+   "hint": "Does 2027 pay back the plan? 50 = neutral",
    "why": "People follow their pay. A plan nobody is paid to execute stalls.",
    "formula": "round(50 + 50 × average component score) over 6 incentive-plan rows (+1 pays for it, 0 neutral, −1 pulls elsewhere). SEA 8, split 42, US 83; after a rewrite 83 / 92 / 100.",
    "facts": [
@@ -363,6 +364,7 @@
    "good": 75,
    "higherIsBetter": true,
    "explanation": "Momentum of the Southeast Asia push: pipeline, hiring and distributor activity. 50 = today.",
+   "hint": "Momentum index: 50 = today",
    "why": "The spearhead only pays if the market it backs actually gains traction.",
    "formula": "Spearhead spend adds points; slow hiring, local-content rules, regional rivals and a sales team pulled to the US take them away. Lines are game assumptions.",
    "facts": [
@@ -497,7 +499,7 @@
       "legislation": "Indonesia and Thailand are drafting local-content rules."
      },
      "icon": "flag",
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "high",
      "reversibility": "reversible"
     },
@@ -549,7 +551,7 @@
       "legislation": "Indonesia and Thailand are drafting local-content rules."
      },
      "icon": "flag",
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "high",
      "reversibility": "partly reversible"
     },
@@ -598,7 +600,7 @@
       "legislation": "The 15% tariff stays while talks drag on."
      },
      "icon": "flag",
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "high",
      "reversibility": "reversible"
     },
@@ -655,7 +657,7 @@
       "operations": "Two growth stories, one stretched Brno plant."
      },
      "icon": "flag",
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "high",
      "reversibility": "reversible"
     }
@@ -735,7 +737,7 @@
        "add": 60
       }
      ],
-     "owner": "Aino Niemi (COO)",
+     "owner": "Aino Niemi (Chief Operating Officer)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -818,7 +820,7 @@
        "add": 10
       }
      ],
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "medium",
      "reversibility": "partly reversible"
     },
@@ -878,7 +880,7 @@
        "add": 15
       }
      ],
-     "owner": "Oskari Laine (EVP Lifecycle Services)",
+     "owner": "Oskari Laine (Executive Vice President)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -961,7 +963,7 @@
        "add": 10
       }
      ],
-     "owner": "Jonas Lehto (CCO)",
+     "owner": "Jonas Lehto (Chief Commercial Officer)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -1049,7 +1051,7 @@
        "add": 25
       }
      ],
-     "owner": "Jonas Lehto (CCO)",
+     "owner": "Jonas Lehto (Chief Commercial Officer)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -1156,7 +1158,7 @@
        "add": 20
       }
      ],
-     "owner": "Aino Niemi (COO)",
+     "owner": "Aino Niemi (Chief Operating Officer)",
      "impact": "medium",
      "reversibility": "partly reversible"
     },
@@ -1257,7 +1259,7 @@
        "add": 20
       }
      ],
-     "owner": "Oskari Laine (EVP Lifecycle Services)",
+     "owner": "Oskari Laine (Executive Vice President)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -1308,7 +1310,7 @@
        "add": 25
       }
      ],
-     "owner": "Jonas Lehto (CCO)",
+     "owner": "Jonas Lehto (Chief Commercial Officer)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -1375,7 +1377,7 @@
        "add": 40
       }
      ],
-     "owner": "Elina Kallio (CEO)",
+     "owner": "Elina Kallio (President and Chief Executive Officer)",
      "impact": "medium",
      "reversibility": "reversible"
     },
@@ -4586,24 +4588,25 @@
  },
  "ledger": {
   "decisionId": "spearhead-2027",
+  "replacesDecision": "International growth: Southeast Asia as the 2027 spearhead market",
   "informationBasis": "Response Simulation rehearsal of the spearhead proposal against six agents, built from the Vireon case data (case date 2026-11-23).",
   "newAssumptions": [
    {
     "assumption_id": "pay-follows-spearhead",
     "statement": "The 2027 incentive plan pays sales for the chosen spearhead market.",
-    "owner": "Elina Kallio (CEO)",
+    "owner": "Elina Kallio (President and Chief Executive Officer)",
     "basis": "Rehearsal: with the current plan, 5 of 6 pay components pull away from Southeast Asia and sales chase the US."
    },
    {
     "assumption_id": "brno-ships-us-orders",
     "statement": "Brno gives 462 assembly hours a week to US orders until the last open order ships.",
-    "owner": "Aino Niemi (COO)",
+    "owner": "Aino Niemi (Chief Operating Officer)",
     "basis": "Weekly sheet 368 h/week against 462 needed; 3 orders ship late without a fix."
    },
    {
     "assumption_id": "protected-four-stay",
     "statement": "The 4 customers who asked for price protection renew their service contracts.",
-    "owner": "Oskari Laine (EVP Lifecycle Services)",
+    "owner": "Oskari Laine (Executive Vice President)",
     "basis": "EUR 544k a year of service renews in Dec, Dec, Jun and Sep; a surcharge without protection makes them lapse in the rehearsal."
    }
   ],

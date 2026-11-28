@@ -34,7 +34,7 @@ export function startGame(scn, ctx) {
   $('#tableInfo').innerHTML = infoBtn({
     title: 'The six agents',
     what: 'After every decision six agents act in a fixed order, each in its own interest. They see the world as it is now plus what the agents before them just did, so effects compound. None of them helps you out of loyalty.',
-    lines: ['Outside: competitors, legislation, customers. Inside: employees, sales teams, operations.', 'Mood = how well the round went for that agent, from the meters it cares about.', 'A thin arrow shows who an agent is reacting to.'],
+    lines: ['Outside: competitors, legislation, customers. Inside: employees, sales teams, operations.', 'Position (the bar under each name) = how well the game is going for that agent, 0–100, from the meters it cares about.', 'A thin arrow shows who an agent is reacting to.'],
   }, 'How the six agents work');
   renderMeters(true);
   setMetersTag(null);
@@ -120,15 +120,30 @@ function meterInfo(m) {
   if (carers.length) lines.push(`Agents who care: ${carers.join('; ')}`);
   return infoBtn({ title: m.name, what: m.explanation, why: m.why, lines, formula: m.formula, facts: m.facts }, `About ${m.name}`);
 }
+// Meters are shown in three groups (by their role) so seven numbers read as three questions.
+const METER_GROUPS = [
+  { label: 'Money', roles: ['finance', 'cash', 'customer'] },
+  { label: 'Market', roles: ['market', 'growth'] },
+  { label: 'Capacity & people', roles: ['operations', 'people'] },
+];
+function meterGroups(meters) {
+  const out = METER_GROUPS.map((g) => ({ label: g.label, meters: meters.filter((m) => g.roles.includes(m.role)) }));
+  const rest = meters.filter((m) => !METER_GROUPS.some((g) => g.roles.includes(m.role)));
+  if (rest.length) out.push({ label: 'Other', meters: rest });
+  return out.filter((g) => g.meters.length);
+}
 function renderMeters(build = false) {
   const { scn } = G;
   const wrap = $('#meters');
   wrap.style.setProperty('--n', scn.meters.length);
   if (build) {
-    wrap.innerHTML = '<div class="meters-tag hidden" id="metersTag" aria-live="polite"></div>' + scn.meters.map((m) => `
+    const groups = meterGroups(scn.meters);
+    wrap.innerHTML = '<div class="meters-tag hidden" id="metersTag" aria-live="polite"></div>'
+      + (groups.length > 1 ? groups.map((g) => `<div class="m-grouplabel" style="grid-column: span ${g.meters.length}">${esc(g.label)}</div>`).join('') : '')
+      + groups.flatMap((g) => g.meters).map((m) => `
       <div class="meter" data-id="${esc(m.id)}">
         <div class="m-head">${icon(m.icon, 'm-ic')}<span class="m-name">${esc(m.name)}</span>${meterInfo(m)}</div>
-        <div class="m-val"><span data-val></span><span class="m-delta" data-delta></span></div>
+        <div class="m-val"><span data-val></span><span class="m-delta" data-delta></span></div>${m.hint ? `<div class="m-hint">${esc(m.hint)}</div>` : ''}
         <div class="bar"><div class="fill" data-fill></div>${m.amber !== undefined ? '<div class="tick amber" data-amber></div>' : ''}${m.red !== undefined ? '<div class="tick red" data-red></div>' : ''}</div>
       </div>`).join('');
   }
@@ -211,7 +226,7 @@ function seatHtml(a) {
   return `<div class="seat ${esc(a.side)}" data-agent="${esc(a.id)}">
     <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span>${agentProfileInfo(a)}</div>
     <div class="mood" data-mood><span class="mood-bar"><span class="mood-fill" data-mood-fill></span></span><span class="mood-val" data-mood-val></span><span class="mood-delta" data-mood-delta></span>
-      ${infoBtn({ title: `${agentLabel(a)}: mood`, what: 'How well the game is going for this agent, 0–100. It is computed from the meters it cares about, so a rival is happy when your win rate is low.', lines: a.cares.map((c) => `${meterShort(G.scn, c.meter)}: weight ${c.weight}, ${c.wants === 'down' ? 'happier when it falls' : 'happier when it rises'}`) }, `How ${agentLabel(a)}'s mood is computed`)}</div>
+      ${infoBtn({ title: `${agentLabel(a)}: their position`, what: 'How well the game is going for this agent, 0–100. It is computed from the meters it cares about, so a rival is happy when your win rate is low.', lines: a.cares.map((c) => `${meterShort(G.scn, c.meter)}: weight ${c.weight}, ${c.wants === 'down' ? 'happier when it falls' : 'happier when it rises'}`) }, `How ${agentLabel(a)}'s position is computed`)}</div>
     <div class="bubble waiting" data-bubble><span class="muted">Waiting for your decision…</span></div>
   </div>`;
 }
@@ -442,6 +457,7 @@ export async function commit() {
 
   const raws = {};
   let aiFailed = false;
+  $('#table').classList.add('spotlight'); // one agent at a time: the others are dimmed while it decides
   for (const agent of scn.agents) {
     thinking(agent.id);
     let raw = null;
@@ -458,6 +474,7 @@ export async function commit() {
     await sleep(STEP_MS);
   }
 
+  $('#table').classList.remove('spotlight');
   // World update: deterministic code applies the effects; world rules (e.g. finance tightening) follow.
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: world update`;
   const { state, record } = finishRound(scn, begun);

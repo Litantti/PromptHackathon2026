@@ -248,6 +248,7 @@ def build(facts):
         {"id": "alignment", "name": "Team alignment", "icon": "people", "role": "people", "unit": "/100", "decimals": 0,
          "start": 50, "min": 0, "max": 100, "red": R["ALIGN_RED"], "amber": R["ALIGN_AMBER"], "good": 100, "higherIsBetter": True,
          "explanation": "How well the 2027 incentive plan pays people for the chosen strategy. 50 until the budget is chosen.",
+         "hint": "Does 2027 pay back the plan? 50 = neutral",
          "why": "People follow their pay. A plan nobody is paid to execute stalls.",
          "formula": "round(50 + 50 × average component score) over 6 incentive-plan rows (+1 pays for it, 0 neutral, −1 pulls elsewhere). SEA %d, split %d, US %d; after a rewrite %d / %d / %d." % (
              align("sea", False), align("split", False), align("us", False), align("sea", True), align("split", True), align("us", True)),
@@ -261,6 +262,7 @@ def build(facts):
         {"id": "sea", "name": "SEA traction", "icon": "trend", "role": "growth", "unit": "/100", "decimals": 0,
          "start": 50, "min": 0, "max": 100, "red": R["SEA_RED"], "amber": R["SEA_AMBER"], "good": R["SEA_GOOD"], "higherIsBetter": True,
          "explanation": "Momentum of the Southeast Asia push: pipeline, hiring and distributor activity. 50 = today.",
+         "hint": "Momentum index: 50 = today",
          "why": "The spearhead only pays if the market it backs actually gains traction.",
          "formula": "Spearhead spend adds points; slow hiring, local-content rules, regional rivals and a sales team pulled to the US take them away. Lines are game assumptions.",
          "facts": ["mkt.sea_growth_pct", "mkt.sea_abs_growth", "hc.singapore_latest", "evt.sea_competitor"]},
@@ -806,8 +808,8 @@ def build(facts):
     }
 
     # ---------------------------------------------------------------- decision record (Atenos schema: decisions / assumptions / instruments)
-    owners = {"decision": "Elina Kallio (CEO)", "pricing": "Jonas Lehto (CCO)", "operations": "Aino Niemi (COO)", "service": "Oskari Laine (EVP Lifecycle Services)",
-              "people": "Elina Kallio (CEO)", "partner": "Jonas Lehto (CCO)", "growth": "Elina Kallio (CEO)"}
+    owners = {"decision": owner("elina"), "pricing": owner("jonas"), "operations": owner("aino"), "service": owner("oskari"),
+              "people": owner("elina"), "partner": owner("jonas"), "growth": owner("elina")}
     for d_ in sc["decisions"]:
         for o in d_["options"]:
             o.setdefault("owner", owners.get(o["category"], ""))
@@ -822,13 +824,14 @@ def build(facts):
                           "revisit_when": a["better"], "data_file": row["data_file"]})
     sc["ledger"] = {
         "decisionId": "spearhead-2027",
+        "replacesDecision": dec_title("spearhead-southeast-asia"),
         "informationBasis": "Response Simulation rehearsal of the spearhead proposal against six agents, built from the Vireon case data (case date %s)." % F["case.today"],
         "newAssumptions": [
-            {"assumption_id": "pay-follows-spearhead", "statement": "The 2027 incentive plan pays sales for the chosen spearhead market.", "owner": "Elina Kallio (CEO)",
+            {"assumption_id": "pay-follows-spearhead", "statement": "The 2027 incentive plan pays sales for the chosen spearhead market.", "owner": owner("elina"),
              "basis": "Rehearsal: with the current plan, %d of 6 pay components pull away from Southeast Asia and sales chase the US." % sum(1 for _, sc_, _ in comps if sc_["sea"] < 0)},
-            {"assumption_id": "brno-ships-us-orders", "statement": "Brno gives %d assembly hours a week to US orders until the last open order ships." % F["brno.required_per_week"], "owner": "Aino Niemi (COO)",
+            {"assumption_id": "brno-ships-us-orders", "statement": "Brno gives %d assembly hours a week to US orders until the last open order ships." % F["brno.required_per_week"], "owner": owner("aino"),
              "basis": "Weekly sheet %d h/week against %d needed; %d orders ship late without a fix." % (actual, F["brno.required_per_week"], len(slip_nofix))},
-            {"assumption_id": "protected-four-stay", "statement": "The %d customers who asked for price protection renew their service contracts." % F["orders.pp_count"], "owner": "Oskari Laine (EVP Lifecycle Services)",
+            {"assumption_id": "protected-four-stay", "statement": "The %d customers who asked for price protection renew their service contracts." % F["orders.pp_count"], "owner": owner("oskari"),
              "basis": "EUR %.0fk a year of service renews in Dec, Dec, Jun and Sep; a surcharge without protection makes them lapse in the rehearsal." % (F["pp.service_value_total"] / 1e3)},
         ],
         "instruments": inst_rows,

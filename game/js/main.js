@@ -16,7 +16,7 @@ const GLOSSARY = [
   ['Decision', 'The one big choice you make each round, from two to four cards. Later cards depend on what the agents just did: some appear, some disappear.'],
   ['The six agents', 'Competitors, legislation, customers (outside); employees, sales teams, operations (inside). Each acts in its own interest and never helps you out of loyalty.'],
   ['Reaction', 'What an agent does after your decision: one action, a headline, a quote and the meters it moves. It can build on what earlier agents did that round.'],
-  ['Mood', 'How well the game is going for an agent, 0–100, from the meters it cares about. A rival is happy when your win rate is low.'],
+  ['Position', 'Shown as a bar under each agent: how well the game is going for that agent, 0–100, from the meters it cares about. A rival is happy when your win rate is low.'],
   ['Domino chain', 'The short sequence of icons that shows how one round compounded: rival cuts price, sales discounts, margin falls, finance tightens approvals.'],
   ['Meter', 'A number you watch, such as margin or retention. Green is fine, amber means revisit, red means it hurts.'],
   ['Tripwire', 'A threshold on a meter or signal that says "revisit this decision". Crossing it raises an alert naming the owner.'],
