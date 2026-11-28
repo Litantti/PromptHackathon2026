@@ -152,8 +152,8 @@ function glossary() {
   modal(`<h2 id="modalTitle">Glossary</h2><dl class="glossary">${GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`);
 }
 function settings() {
-  const hint = APP.aiAvailable ? `Calls ${esc(APP.aiModel)} through the local server, one agent at a time. Each reply is validated and its effects are clamped to the lever limits; every full run is saved to game/cache for offline replay.`
-    : 'Unavailable: start the game with <code>python3 game/server.py</code> and set <code>ANTHROPIC_API_KEY</code> in that terminal.';
+  const hint = APP.aiAvailable ? `Calls ${esc(APP.aiModel)} through the local server, one agent at a time, with each agent's memory of earlier quarters. Each reply is validated and its effects are clamped to the lever limits; every run and every answer to "Ask" is saved to game/cache for offline replay.`
+    : 'Unavailable: log in once with <code>claude</code> (Claude Code, your Claude subscription), then start the game with <code>python3 game/server.py</code>.';
   const haveCache = Object.keys(APP.cacheIndex).length > 0;
   const close = modal(`<h2 id="modalTitle">Settings</h2>
     <fieldset class="modes"><legend>How the six agents decide</legend>

@@ -159,7 +159,7 @@ function html(scn, d, mode) {
     <section class="sum-score">
       <div class="score-big"><span class="score-num">${you.score.total}</span><span class="score-of">/100</span>${infoBtn({ title: 'How the score works', what: d.formula, lines: parts }, 'Score formula')}</div>
       <div class="score-vs"><div><b>Your path</b></div><div class="muted">vs ${esc(oth.label)}: <b>${oth.score.total}</b> ${infoBtn({ title: oth.label, what: oth.note, lines: ['The search uses the same deterministic rules (rule-based agents), so it can be replayed.', mode === 'ai' ? 'Your own run used live AI agents; the comparison path uses rule-based agents.' : ''].filter(Boolean) })}</div>
-        ${d.gap.length ? `<div class="gap small">Where the ${Math.abs(oth.score.total - you.score.total)} points come from: ${d.gap.map((g) => `<span class="gap-part ${g.points > 0 ? 'pos' : 'neg'}">${esc(g.name)} ${g.points > 0 ? '+' : '−'}${num(Math.abs(g.points))}</span>`).join(' ')}</div>` : ''}</div>
+        ${d.gap.length ? `<div class="gap small">Points by meter, ${esc(oth.label.toLowerCase())} minus your path: ${d.gap.map((g) => `<span class="gap-part ${g.points > 0 ? 'pos' : 'neg'}">${esc(g.name)} ${g.points > 0 ? '+' : '−'}${num(Math.abs(g.points))}</span>`).join(' ')}</div>` : ''}</div>
       <p class="print-only small">${esc(d.formula)} ${esc(parts.join(' · '))}</p>
     </section>
 

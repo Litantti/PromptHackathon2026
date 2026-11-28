@@ -4,6 +4,31 @@ Reviewed version: `0dca6cd` (Sat 28 Nov, 19:00). The fork's `dac540d` differs fr
 
 Updated Sat 28 Nov, 20:40: added quarter history (4J) and the team's decisions (ⓘ stays, three rounds stay).
 
+## 0. Status on the `version-2` branch
+
+Implemented and tested (engine tests and UI smoke tests pass; every feature also checked in headless Chrome). One commit per group of items.
+
+| Item | Status |
+|---|---|
+| J. Quarter history | Done |
+| Fixes 1–3: source of every change, briefing for pre-game breaches | Done (what changed is split by source: your decision, earlier decisions, news, agents, knock-on) |
+| Fix 4: December decisions | Done: round-1 card "SEA spearhead + December pay rewrite"; a mid-year rewrite costs one quarter of friction (rule `OFFCYCLE_FRICTION`) |
+| Fix 5: Live AI memory | Done (`previousRounds`; outside agents do not see internal moves) |
+| Fix 6: max-harm risk | Prompt now asks for deltas sized to the situation. Still to check against real Live AI runs |
+| A. Compare and strengthen, two worlds | Done (scenario `worlds`: tariff deal in Q2 / no deal in 2027) |
+| B. Tripwire audit | Done (instrument bands on the board and in the summary, better triggers) |
+| C. Decision record export | Done (decisions.csv, assumptions.csv, instruments.csv, JSON). Rationale is template text, not AI-written |
+| D. Opening briefing | Done |
+| E. AI demo run, README, public link | README done. **Your part:** record a Live AI run on your machine (`game/cache/`), GitHub Pages |
+| F. Call it first (calibration) | Done (single device; no multi-user mode) |
+| G. Ask an agent | Done (`/api/ask`, answers cached for replay). Tested with a mock Claude; try it with your login |
+| H. Euros | Done (summary, strongest path minus yours) |
+| I. Lighter screen | Done (meter groups, hints, one agent in focus, summary order, "mood" shown as "position") |
+
+What the new round-1 card changed: the strongest path in the model is now **SEA + December pay rewrite → surcharge → Brno temps: 58**, and that opening's weakest follow-up still scores 45 (28 without the pay rewrite). Without a tariff deal the US opening leads with 60. The tables in section 3 are from before the card was added.
+
+Run the tests under Node: `node game/tests/node_shim.mjs game/tests/engine_test.mjs`.
+
 ## 1. Summary
 
 - The engine, fact traceability, the setup wizard and the tests are done. The weaknesses are in the framing and in a few places in the model, not in the technology.
@@ -101,7 +126,7 @@ function bestFrom(scn, first) {
 **H. In euros**
 - Euro translations from the data in the board summary:
   - 1 percentage point of US separator margin ≈ €0.14M a year (net revenue €13.7M over the last 12 months).
-  - 1 percentage point of US win rate ≈ 2.1 deals ≈ €0.38M of list value a year (average deal €181k).
+  - 1 percentage point of US win rate ≈ 2.2 deals ≈ €0.39M of list value a year (217 closed deals, average €182k).
   - Service contracts of the four customers who asked for price protection: €0.54M a year. Renewal windows: €3.2M, €2.2M and €1.7M a year.
 
 **I. A lighter screen**
@@ -151,7 +176,7 @@ function bestFrom(scn, first) {
 
 ## 7. Likely questions
 
-- **Where do the numbers come from?** ⓘ and Facts: 177 facts from the CSV files, with the model constants listed under `rules`.
+- **Where do the numbers come from?** ⓘ and Facts: 193 facts from the CSV files, with the model constants listed under `rules`.
 - **What does the AI do that the rules don't?** It speaks in character from its own facts, answers questions, writes the decision record and reacts to situations that have no rule (within the lever limits).
 - **Why 34/100?** Show the score breakdown. The better question is which conditions take 34 to 52.
 - **Why only three quarters?** We play from December to September, because the organisers' data covers service renewals for this period and all four customers who asked for price protection renew within it.
