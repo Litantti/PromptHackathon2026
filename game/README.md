@@ -7,15 +7,13 @@ After three or four rounds a board summary compares the team's path with an auto
 chain reaction that hurt most, the agent that gained most at the team's expense, what nobody saw coming, signals to watch with
 thresholds, and decision points.
 
-It works for **any company**: everything about a company lives in a *scenario* JSON file. Three presets are included:
+The app runs **one company: Vireon**. It opens straight into the Vireon simulation, built from `vireon-data/*.csv` by
+`build_facts.py`: where the EUR 6M spearhead budget goes while a US tariff bites. Six agents are filled from the data, with
+hand-written rule tables. There is no company selector.
 
-| Preset | What it is |
-|---|---|
-| **Vireon** | Built from `vireon-data/*.csv` by `build_facts.py`: where the EUR 6M spearhead budget goes while a US tariff bites. Six agents filled from the data, hand-written rule tables |
-| **Nordlys Payroll** | Fictional SaaS company entering Germany (stored as a setup-wizard draft) |
-| **Harbor & Pine Grocers** | Fictional grocery chain raising prices after a supplier cost shock (wizard draft) |
-
-…or click **Set up your own company** and fill in the eight-step wizard (about ten minutes; only a name and a question are required).
+The engine itself is still company-agnostic (everything about a company lives in a *scenario* JSON file), and the engine test
+still exercises the two fictional example scenarios (`nordlys.json`, `harborpine.json`) and the wizard model, but the app no
+longer offers them, the setup wizard or a file importer.
 
 ## Run it
 
@@ -35,8 +33,8 @@ python3 game/server.py                      # serves the game and proxies /api/a
 
 Then open **Settings** (slider icon, top right) and choose **Live AI**. See *Live AI mode* below.
 
-Handy URLs for demos: `?scenario=vireon&auto=proposed` (plays the proposal as written), `?scenario=vireon&auto=best` (plays the best
-path the search finds), `?scenario=nordlys&auto=first`, `?wizard=minimal` (fills only the required wizard fields and plays).
+Handy URLs for demos: `?auto=proposed` (plays the proposal as written), `?auto=best` (plays the best path the search finds),
+`?auto=first` (always takes the first card).
 
 ## The loop (this is the whole game)
 
@@ -67,31 +65,34 @@ acted *this* round (or at the player).
 
 ## Using it
 
+- **Toolbar (editor style):** the company name sits at the top left. In the centre are **Play ▶**, **Pause ⏸** and **Step ⏭**: pick a card, press Play and the round runs; Pause freezes the round between agents; Step lets one more agent act (pressed before Play, it starts the round paused). While a round runs the bar tints and a rust line runs along its top. At the end, Play opens the board summary. On the right: rounds, mode, facts, settings.
+- **Layout:** on a desktop screen the page never scrolls. The **left sidebar** holds the simulation options (this round's decision cards) and the rounds so far; the **right side** holds the meters, the agents' table and a *What changed* column (tripwire alerts, domino chain, meter changes, news, signals). Long content scrolls inside its own panel. Below 1000 px wide (or 600 px tall) the page stacks and scrolls normally.
 - **Main screen:** the six agents sit at a table, three **outside** the company and three **inside**. Each seat has an icon, a name, a **mood meter** (the agent's score: how well the game is going for it) and a speech bubble. After you decide, the agents flip one at a time; a thin arrow and a "reacting to …" line show who they react to. Each bubble holds a headline, one quote and meter chips. ⓘ on a bubble shows *why it benefits them*, its objective, the lever and its limits, the source (rule, template, AI) and the facts used.
-- **Domino chain:** a strip below the table summarises the round as a short sequence of icons (rival cuts price → sales discount → finance tightens approvals → win rate −5).
-- **Decision panel:** two to four cards, each with a cost and a one-line description. ⓘ shows the expected *direction* of the effects and which agents are likely to push back. It never reveals exact outcomes. Cards that appeared because of what the agents did carry a **new** badge.
+- **Domino chain:** a strip in the *What changed* column summarises the round as a short sequence of icons (rival cuts price → sales discount → finance tightens approvals → win rate −5).
+- **Case brief:** a modal opens on start with Vireon's backstory (eight key case facts with icons, a short description of the situation, and your role). *Start the simulation* closes it; the company name at the top left reopens it. The text lives in `company.brief` in the scenario, generated from the facts by `vireon_scenario.py`.
+- **Decision cards (left sidebar):** two to four cards. Each shows a radio mark, the name, what it does, then labelled rows: **Cost**, **Moves** (the meters it pushes directly, with ↑/↓ in green when good for you and red when bad; direction only, never the amount) and **Pushback** (the agents likely to resist). ⓘ adds the details and sources. Cards that appeared because of what the agents did carry a rust **new** badge.
 - **What changed:** meters that moved, the agent actions that cost most, news, tripwire alerts and watched signals.
-- **Every number has an ⓘ.** Click (or hover) for the plain-language meaning, why it matters, the formula and the source facts. **?** opens a glossary, **Facts** the scenario's fact list with sources.
+- **Every number has an ⓘ.** Click (or hover) for the plain-language meaning, why it matters, the formula and the source facts. **Facts** opens the scenario's fact list with sources.
 - **Board summary** (end screen): score; your path vs the simulated alternative (and where the paths part ways); **the chain reaction that hurt you most**; **who gained most at your expense** (all six moods); things you didn't see coming; signals to watch with thresholds; decision points. **Export summary** prints only the summary (use *Save as PDF*).
 
 ## Files
 
 ```
 game/
-  index.html, css/style.css       one-page app (start · wizard · game · summary), print styles
-  js/main.js                      app shell: start screen, routing, settings (3 modes), glossary, facts drawer, autoplay helpers
+  index.html, css/style.css       one-page app (game · summary), print styles
+  js/main.js                      app shell: boots into Vireon, play controls, routing, settings (3 modes), facts drawer, autoplay helpers
   js/core/base.js                 lookups and the condition language (shared)
   js/core/engine.js               the round engine: state, decisions and menus, begin → act → finish, alerts, domino chain, score
   js/core/agents.js               the six slots, generic rule-based behaviour, action validation and clamping, agent score, AI context
   js/core/summary.js              board summary: exhaustive path search, chain, winner, surprises, signals, decision points
   js/core/validate.js             scenario normalization + friendly errors
   js/core/limits.js               documented limits
-  js/wizard/model.js              wizard templates (six agents, later cards, meters, events) and draft → scenario builder
-  js/ui/{board,domino,summary,wizard,info,icons,dom}.js   UI modules; info.js is the reusable ⓘ popover
+  js/wizard/model.js              wizard templates and draft → scenario builder (used by the engine test only; not in the app)
+  js/ui/{board,domino,summary,wizard,info,icons,dom}.js   UI modules; info.js is the reusable ⓘ popover (wizard.js is no longer loaded)
   schema/scenario.schema.json     the scenario schema (JSON Schema, schema v2)
-  scenarios/index.json            preset list; add yours here
+  scenarios/index.json            example list read by the engine test (the app loads vireon.json directly)
   scenarios/vireon.json           generated by build_facts.py (do not edit by hand)
-  scenarios/nordlys.json, harborpine.json   wizard drafts (partial agents allowed); built when loaded
+  scenarios/nordlys.json, harborpine.json   fictional example drafts, engine test only
   build_facts.py, vireon_scenario.py   vireon-data/*.csv → data/facts.json + scenarios/vireon.json
   server.py                       optional local server: live-AI proxy (one agent per call) + run cache (standard library)
   cache/                          saved live-AI runs (created by server.py), replayed offline
@@ -215,11 +216,10 @@ e.g. `budget_sea>us_surcharge`) and listed in `game/cache/index.json`. In **Sett
 agent actions offline with any static file server (`python3 -m http.server -d game`); a round the cache does not know uses the rules.
 Commit the `cache/` folder to ship a demo run with the repository.
 
-## Add a preset
+## Another company
 
-1. Build it in the wizard and click **Export scenario JSON** (or **Save draft file**), or write it against the schema.
-2. Save it as `game/scenarios/<id>.json` and add `{ "id", "file", "name", "tagline", "icon" }` to `game/scenarios/index.json`.
-3. Run the engine test: it loads every preset in the index, plays the proposed path and checks the summary.
+The app only runs Vireon (`SCENARIO_FILE` in `js/main.js`). To try another company, write its scenario against the schema and
+point `SCENARIO_FILE` at it; add it to `game/scenarios/index.json` so the engine test plays it and checks the summary.
 
 To generate a preset from data (as Vireon is), write a script like `vireon_scenario.py` that turns facts into the scenario and call it from
 your build script, so every number traces back to a source file.
@@ -253,10 +253,8 @@ From the repository root on macOS (no installs; uses the built-in JavaScriptCore
 ```bash
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
 $JSC -m game/tests/engine_test.mjs                                   # all presets, chains, menus, AI-action validation, wizard scenario
-$JSC -m game/tests/ui_smoke.mjs -- "scenario=vireon&auto=proposed"   # full UI run (also: nordlys, harborpine, auto=best|first)
-$JSC -m game/tests/ui_smoke.mjs -- "wizard=minimal"                  # wizard with only required fields → game → summary
-$JSC -m game/tests/ui_smoke.mjs -- "wizard=agents"                   # from scratch: edit an agent, 4 rounds, summary
-$JSC -m game/tests/ui_smoke.mjs -- start                             # start screen, popovers, glossary, settings, preset
+$JSC -m game/tests/ui_smoke.mjs -- "auto=proposed"                   # full UI run (also: auto=best, auto=first)
+$JSC -m game/tests/ui_smoke.mjs -- start                             # opens on Vireon, brief, popovers, settings, no selector, Play/Step
 $JSC -m game/tests/ui_smoke.mjs -- "scenario=vireon&auto=first&ai=1" # live-AI path with a mocked server (incl. outage fallback and cache saving)
 $JSC -m game/tests/ui_smoke.mjs -- "scenario=vireon&replay=1"        # replay of a saved AI run
 ```

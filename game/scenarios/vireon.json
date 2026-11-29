@@ -13,12 +13,61 @@
    "United States",
    "7 European sales offices"
   ],
-  "description": "Makes dosing pumps and separators for water utilities and food processors. Strategy: grow internationally."
+  "description": "Makes dosing pumps and separators for water utilities and food processors. Strategy: grow internationally.",
+  "brief": {
+   "title": "Vireon, November 2026",
+   "story": [
+    "Vireon must decide where its EUR 6M growth budget for 2027 goes: Southeast Asia, where demand grows 10.4% a year, or the US, the bigger market. A new 15% US tariff has just cut the US margin from 31% to 18%, and the Brno plant and US service renewals are already under strain."
+   ],
+   "facts": [
+    {
+     "icon": "factory",
+     "label": "Makes",
+     "value": "Pumps and separators"
+    },
+    {
+     "icon": "wallet",
+     "label": "Yearly revenue",
+     "value": "EUR 520M"
+    },
+    {
+     "icon": "globe",
+     "label": "Operations",
+     "value": "11 countries"
+    },
+    {
+     "icon": "target",
+     "label": "Spearhead budget 2027",
+     "value": "EUR 6M"
+    },
+    {
+     "icon": "building",
+     "label": "Tampere, Finland",
+     "value": "HQ and engineering"
+    },
+    {
+     "icon": "wrench",
+     "label": "Brno, Czechia",
+     "value": "Builds US orders"
+    },
+    {
+     "icon": "pin",
+     "label": "Singapore",
+     "value": "Southeast Asia team"
+    },
+    {
+     "icon": "handshake",
+     "label": "United States",
+     "value": "Sold via Harbor Ridge"
+    }
+   ],
+   "task": "Pick a card each quarter and press Play. Six agents react. After three quarters, see how your path compares.",
+   "note": "Vireon is fictional; every figure is mock data from the Atenos case."
+  }
  },
  "decision": {
   "question": "Where should the EUR 6M 2027 spearhead budget go?",
   "move": "Make Southeast Asia the 2027 spearhead market (sales director's proposal)",
-  "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open. After your decision, six agents act in their own interest, and what they do decides the next decision.",
   "horizon": "Q1–Q3 2027",
   "rounds": 3,
   "roundLabels": [
@@ -412,7 +461,7 @@
    "id": "budget",
    "round": 1,
    "question": "Where should the EUR 6M 2027 spearhead budget go?",
-   "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open. After your decision, six agents act in their own interest, and what they do decides the next decision.",
+   "context": "",
    "options": [
     {
      "id": "budget_sea",
