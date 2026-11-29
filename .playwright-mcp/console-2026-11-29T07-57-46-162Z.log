@@ -1,0 +1,10 @@
+[      71ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/api/status:1
+[      71ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/cache/index.json:1
+[    8828ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/api/status:1
+[    8829ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/cache/index.json:1
+[   48961ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/api/status:1
+[   48961ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/cache/index.json:1
+[   73322ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/api/status:1
+[   73323ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/cache/index.json:1
+[  263348ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/api/status:1
+[  263352ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://game.local/cache/index.json:1

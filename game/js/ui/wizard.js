@@ -329,6 +329,7 @@ function go(step, validate) {
   save();
   render();
   window.scrollTo({ top: 0 });
+  const scr = document.querySelector('#screen-wizard'); if (scr) scr.scrollTop = 0;
 }
 let savedTimer = null;
 function flashSaved() { const n = $('#wzSaved'); if (!n) return; n.textContent = 'Draft saved'; clearTimeout(savedTimer); savedTimer = setTimeout(() => { n.textContent = ''; }, 1200); }
