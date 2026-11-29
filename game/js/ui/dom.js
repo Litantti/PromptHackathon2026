@@ -30,6 +30,12 @@ export const store = {
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 
+// Headers for the game server's AI endpoints (an access code is sent when the server asks for one: ?code=... in the URL).
+export function apiHeaders() {
+  const code = store.get('srs.code', '');
+  return code ? { 'Content-Type': 'application/json', 'X-Access-Code': code } : { 'Content-Type': 'application/json' };
+}
+
 let toastTimer = null;
 export function toast(msg, kind = '') {
   const t = $('#toast');

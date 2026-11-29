@@ -250,7 +250,27 @@ export function genericAction(scn, w, agent) {
 }
 
 // ------------------------------------------------------------------ live AI: what ONE agent is allowed to know
-// Only this agent's private information, the state, the player's decision and the actions already taken this round.
+// Memory: the earlier quarters as this agent saw them. Outside agents (competitors, regulators, customers) see the
+// player's decisions, the outside moves and their own; inside agents (employees, sales, operations) also see the inside moves.
+const r2 = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v);
+export function agentMemory(scn, w, agent) {
+  const inside = agent.side === 'inside';
+  return (w.history || []).map((h) => {
+    const mine = (h.actions || []).find((a) => a.agent === agent.id);
+    const seen = (h.actions || []).filter((a) => a.agent !== agent.id && !(a.quiet && !a.effects.length) && (inside || agentOf(scn, a.agent)?.side === 'outside'))
+      .map((a) => ({ agent: a.agent, name: a.agentName, headline: a.headline }));
+    const moved = (agent.cares || []).map((c) => meterOf(scn, c.meter)).filter(Boolean)
+      .map((m) => ({ meter: m.id, name: m.name, from: r2(h.metersStart?.[m.id]), to: r2(h.metersEnd?.[m.id]) })).filter((x) => x.from !== x.to);
+    return {
+      round: roundLabel(scn, h.round), playerDecision: h.option?.name || '',
+      you: mine ? { lever: mine.lever, headline: mine.headline, why: mine.why } : null,
+      othersSeen: seen, metersYouCareAbout: moved,
+      yourMood: h.agentScores?.[agent.id] ? { before: h.agentScores[agent.id].before, after: h.agentScores[agent.id].after } : null,
+    };
+  });
+}
+
+// Only this agent's private information, the state, the player's decision, the actions already taken this round and its memory.
 export function agentContext(scn, w, agent) {
   const view = w.view || w;
   const facts = (agent.private?.facts || []).map((id) => (scn.facts || []).find((f) => f.id === id)).filter(Boolean)
@@ -273,6 +293,7 @@ export function agentContext(scn, w, agent) {
     playerDecision: { id: opt.id, name: opt.name, summary: opt.summary || '', category: opt.category || 'other' },
     actionsSoFar: (w.actions || []).map((a) => ({ agent: a.agent, name: a.agentName, lever: a.lever, headline: a.headline, quote: a.quote, effects: a.effects })),
     canReactTo: ['player', ...(w.actions || []).map((a) => a.agent)],
+    memory: agentMemory(scn, w, agent),
   };
 }
 

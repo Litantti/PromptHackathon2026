@@ -7,7 +7,7 @@ import { icon, AGENT_ICON } from './icons.js';
 import { infoBtn } from './info.js';
 import { chainHtml } from './domino.js';
 
-export function renderSummary(scn, state, path, { onAgain, onBack, mode }) {
+export function renderSummary(scn, state, path, { onAgain, onBack, mode, onReady }) {
   const root = $('#screen-summary');
   root.innerHTML = `<div class="summary-wrap"><div class="computing">${icon('gear', 'spin')} Simulating the alternatives…</div></div>`;
   // Let the "computing" note paint before the path search runs.
@@ -17,6 +17,7 @@ export function renderSummary(scn, state, path, { onAgain, onBack, mode }) {
     $('#printBtn').onclick = () => window.print();
     $('#againBtn').onclick = onAgain;
     $('#backBtn').onclick = onBack;
+    if (onReady) onReady(d, $('#guideSlot'));
   }, 30);
 }
 
@@ -176,6 +177,7 @@ function html(scn, d, mode) {
       </div>
     </div>
     ${verdict(scn, d, mode)}
+    <section class="sum-sec guide-slot" id="guideSlot" aria-label="The guide's overview"></section>
     ${pathSection(scn, d)}
     ${chainSection(scn, d.chain)}
     ${winnerSection(scn, d.winner)}
