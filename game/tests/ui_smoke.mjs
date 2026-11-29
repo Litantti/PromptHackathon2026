@@ -125,17 +125,29 @@ globalThis.localStorage = { getItem: (k) => (k in LS ? LS[k] : null), setItem: (
 const AI = QUERY.includes('ai=1');
 const REPLAY = QUERY.includes('replay=1');
 let aiCalls = 0;
+let maxMemory = 0;
+const guideCalls = [];
 const saved = {};
 if (AI) LS['srs.mode'] = JSON.stringify('ai');
 if (REPLAY) LS['srs.mode'] = JSON.stringify('replay');
 const replayCache = { version: 1, scenario: 'vireon', rounds: { budget_sea: { actions: {
   competitors: { action: 'copy', headline: 'Replayed rival copies the spearhead', quote: 'Replayed from a saved AI run.', why_it_benefits_them: 'It was saved.', effects: [{ meter: 'sea', delta: -3 }], reacts_to: ['player'], fact_ids: [], confidence: 0.8 } } } } };
 globalThis.fetch = async (url, opts) => {
-  if (AI && url.startsWith('api/status')) return { ok: true, json: async () => ({ ai: true, model: 'mock' }) };
+  if (AI && url.startsWith('api/status')) return { ok: true, json: async () => ({ ai: true, model: 'mock', guide: { available: true, models: [{ id: 'opus', label: 'Claude Opus 5.5' }, { id: 'gemini', label: 'Gemini 4 Neon (high)' }], default: 'opus' } }) };
+  if (AI && url.startsWith('api/guide')) {
+    const b = JSON.parse(opts.body);
+    guideCalls.push(b);
+    const last = b.messages[b.messages.length - 1].content;
+    const text = last.startsWith('ROUND OVERVIEW') ? `**${last.slice(16)}: mock guide overview.**\n- **Tallgrass** moved first, because it wants US share.\n- Brno capacity fell.\n**Watch next:**\n1. The renewal tripwire.`
+      : last.startsWith('FINAL OVERVIEW') ? '**The game in one line:** mock final overview from the guide.' : `Mock guide answer to: ${last}`;
+    const lines = [{ t: 'start', model: b.model === 'gemini' ? 'Gemini 4 Neon (high)' : 'Claude Opus 5.5' }, ...text.match(/[\s\S]{1,12}/g).map((v) => ({ t: 'text', v })), { t: 'done' }];
+    return { ok: true, status: 200, text: async () => lines.map((l) => JSON.stringify(l)).join('\n') + '\n', json: async () => ({}) };
+  }
   if (AI && url.startsWith('api/agent')) {
     aiCalls++;
     const ctx = JSON.parse(opts.body);
-    if (aiCalls === 8) return { ok: false, status: 502, json: async () => ({ error: 'mock outage' }) }; // round 2: the rest of the round uses rules
+    maxMemory = Math.max(maxMemory, (ctx.memory || []).length);
+    if (aiCalls === 8) return { ok: false, status: 502, json: async () => ({ error: 'mock outage' }) }; // round 2: this agent falls back to its rules
     const lever = ctx.agent.levers.find((l) => l.effects.length) || ctx.agent.levers[0];
     return { ok: true, json: async () => ({ action: lever.id, headline: 'Mock AI agent acts', quote: 'Mock AI says hello.', why_it_benefits_them: 'Because it is mine.',
       effects: lever.effects.length ? [{ meter: lever.effects[0].meter, delta: 9999 * (lever.effects[0].min < 0 ? -1 : 1) }] : [], reacts_to: ['player', 'ghost'], fact_ids: ['not.a.fact'], confidence: 0.5 }) };
@@ -165,6 +177,9 @@ const { currentGame: currentGameNow } = await import('../js/ui/board.js');
 if (QUERY === 'start') {
   await wait(() => !$('#screen-game').classList.contains('hidden') && $('[data-opt]'));
   check('opening screen', $('#screen-game'));
+  check('guide', $('#guide'));
+  if (!$('#guideLog').innerHTML.includes('needs the game server')) errors.push('without the server the guide should say it is offline');
+  if (!$('#guideInput').disabled) errors.push('the guide input should be disabled while offline');
   if (!$('#brandName').textContent.includes('Vireon')) errors.push('the app should open on the Vireon simulation');
   if (!$('#commitBtn').disabled) errors.push('Play should be disabled until a card is picked');
   // The case brief opens on start, closes with its button, and reopens from the company name.
@@ -245,8 +260,28 @@ if (QUERY === 'start') {
     if (!$('#arrows').innerHTML.includes('marker-end')) errors.push('no arrow was drawn between agents');
   }
   if (AI) {
-    out(`AI calls: ${aiCalls}, saved rounds: ${Object.keys(saved).join(' | ')}`);
-    if (aiCalls !== 14) errors.push(`expected 14 AI calls (18 minus the 4 agents after the outage), got ${aiCalls}`);
+    out(`AI calls: ${aiCalls}, saved rounds: ${Object.keys(saved).join(' | ')}, guide calls: ${guideCalls.map((b) => b.messages[b.messages.length - 1].content).join(' | ')}`);
+    if (aiCalls !== 18) errors.push(`expected 18 AI calls (one failed call falls back to that agent's rules, the others still ask their AI), got ${aiCalls}`);
+    if (maxMemory !== 2) errors.push(`agents should remember the earlier quarters (max memory ${maxMemory}, expected 2)`);
+    if (!$('#seatsOut').innerHTML.includes('seat-ai')) errors.push('seats should show that each actor is its own AI agent');
+    const kinds = guideCalls.map((b) => b.messages[b.messages.length - 1].content);
+    if (kinds.filter((k) => k.startsWith('ROUND OVERVIEW')).length !== 3 || kinds[kinds.length - 1] !== 'FINAL OVERVIEW') errors.push('the guide should write an overview after each quarter and one at the end');
+    const ctx = guideCalls[guideCalls.length - 1].context;
+    if (!ctx.boardSummary || ctx.quartersPlayed.length !== 3 || !ctx.quartersPlayed[0].actors.length) errors.push('the final overview should get the whole game record and the board summary');
+    if (JSON.stringify(ctx).includes('"rules"') || JSON.stringify(ctx).includes('private')) errors.push('the guide must not see rule tables or private facts');
+    await wait(() => $('#guideSlot') && $('#guideSlot').innerHTML.includes('mock final overview'));
+    if (!$('#guideSlot').innerHTML.includes('mock final overview')) errors.push('the guide should sit on the board summary with the final overview');
+    check('guide on the summary', $('#guideSlot'));
+    // A follow-up question keeps the conversation and gets an answer.
+    $('#guideInput').value = 'Why did Brno fall?';
+    $('#guideSend').click();
+    await wait(() => $('#guideLog').innerHTML.includes('Mock guide answer to: Why did Brno fall?'));
+    if (!$('#guideLog').innerHTML.includes('Mock guide answer to: Why did Brno fall?')) errors.push('a follow-up question should get an answer');
+    const lastCall = guideCalls[guideCalls.length - 1];
+    if (lastCall.messages.length < 3 || lastCall.messages[lastCall.messages.length - 2].role !== 'assistant') errors.push('follow-ups should carry the conversation so far');
+    // Back to the board: the guide returns under the table.
+    $('#backBtn').click();
+    if (!$('#guideHome').innerHTML.includes('guideLog')) errors.push('the guide should return under the table');
     if (Object.keys(saved).length !== 3) errors.push('each round of a live run should be saved to the cache');
     if (!$('#modeBadge').innerHTML.includes('Live AI')) errors.push('mode badge should say Live AI');
     if (!strip($('#seatsOut').innerHTML).includes('Mock AI') && !strip($('#seatsIn').innerHTML).includes('Mock AI') && !strip($('#timeline').innerHTML)) errors.push('AI actions not rendered');

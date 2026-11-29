@@ -77,6 +77,29 @@
             <button id="nextBtn" class="primary hidden" type="button">Next</button>
           </section>
         </div>
+        <div id="guideHome" class="guide-home">
+          <section id="guide" class="guide collapsed" aria-label="Guide">
+            <div class="guide-grip" id="guideGrip" title="Drag to resize the guide (double-click to reset)" aria-hidden="true"></div>
+            <div class="guide-head">
+              <button id="guideToggle" class="guide-toggle" type="button" aria-expanded="false" aria-controls="guideBody">
+                <span class="guide-mark" id="guideMark"></span>
+                <span class="guide-titles"><span class="guide-name">Guide</span><span class="guide-sub" id="guideSub">What happened and why, in plain English</span></span>
+              </button>
+              <div class="guide-tools">
+                <label class="guide-model" id="guideModelWrap"><span class="sr-only">Guide model</span><select id="guideModel"></select></label>
+                <button id="guideChevron" class="toolbtn iconbtn" type="button" aria-label="Open the guide"></button>
+              </div>
+            </div>
+            <div id="guideBody" class="guide-body">
+              <div id="guideLog" class="guide-log" aria-live="polite"></div>
+              <div id="guideChips" class="guide-chips"></div>
+              <div class="guide-ask">
+                <textarea id="guideInput" rows="1" placeholder="Ask the guide a follow-up question…" aria-label="Ask the guide a follow-up question"></textarea>
+                <button id="guideSend" class="primary" type="button">Ask</button>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
 

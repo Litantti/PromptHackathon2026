@@ -3,17 +3,21 @@
 import { normalizeScenario } from './core/validate.js';
 import { searchPaths } from './core/summary.js';
 import { currentDecision, isOver } from './core/engine.js';
-import { $, $$, esc, store, toast, download, sleep, factValueText } from './ui/dom.js';
+import { guideContext, suggestedQuestions } from './core/guide_context.js';
+import { $, $$, esc, store, toast, download, sleep, factValueText, apiHeaders } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { infoBtn, initInfo, setFactLookup, closeInfo } from './ui/info.js';
 import { startGame, commit, next, currentGame, playPressed, pausePressed, stepPressed } from './ui/board.js';
 import { renderSummary } from './ui/summary.js';
+import { initGuide, guideReset, guideRoundStarted, guideRoundDone, guideFinal, mountGuide, guideAvailable } from './ui/guide.js';
 
 const SCENARIO_FILE = 'scenarios/vireon.json';
-const APP = { scenario: null, mode: store.get('srs.mode', 'rules'), aiAvailable: false, aiModel: '', cacheIndex: {} };
+// mode: 'ai' (each actor is its own LLM agent), 'rules' or 'replay'. With no saved choice, Live AI is used when the server has it.
+const APP = { scenario: null, mode: store.get('srs.mode', null), aiAvailable: false, aiModel: '', cacheIndex: {}, status: null, summary: null };
 
 // ------------------------------------------------------------------ screens
 function show(name) {
+  mountGuide('game'); // the board summary takes the guide into its own slot once it is built
   for (const s of ['game', 'summary']) $(`#screen-${s}`).classList.toggle('hidden', s !== name);
   $('#factsBtn').classList.toggle('hidden', !(APP.scenario && (name === 'game' || name === 'summary')));
   $('#turns').classList.toggle('hidden', name !== 'game');
@@ -29,7 +33,8 @@ function setBrand(scn) {
 function setModeBadge() {
   const ai = APP.mode === 'ai' && APP.aiAvailable;
   const replay = APP.mode === 'replay';
-  $('#modeBadge').innerHTML = `${icon(ai ? 'bolt' : 'gear', 'tiny')} ${ai ? 'Live AI' : replay ? 'Saved AI run' : 'Rule-based'}`;
+  $('#modeBadge').innerHTML = `${icon(ai ? 'bolt' : 'gear', 'tiny')} ${ai ? 'Live AI agents' : replay ? 'Saved AI run' : 'Rule-based'}`;
+  $('#modeBadge').title = ai ? `Each of the six actors is its own LLM agent: ${APP.aiModel}` : replay ? 'Replays saved AI agent actions' : 'The actors follow their rule tables';
   $('#modeBadge').className = `mode-badge ${ai || replay ? 'ai' : ''}`;
 }
 
@@ -51,7 +56,7 @@ async function loadCache(scn) {
 }
 async function saveRound(scn, key, actions) {
   try {
-    const r = await fetch('api/cache', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: scn.id, key, actions }) });
+    const r = await fetch('api/cache', { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ scenario: scn.id, key, actions }) });
     if (!r.ok) throw new Error(String(r.status));
     APP.cacheIndex[scn.id] = true;
   } catch { toast('Could not save this round to game/cache (is game/server.py running?).', 'warn'); }
@@ -59,23 +64,33 @@ async function saveRound(scn, key, actions) {
 
 async function play(scn, quickPath = null) {
   APP.scenario = scn;
+  APP.summary = null;
   const cache = APP.mode === 'replay' ? await loadCache(scn) : null;
   setBrand(scn);
   setFactLookup((id) => (scn.facts || []).find((f) => f.id === id));
   renderDrawer();
   show('game');
+  guideReset();
   startGame(scn, {
-    mode: APP.mode, aiAvailable: APP.aiAvailable, quickPath, cache,
+    mode: APP.mode, aiAvailable: APP.aiAvailable, aiModel: APP.aiModel, quickPath, cache,
     onSave: (key, actions) => saveRound(scn, key, actions),
+    onRoundStart: () => guideRoundStarted(),
+    onRoundDone: (record, label) => guideRoundDone(label),
     onFinish: (state, path) => {
       show('summary');
       renderSummary(scn, state, path, {
         mode: APP.mode,
         onAgain: () => play(scn, quickPath),
         onBack: () => show('game'),
+        onReady: (d, slot) => { APP.summary = d; if (guideAvailable()) { mountGuide(slot); guideFinal(); } },
       });
     },
   });
+}
+// The game record the guide reads: the current state, plus the board summary once the game is over.
+function guideRecord() {
+  const g = currentGame();
+  return APP.scenario && g ? guideContext(APP.scenario, g.s, { summary: APP.summary }) : {};
 }
 
 // ------------------------------------------------------------------ modals
@@ -107,18 +122,24 @@ function showBrief(scn) {
 }
 
 function settings() {
-  const hint = APP.aiAvailable ? `Calls ${esc(APP.aiModel)} through the local server, one agent at a time. Each reply is validated and its effects are clamped to the lever limits; every full run is saved to game/cache for offline replay.`
-    : 'Unavailable: start the game with <code>python3 game/server.py</code> and set <code>ANTHROPIC_API_KEY</code> in that terminal.';
+  const hint = APP.aiAvailable ? `Each of the six actors is its own LLM agent (${esc(APP.aiModel)}): its own persona, its private facts and a memory of the earlier quarters as it saw them. They act one at a time; each reply is validated and clamped to the lever limits, and every full run is saved to game/cache for offline replay.`
+    : 'Unavailable: start the game with <code>python3 game/server.py</code> and set <code>OPENROUTER_API_KEY</code> (or <code>ANTHROPIC_API_KEY</code>) in that terminal.';
   const haveCache = Object.keys(APP.cacheIndex).length > 0;
+  const guide = APP.status?.guide;
+  const guideLine = guide?.available ? `The guide writes an English overview after every quarter and answers questions, with ${esc(guide.models.map((m) => m.label).join(' or '))} (pick the model in the guide's header).`
+    : 'The guide is off: it needs <code>OPENROUTER_API_KEY</code> (Opus 5.5 and Gemini 4 Neon) or <code>ANTHROPIC_API_KEY</code> (Opus 5.5) on the game server.';
   const close = modal(`<h2 id="modalTitle">Settings</h2>
     <fieldset class="modes"><legend>How the six agents decide</legend>
+      <label class="mode-opt ${APP.aiAvailable ? '' : 'disabled'}"><input type="radio" name="mode" value="ai" ${APP.mode === 'ai' ? 'checked' : ''} ${APP.aiAvailable ? '' : 'disabled'}> <span><b>Live AI agents</b><span class="muted small">${hint}</span></span></label>
       <label class="mode-opt"><input type="radio" name="mode" value="rules" ${APP.mode !== 'ai' && APP.mode !== 'replay' ? 'checked' : ''}> <span><b>Rule-based</b><span class="muted small">Offline and deterministic: each agent's rule table, then generic templates. Agents read the actions before them.</span></span></label>
-      <label class="mode-opt ${APP.aiAvailable ? '' : 'disabled'}"><input type="radio" name="mode" value="ai" ${APP.mode === 'ai' ? 'checked' : ''} ${APP.aiAvailable ? '' : 'disabled'}> <span><b>Live AI</b><span class="muted small">${hint}</span></span></label>
       <label class="mode-opt ${haveCache ? '' : 'disabled'}"><input type="radio" name="mode" value="replay" ${APP.mode === 'replay' ? 'checked' : ''} ${haveCache ? '' : 'disabled'}> <span><b>Replay a saved AI run</b><span class="muted small">${haveCache ? 'Plays back saved agent actions for the same decisions, offline. Other paths fall back to the rules.' : 'No saved run yet: play once in Live AI mode.'}</span></span></label>
     </fieldset>
+    <p class="muted small">${guideLine}</p>
+    ${APP.status?.needsCode ? `<label class="code-field"><span><b>Access code</b> <span class="muted small">This server asks for a code before it calls the AI.</span></span><input id="codeInput" type="password" autocomplete="off" value="${esc(store.get('srs.code', ''))}"></label>` : ''}
     ${APP.scenario ? `<button type="button" class="ghost" id="exportScn">${icon('download')} Export this scenario (JSON)</button>` : ''}
     <p class="muted small">A mode change applies from the next game.</p>`);
   $$('input[name="mode"]').forEach((r) => r.addEventListener('change', () => { APP.mode = r.value; store.set('srs.mode', APP.mode); setModeBadge(); }));
+  if ($('#codeInput')) $('#codeInput').addEventListener('change', (e) => store.set('srs.code', e.target.value.trim()));
   if ($('#exportScn')) $('#exportScn').onclick = () => { download(`${APP.scenario.id}.scenario.json`, JSON.stringify(APP.scenario, null, 2)); close(); };
 }
 
@@ -167,17 +188,25 @@ async function boot() {
     else if ($('#drawer').classList.contains('open')) toggleDrawer(false);
   });
 
+  // ?code=... stores the access code a protected server asks for (then it is dropped from the address bar).
+  const params = new URLSearchParams(location.search);
+  if (params.get('code')) {
+    store.set('srs.code', params.get('code'));
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])code=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch { /* ignore */ }
+  }
   try {
     const st = await fetch('api/status', { cache: 'no-store' });
-    if (st.ok) { const j = await st.json(); APP.aiAvailable = !!j.ai; APP.aiModel = j.model || ''; }
+    if (st.ok) { const j = await st.json(); APP.status = j; APP.aiAvailable = !!j.ai; APP.aiModel = j.model || ''; }
   } catch { APP.aiAvailable = false; }
   try { const ci = await fetch('cache/index.json', { cache: 'no-store' }); if (ci.ok) APP.cacheIndex = await ci.json(); } catch { APP.cacheIndex = {}; }
+  if (!APP.mode) APP.mode = APP.aiAvailable ? 'ai' : 'rules';
   if (APP.mode === 'ai' && !APP.aiAvailable) APP.mode = 'rules';
   if (APP.mode === 'replay' && !Object.keys(APP.cacheIndex).length) APP.mode = 'rules';
   setModeBadge();
+  initGuide({ status: APP.status, getContext: guideRecord, getQuestions: (kind) => (APP.scenario && currentGame() ? suggestedQuestions(APP.scenario, currentGame().s, !!APP.summary) : []) });
 
   // URL helper for demos and tests: ?auto=proposed|best|first plays a whole game by itself.
-  const auto = new URLSearchParams(location.search).get('auto');
+  const auto = params.get('auto');
   const scn = await loadVireon(auto === 'proposed');
   if (scn && auto) await autoplay(scn, auto);
   else if (scn) showBrief(scn);

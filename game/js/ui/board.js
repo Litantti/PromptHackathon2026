@@ -5,14 +5,15 @@ import {
 } from '../core/engine.js';
 import { agentContext, categoryOf } from '../core/agents.js';
 import { thresholdText } from '../core/summary.js';
-import { $, $$, esc, sleep, withUnit, signed, toast } from './dom.js';
+import { $, $$, esc, sleep, withUnit, signed, toast, apiHeaders } from './dom.js';
 import { icon, AGENT_ICON, CATEGORY_ICON } from './icons.js';
 import { infoBtn } from './info.js';
 import { chainHtml, outcomeNodes } from './domino.js';
 
 const STEP_MS = 650;
 let G = null;     // current game
-let CTX = null;   // app context: { mode, aiAvailable, cache, onFinish(state, path), onSave(key, actions) }
+let CTX = null;   // app context: { mode, aiAvailable, aiModel, cache, onFinish(state, path), onSave(key, actions), onRoundStart(), onRoundDone(record, label) }
+const liveAI = () => CTX && CTX.mode === 'ai' && CTX.aiAvailable;
 
 export function startGame(scn, ctx) {
   CTX = ctx;
@@ -108,7 +109,7 @@ function applyChip(scn, ap) {
   if (ap.kind === 'signal') { const def = signalOf(scn, ap.id); return `<span class="chip sig" title="${esc(ap.label)}">${esc(`${def.name} → ${withUnit(ap.after, def)}`)}</span>`; }
   return deltaChip(scn, ap.id, ap.delta, ap.label);
 }
-const SOURCE_TEXT = { rules: 'Scenario rule table', template: 'Generic rule-based template', ai: 'Live AI (validated, effects clamped to the lever limits)', cache: 'Saved AI run (replayed offline)', 'rules-fallback': 'Rule-based fallback (the AI reply was unusable)' };
+const SOURCE_TEXT = { rules: 'Scenario rule table', template: 'Generic rule-based template', ai: 'Its own LLM agent (validated, effects clamped to the lever limits)', cache: 'Saved AI run (replayed offline)', 'rules-fallback': 'Rule-based fallback (the AI reply was unusable)' };
 
 // ------------------------------------------------------------------ top: rounds + meters
 function renderTurns() {
@@ -189,14 +190,16 @@ function agentProfileInfo(a) {
   const levers = a.levers.filter((l) => l.kind !== 'hold').map((l) => `${l.name}${l.effects.length ? ` → ${l.effects.map((e) => `${meterShort(G.scn, e.meter)} ${e.min || e.max ? `${signed(e.min, 1)}…${signed(e.max, 1)}` : '±0'}`).join(', ')}` : ''}`);
   return infoBtn({
     title: a.name, what: a.objective,
-    lines: [`Cares about: ${cares.join('; ') || 'nothing yet'}`, `Can do: ${levers.join(' · ') || 'nothing but watch'}`, ...a.private.notes, 'Always acts in its own interest, even when that hurts you.', 'Facts only this agent sees are listed below.'],
+    lines: [`Cares about: ${cares.join('; ') || 'nothing yet'}`, `Can do: ${levers.join(' · ') || 'nothing but watch'}`, ...a.private.notes, 'Always acts in its own interest, even when that hurts you.',
+      liveAI() ? `Played by its own LLM agent (${CTX.aiModel}): its own persona and voice, the facts below, and a memory of the earlier quarters as it saw them.` : 'Played by its rule table (switch on Live AI agents in Settings to give it its own LLM agent).',
+      'Facts only this agent sees are listed below.'],
     facts: a.private.facts,
   }, `About ${a.name}`);
 }
 function seatHtml(a) {
   const cat = categoryOf(a.id);
   return `<div class="seat ${esc(a.side)}" data-agent="${esc(a.id)}">
-    <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span>${agentProfileInfo(a)}</div>
+    <div class="seat-head"><span class="avatar ${esc(a.side)}">${icon(AGENT_ICON[a.id])}</span><span class="seat-who"><span class="seat-name">${esc(agentLabel(a))}</span><span class="seat-cat">${esc(cat.label)}</span></span>${liveAI() ? `<span class="seat-ai" title="Its own LLM agent: ${esc(CTX.aiModel)}">AI</span>` : ''}${agentProfileInfo(a)}</div>
     <div class="mood" data-mood><span class="mood-bar"><span class="mood-fill" data-mood-fill></span></span><span class="mood-val" data-mood-val></span><span class="mood-delta" data-mood-delta></span>
       ${infoBtn({ title: `${agentLabel(a)}: mood`, what: 'How well the game is going for this agent, 0–100. It is computed from the meters it cares about, so a rival is happy when your win rate is low.', lines: a.cares.map((c) => `${meterShort(G.scn, c.meter)}: weight ${c.weight}, ${c.wants === 'down' ? 'happier when it falls' : 'happier when it rises'}`) }, `How ${agentLabel(a)}'s mood is computed`)}</div>
     <div class="bubble waiting" data-bubble><span class="muted">Waiting for your decision…</span></div>
@@ -236,7 +239,7 @@ function thinking(id) {
   seat.classList.add('acting');
   const b = seat.querySelector('[data-bubble]');
   b.className = 'bubble thinking';
-  b.innerHTML = `${icon('gear', 'spin')} <span class="muted">Deciding what is best for itself…</span>`;
+  b.innerHTML = `${icon('gear', 'spin')} <span class="muted">${liveAI() ? 'Its AI agent is deciding what is best for itself…' : 'Deciding what is best for itself…'}</span>`;
 }
 function reactionInfo(a, ag) {
   const lever = ag.levers.find((l) => l.id === a.lever);
@@ -246,7 +249,7 @@ function reactionInfo(a, ag) {
     `Action: ${a.leverName}${lever?.summary ? ` (${lever.summary})` : ''}`,
     a.reactsTo.length ? `Reacting to: ${a.reactsTo.map((x) => (x === 'player' ? 'your decision' : agentLabel(agentOf(G.scn, x)))).join(', ')}` : 'Acting on its own initiative.',
     lim ? `This lever can move: ${lim}` : 'This lever has no direct effect on the meters.',
-    `Source: ${SOURCE_TEXT[a.source] || a.source}${a.template ? ` (${a.template})` : ''}`,
+    `Source: ${SOURCE_TEXT[a.source] || a.source}${a.template ? ` (${a.template})` : ''}${a.model ? ` · ${a.model}` : ''}`,
     a.clamped.length ? `Clamped to the lever limits: ${a.clamped.join('; ')}` : '',
     a.fallback ? `Fallback reason: ${a.fallback}` : '',
   ].filter(Boolean);
@@ -412,7 +415,7 @@ async function fetchAgent(context) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 70000);
   try {
-    const r = await fetch('api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(context), signal: ctrl.signal });
+    const r = await fetch('api/agent', { method: 'POST', headers: apiHeaders(), body: JSON.stringify(context), signal: ctrl.signal });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `server returned ${r.status}`);
     return j;
@@ -426,6 +429,7 @@ export async function commit() {
   if (G.busy || !optionId || validateChoice(scn, s, optionId)) return null;
   G.busy = true;
   G.runningRound = s.round;
+  if (CTX.onRoundStart) CTX.onRoundStart();
   renderDecision();
   $('#alerts').innerHTML = '';
   $('#domino').className = 'domino muted';
@@ -449,17 +453,26 @@ export async function commit() {
   for (const ap of direct) if (ap.kind === 'meter') { G.shown[ap.id] = ap.after; updateMeter(ap.id, ap.after); }
   await sleep(300);
 
+  // Each actor is asked in turn. One failed call falls back to that actor's rules; after two failures in a round the
+  // rest of the round uses the rules (so a dead server does not cost six timeouts).
   const raws = {};
-  let aiFailed = false;
+  let aiFailures = 0;
   for (const agent of scn.agents) {
     await gate();
     thinking(agent.id);
     let raw = null;
     let source = 'ai';
-    if (live && !aiFailed) {
-      try { raw = await fetchAgent(agentContext(scn, w, agent)); raws[agent.id] = raw; } catch (e) { aiFailed = true; toast(`Live AI unavailable (${e.message}). The remaining agents use their rules.`, 'warn'); }
+    let failed = '';
+    if (live && aiFailures < 2) {
+      try { raw = await fetchAgent(agentContext(scn, w, agent)); raws[agent.id] = raw; } catch (e) {
+        aiFailures++;
+        failed = e.message;
+        toast(aiFailures < 2 ? `${agentLabel(agent)}: the AI agent did not answer (${e.message}); it follows its rules this round.` : `Live AI unavailable (${e.message}). The remaining agents use their rules.`, 'warn');
+      }
     } else if (replay) { raw = replay.actions?.[agent.id] || null; source = 'cache'; }
     const action = actFor(scn, w, agent, raw, source);
+    if (raw && raw.model && action.source === 'ai') action.model = String(raw.model);
+    if (failed) { action.fallback = `The AI agent did not answer: ${failed}`; action.source = 'rules-fallback'; }
     if (action.fallback) console.info(`Agent ${agent.id}: ${action.fallback}`);
     await sleep(STEP_MS * 0.55);
     showAction(action);
@@ -491,6 +504,7 @@ export async function commit() {
   addTimeline(record);
   renderTurns();
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: done`;
+  if (CTX.onRoundDone) CTX.onRoundDone(record, roundLabel(scn, roundNo));
   G.busy = false;
   G.paused = false;
   G.step = false;
