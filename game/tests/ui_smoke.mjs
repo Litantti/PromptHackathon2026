@@ -1,14 +1,12 @@
 // UI smoke test without a browser: a small DOM shim runs the real index.html + js/main.js.
 // From the repository root on macOS:
 //   JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
-//   $JSC -m game/tests/ui_smoke.mjs -- "scenario=vireon&auto=proposed"
-//   $JSC -m game/tests/ui_smoke.mjs -- "scenario=nordlys&auto=best"
-//   $JSC -m game/tests/ui_smoke.mjs -- "wizard=minimal"
-//   $JSC -m game/tests/ui_smoke.mjs -- start        (start screen, preset click, popover, modals)
+//   $JSC -m game/tests/ui_smoke.mjs -- "auto=proposed"     (also auto=best, auto=first)
+//   $JSC -m game/tests/ui_smoke.mjs -- start             (opens on Vireon, popovers, modals, no company selector, Play/Step)
 // Fails on runtime errors, unbalanced HTML, or "undefined"/"NaN" in rendered text.
 const rd = typeof readFile === 'function' ? readFile : read;
 const ARGS = Array.from(typeof scriptArgs !== 'undefined' ? scriptArgs : (typeof arguments !== 'undefined' ? arguments : []));
-const QUERY = ARGS.find((a) => !a.startsWith('-')) || 'scenario=vireon&auto=proposed';
+const QUERY = ARGS.find((a) => !a.startsWith('-')) || 'auto=proposed';
 const errors = [];
 const out = print;
 
@@ -163,23 +161,33 @@ const wait = async (cond, n = 6000) => { for (let i = 0; i < n && !cond(); i++) 
 await import('../js/main.js');
 
 const SEATS = () => document.querySelectorAll('.seat');
+const { currentGame: currentGameNow } = await import('../js/ui/board.js');
 if (QUERY === 'start') {
-  await wait(() => $('[data-preset]'));
-  check('start screen', $('#screen-start'));
-  const info = $('#screen-start').querySelector('[data-info]');
+  await wait(() => !$('#screen-game').classList.contains('hidden') && $('[data-opt]'));
+  check('opening screen', $('#screen-game'));
+  if (!$('#brandName').textContent.includes('Vireon')) errors.push('the app should open on the Vireon simulation');
+  if (!$('#commitBtn').disabled) errors.push('Play should be disabled until a card is picked');
+  // The case brief opens on start, closes with its button, and reopens from the company name.
+  if ($('#modal').classList.contains('hidden') || !$('#modalBox').innerHTML.includes('Case brief')) errors.push('the case brief should open on start');
+  check('case brief', $('#modal'));
+  $('#briefStart').click();
+  if (!$('#modal').classList.contains('hidden')) errors.push('Start the simulation should close the brief');
+  $('#briefBtn').click();
+  if ($('#modal').classList.contains('hidden')) errors.push('the company name should reopen the brief');
+  $('#modalBox').querySelector('.modal-close').click();
+  if (!$('#optList').innerHTML.includes('oc-rows')) errors.push('cards should show labelled rows (cost, moves, pushback)');
+  const info = $('#table').querySelector('[data-info]');
   info.click();
   if ($('#pop').classList.contains('hidden')) errors.push('info popover did not open');
   check('popover', $('#pop'));
   listenersDoc.keydown.forEach((fn) => fn({ key: 'Escape', preventDefault() {} }));
   if (!$('#pop').classList.contains('hidden')) errors.push('Esc did not close the popover');
-  $('#glossaryBtn').click();
-  if ($('#modal').classList.contains('hidden')) errors.push('glossary did not open');
-  check('glossary', $('#modal'));
+  if ($('#glossaryBtn')) errors.push('the glossary should be removed');
   $('#settingsBtn').click();
   check('settings', $('#modal'));
   if (!$('#modalBox').innerHTML.includes('disabled')) errors.push('Live AI option should be disabled without a server');
-  document.querySelectorAll('[data-preset]').find((b) => b.dataset.preset === 'harborpine' && !b.dataset.quick).click();
-  await wait(() => !$('#screen-game').classList.contains('hidden') && $('[data-opt]'));
+  if ($('[data-preset]') || $('#screen-wizard') || $('#wizBtn')) errors.push('there should be no company selector or setup wizard');
+  if (currentGameNow().scn.id !== 'vireon') errors.push('the only company should be Vireon');
   check('meters', $('#meters'));
   check('seats', $('#table'));
   check('options', $('#optList'));
@@ -192,40 +200,23 @@ if (QUERY === 'start') {
   if (!$('#pop').innerHTML.includes('Expected direction') || !$('#pop').innerHTML.includes('not shown')) errors.push('option info must show expected direction and say the outcome is not revealed');
   $('#table').querySelector('[data-info]').click();
   check('agent popover', $('#pop'));
+  // Play: pick a card, press Play in the toolbar, the round runs.
+  const currentGame = currentGameNow;
+  $('#optList').querySelector('[data-opt]').click();
+  if ($('#commitBtn').disabled) errors.push('Play should be enabled once a card is picked');
+  $('#commitBtn').click();
+  await wait(() => currentGame().path.length === 1 && !currentGame().busy);
+  if (currentGame().path.length !== 1) errors.push('Play did not run the round');
+  if (!$('#commitBtn').disabled) errors.push('Play should be disabled again until the next card is picked');
+  // Step: runs paused, one agent per press.
+  $('#optList').querySelector('[data-opt]').click();
+  $('#stepBtn').click();
+  await wait(() => currentGame().busy && currentGame().paused && $('#seatsOut').innerHTML.includes('b-headline'));
+  if (!currentGame().paused) errors.push('Step should start the round paused');
+  $('#pauseBtn').click();
+  await wait(() => currentGame().path.length === 2 && !currentGame().busy);
+  if (currentGame().path.length !== 2) errors.push('un-pausing should finish the round');
   out('start flow: ' + strip($('#optList').innerHTML).slice(0, 300));
-} else if (QUERY === 'wizard=agents') {
-  // From scratch through the wizard UI: custom company, edit one agent (name, objective, cares, lever), play a full game.
-  await wait(() => $('#wizBtn'));
-  $('#wizBtn').click();
-  const type = (path, v) => { const n = $(`[data-path="${path}"]`); if (!n) { errors.push('missing field ' + path); return; } n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); };
-  const next = async () => { $('[data-act="next"]').click(); await new Promise((r) => realSetTimeout(r, 5)); };
-  type('company.name', 'Fjordbrew');
-  await next();
-  type('decision.question', 'Should Fjordbrew sell cans nationwide?');
-  type('decision.rounds', '4');
-  await next();
-  await next(); // meters
-  // step 4: the six agents
-  if ($('.wz-title').innerHTML.indexOf('4. Six agents') < 0) errors.push('step 4 should be "Six agents"');
-  if ($('#screen-wizard').querySelectorAll('.agentcard').length !== 6) errors.push('step 4 should show six agent cards');
-  type('agents.0.name', 'Tallbrew Co');
-  type('agents.0.objective', 'Win the supermarket shelf.');
-  $('[data-act="add-care"]').click();
-  if ($('#screen-wizard').querySelectorAll('.care-row').length < 19) errors.push('add-care should add a row');
-  type('agents.0.levers.0.name', 'Shelf-space price war');
-  check('wizard step 4', $('#screen-wizard'));
-  for (let i = 0; i < 4; i++) await next(); // later cards, tripwires, events, review
-  if (!$('#screen-wizard').innerHTML.includes('Ready to play')) errors.push('review should say Ready to play: ' + strip($('#screen-wizard').innerHTML).slice(0, 300));
-  check('wizard review', $('#screen-wizard'));
-  $('[data-act="start"]').click();
-  await wait(() => $('[data-opt]'));
-  const { commit, currentGame } = await import('../js/ui/board.js');
-  const scn = currentGame().scn;
-  if (scn.decision.rounds !== 4 || scn.agents[0].name !== 'Tallbrew Co' || scn.agents[0].levers[0].name !== 'Shelf-space price war') errors.push('wizard edits did not reach the scenario');
-  for (let t = 0; t < 4; t++) { currentGame().selection = currentGame().dec.options[0].id; await commit(); }
-  if (!strip($('#seatsOut').innerHTML).includes('Tallbrew Co')) errors.push('custom agent name not on the table');
-  if ($('#nextBtn').classList.contains('hidden')) errors.push('summary button should be offered after the last round');
-  out('wizard=agents: custom company played 4 rounds');
 } else if (REPLAY) {
   await wait(() => $('[data-opt]'));
   const { commit, currentGame } = await import('../js/ui/board.js');

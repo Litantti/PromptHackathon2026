@@ -44,9 +44,16 @@ export function impactOf(scn, ap) {
   return impactOfDelta(meterOf(scn, ap.id), ap.delta);
 }
 function fmtVal(def, v) { return v === null || v === undefined ? '—' : (Math.round(v * 10 ** (def.decimals ?? 0)) / 10 ** (def.decimals ?? 0)).toFixed(def.decimals ?? 0); }
+// A value with its unit, spaced the same way everywhere: "29.7%", "54/100", "320 h/wk", "5.80 EUR M".
+export function valueText(def, v) {
+  const s = fmtVal(def, v);
+  const u = def.unit || '';
+  if (!u || s === '—') return s;
+  return u === '%' || u.startsWith('/') ? `${s}${u}` : `${s} ${u}`;
+}
 export function thresholdText(scn, a) {
   const def = a.meter ? meterOf(scn, a.meter) : signalOf(scn, a.signal);
-  return `${a.direction === 'above' ? 'above' : 'below'} ${fmtVal(def, a.threshold)}${def.unit && def.unit.length < 4 ? def.unit : ' ' + def.unit}`;
+  return `${a.direction === 'above' ? 'above' : 'below'} ${valueText(def, a.threshold)}`;
 }
 const meterMoves = (scn, from, to) => scn.meters.map((m) => ({ id: m.id, name: m.name, from: from[m.id], to: to[m.id], delta: to[m.id] - from[m.id], impact: impactOfDelta(m, to[m.id] - from[m.id]) }));
 
@@ -100,7 +107,7 @@ function surprises(scn, s) {
       out.push({
         title: `${def.name} broke a tripwire in ${roundLabel(scn, h.round)}`,
         line: `${a.statement}`,
-        detail: `Threshold: ${thresholdText(scn, a)}. Value: ${fmtVal(def, al.value)}. Decision affected: ${a.decision || 'not recorded'}. Owner: ${a.owner || 'no owner recorded'}.${a.recordedStatus ? ` The record said: "${a.recordedStatus}".` : ''}`,
+        detail: `Threshold: ${thresholdText(scn, a)}. Value: ${valueText(def, al.value)}. Decision affected: ${a.decision || 'not recorded'}. Owner: ${a.owner || 'no owner recorded'}.${a.recordedStatus ? ` The record said: "${a.recordedStatus}".` : ''}`,
         facts: a.facts, weight: al.kind === 'already' ? 3 : al.level === 'red' ? 6 : 5,
       });
     }
@@ -119,7 +126,7 @@ function surprises(scn, s) {
     const v = s.signals[a.signal];
     const fired = a.direction === 'above' ? v > a.threshold : v < a.threshold;
     const moved = v !== s.startSignals[a.signal];
-    if (!fired && moved) out.push({ title: `The ${signalOf(scn, a.signal).name.toLowerCase()} tripwire never fired`, line: `It moved to ${fmtVal(signalOf(scn, a.signal), v)} but the rule waits for ${thresholdText(scn, a)}.`, detail: a.statement, facts: a.facts, weight: 3.5 });
+    if (!fired && moved) out.push({ title: `The ${signalOf(scn, a.signal).name.toLowerCase()} tripwire never fired`, line: `It moved to ${valueText(signalOf(scn, a.signal), v)} but the rule waits for ${thresholdText(scn, a)}.`, detail: a.statement, facts: a.facts, weight: 3.5 });
   }
   const unowned = scn.assumptions.filter((a) => !a.owner);
   if (unowned.length) out.push({ title: `${unowned.length} assumption${unowned.length > 1 ? 's have' : ' has'} no owner`, line: 'Nobody is charged with saying when it breaks.', detail: unowned.map((a) => a.statement).join(' · '), facts: unowned.flatMap((a) => a.facts), weight: 2 });
@@ -127,29 +134,32 @@ function surprises(scn, s) {
   return out.sort((a, b) => b.weight - a.weight).filter((x) => (seen.has(x.title) ? false : seen.add(x.title))).slice(0, 3);
 }
 
+// Tripped signals first, then the ones without an owner; otherwise the scenario's order.
 function signalsToWatch(scn, s) {
-  return scn.assumptions.map((a) => {
+  const rows = scn.assumptions.map((a, i) => {
     const def = a.meter ? meterOf(scn, a.meter) : signalOf(scn, a.signal);
     const v = a.meter ? s.meters[a.meter] : s.signals[a.signal];
     const fired = a.direction === 'above' ? v > a.threshold : v < a.threshold;
-    return { name: def.name, statement: a.statement, threshold: thresholdText(scn, a), value: `${fmtVal(def, v)} ${def.unit}`.trim(), fired, owner: a.owner || 'No owner', facts: a.facts, decision: a.decision || '' };
+    return { name: def.name, statement: a.statement, threshold: thresholdText(scn, a), value: valueText(def, v), fired, owner: a.owner || 'No owner', owned: !!a.owner, facts: a.facts, decision: a.decision || '', i };
   });
+  return rows.sort((a, b) => (b.fired - a.fired) || (a.owned - b.owned) || (a.i - b.i));
 }
 
 function decisionPoints(scn, s) {
-  const out = (scn.decisionPoints || []).map((x) => ({ ...x, facts: x.facts || [] }));
+  // kind: 'plan' (from the scenario), 'tripwire' (crossed during the game), 'event' (news to prepare for), 'passed' (cards not taken).
+  const out = (scn.decisionPoints || []).map((x) => ({ ...x, kind: 'plan', facts: x.facts || [] }));
   for (const h of s.history) {
     for (const al of h.alerts.filter((x) => x.assumption && x.kind === 'crossed')) {
       const a = scn.assumptions.find((x) => x.id === al.assumption);
-      out.push({ when: roundLabel(scn, h.round), what: `Revisit ${a.decision || 'the linked decision'}: ${a.statement}`, facts: a.facts });
+      out.push({ kind: 'tripwire', when: roundLabel(scn, h.round), what: `Revisit ${a.decision || 'the linked decision'}: ${a.statement}`, facts: a.facts });
     }
-    for (const e of h.events) out.push({ when: `End of ${roundLabel(scn, h.round)}`, what: `Be ready for: ${e.name}.`, facts: e.facts });
+    for (const e of h.events) out.push({ kind: 'event', when: `End of ${roundLabel(scn, h.round)}`, what: `Be ready for: ${e.name}.`, facts: e.facts });
   }
   // Cards that were on the table and passed over.
   const chosen = new Set(s.played.map((p) => p.id));
   const passed = new Map();
   for (const h of s.history) for (const o of h.decision.options) if (!chosen.has(o.id) && !['hold', 'review'].includes(o.id) && !passed.has(o.id)) passed.set(o.id, { round: h.round, name: o.name });
-  for (const [id, p] of [...passed].slice(0, 3)) out.push({ when: roundLabel(scn, p.round), what: `"${p.name}" was on the table and was not taken: decide who owns it now.`, facts: optionById(scn, id)?.facts || [] });
+  for (const [id, p] of [...passed].slice(0, 3)) out.push({ kind: 'passed', when: roundLabel(scn, p.round), what: `"${p.name}" was on the table and was not taken: decide who owns it now.`, facts: optionById(scn, id)?.facts || [] });
   const seen = new Set();
   return out.filter((x) => (seen.has(x.when + x.what) ? false : seen.add(x.when + x.what))).slice(0, 10);
 }
@@ -168,7 +178,7 @@ export function buildSummary(scn, finalState, playerPath) {
   // Where the two paths first part ways, and what that changed.
   const idx = other.path.findIndex((id, i) => id !== playerPath[i]);
   const gaps = meterMoves(scn, you.state.meters, other.state.meters).filter((m) => Math.abs(m.impact) >= 0.02).sort((a, b) => b.impact - a.impact);
-  const divergence = idx >= 0 ? { round: roundLabel(scn, idx + 1), yours: optionById(scn, playerPath[idx])?.name || playerPath[idx], theirs: optionById(scn, other.path[idx])?.name || other.path[idx], better: gaps.filter((g) => g.impact > 0).slice(0, 3) } : null;
+  const divergence = idx >= 0 ? { round: roundLabel(scn, idx + 1), yours: optionById(scn, playerPath[idx])?.name || playerPath[idx], theirs: optionById(scn, other.path[idx])?.name || other.path[idx], better: gaps.filter((g) => g.impact > 0).slice(0, 3), worse: gaps.filter((g) => g.impact < 0).reverse().slice(0, 3) } : null;
 
   return {
     you, other, divergence,

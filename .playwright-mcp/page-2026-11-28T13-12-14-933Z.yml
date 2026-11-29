@@ -1,0 +1,213 @@
+- generic [ref=e3]:
+  - link "Skip to content" [ref=e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary "About the OTA Book" [ref=e5]:
+    - text: Atenos builds the system described in the
+    - link "OTA Book by Risto Siilasmaa →" [ref=e7] [cursor=pointer]:
+      - /url: https://www.ota-book.com/
+  - banner [ref=e8]:
+    - navigation "Primary" [ref=e9]:
+      - link "Atenos home" [ref=e10] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e11]: Atenos
+      - generic [ref=e12]:
+        - link "For boards" [ref=e13] [cursor=pointer]:
+          - /url: /boards
+        - link "For executive teams" [ref=e14] [cursor=pointer]:
+          - /url: /leadership
+        - link "Philosophy" [ref=e15] [cursor=pointer]:
+          - /url: /#decision-intelligence
+      - link "Join the waitlist" [ref=e18] [cursor=pointer]:
+        - /url: /waitlist
+  - main [ref=e21]:
+    - region "Your GPS for strategic decisions." [ref=e22]:
+      - generic [aria-hidden]:
+        - img [aria-hidden]:
+          - generic:
+            - generic: Decision
+            - generic: Assumption
+            - generic: Instrument
+            - generic: Market signal
+            - generic: Analysis
+            - generic: Scenario
+            - generic: Strategy
+      - generic:
+        - paragraph: AI-native decision intelligence for executive teams and boards
+        - heading "Your GPS for strategic decisions." [level=1]
+        - generic:
+          - paragraph:
+            - generic: Record decisions
+          - paragraph:
+            - generic: Apply proven practices
+          - paragraph:
+            - generic: Check coherence with strategy
+          - paragraph:
+            - generic: Track assumptions live
+          - paragraph:
+            - generic: Revisit and revision
+        - generic:
+          - link "Join the waitlist" [ref=e23] [cursor=pointer]:
+            - /url: /waitlist
+          - paragraph:
+            - text: Questions? Ask us at
+            - link "hello@atenos.io" [ref=e26] [cursor=pointer]:
+              - /url: mailto:hello@atenos.io
+        - paragraph:
+          - link "Atenos for boards" [ref=e27] [cursor=pointer]:
+            - /url: /boards
+          - link "Atenos for executive teams" [ref=e30] [cursor=pointer]:
+            - /url: /leadership
+    - region "What Atenos does." [ref=e35]:
+      - generic [ref=e36]:
+        - paragraph [ref=e37]: In practice
+        - heading "What Atenos does." [level=2] [ref=e38]
+        - generic [ref=e39]:
+          - article [ref=e40]:
+            - img [aria-hidden] [ref=e41]:
+              - generic [ref=e42]:
+                - generic [ref=e63]: Decision
+                - generic [ref=e71]: Assumption
+                - generic [ref=e85]: Market signal
+            - heading "Record and track decisions" [level=3] [ref=e103]
+            - paragraph [ref=e104]: Every decision with its owner, its reasoning and its assumptions, followed over time.
+            - list [ref=e105]:
+              - listitem [ref=e106]: Captured from meetings and documents
+              - listitem [ref=e107]: Assumptions tracked with live data
+              - listitem [ref=e108]: Tripwires flag decisions to revisit
+          - article [ref=e109]:
+            - img [aria-hidden] [ref=e110]:
+              - generic [ref=e111]:
+                - generic [ref=e124]: Decision
+                - generic [ref=e132]: Assumption
+                - generic [ref=e142]: Risk
+            - heading "Systematically apply proven practices" [level=3] [ref=e162]
+            - paragraph [ref=e163]: Scientifically proven leadership best practices, applied to every decision.
+            - list [ref=e164]:
+              - listitem [ref=e165]: Impact and reversibility labelled explicitly
+              - listitem [ref=e166]: Pre-mortems and red-team reviews
+              - listitem [ref=e167]: After-action reviews against predictions
+          - article [ref=e168]:
+            - img [aria-hidden] [ref=e169]:
+              - generic [ref=e170]: Strategy
+            - heading "Ensure coherence with strategy" [level=3] [ref=e216]
+            - paragraph [ref=e217]: See how every decision fits your organization’s context.
+            - list [ref=e218]:
+              - listitem [ref=e219]: Decisions, plans and policies cross-checked before adoption
+              - listitem [ref=e220]: Weighed against your operating environment
+              - listitem [ref=e221]: Friction found before implementation starts
+          - article [ref=e222]:
+            - img [aria-hidden] [ref=e223]:
+              - generic [ref=e224]: Decision
+            - heading "Save time in everyday work" [level=3] [ref=e271]
+            - paragraph [ref=e272]: Meetings prepared, run and recorded in one place.
+            - list [ref=e273]:
+              - listitem [ref=e274]: Preparation tracked per agenda item
+              - listitem [ref=e275]: Live answers during the meeting
+              - listitem [ref=e276]: Minutes and follow-ups drafted
+    - region "What is decision intelligence?" [ref=e278]:
+      - generic [ref=e279]:
+        - paragraph [ref=e280]: Philosophy
+        - heading "What is decision intelligence?" [level=2] [ref=e281]
+        - paragraph [ref=e282]:
+          - text: The philosophy and research behind Atenos are in the
+          - link "OTA Book by Risto Siilasmaa →" [ref=e283] [cursor=pointer]:
+            - /url: https://www.ota-book.com/
+        - paragraph [ref=e284]: "Decision intelligence is the discipline of making better decisions by combining data with what science knows about how people and teams decide. An organization with full decision intelligence works in three ways at once:"
+        - list [ref=e286]:
+          - listitem [ref=e287]: It applies proven decision-making practices systematically. Research shows that selected practices lead to clearly better decisions when teams apply them diligently. Examples are explicitly mapping the options as strategic scenarios, writing down the assumptions, running a pre-mortem and reviewing decisions after the fact.
+          - listitem [ref=e288]: "It understands the psychology and social dynamics of decision-making. It follows how your team decides together: how evenly people take part, and which cognitive and social biases are at play. Typical ones are groupthink, overconfidence and anchoring on the first proposal."
+          - listitem [ref=e289]: It is data-driven. It tracks quantitative and qualitative data from inside and outside the company in real time. It models what the future might look like with predictive and deterministic mathematics.
+        - paragraph [ref=e290]: Why now? A decision rests as much on discussions, documents and reasoning as on numbers. People are too busy to record every decision and apply decision-making best practices consistently. Software could not work through that qualitative material at scale until AI, so a comprehensive decision intelligence system was out of reach. Atenos is that system, built for executive teams and boards.
+    - region "A GPS for your company." [ref=e291]:
+      - generic [ref=e292]:
+        - generic [ref=e293]:
+          - paragraph [ref=e294]: Methodology
+          - heading "A GPS for your company." [level=2] [ref=e295]
+          - paragraph [ref=e296]: "Before GPS, you stopped, unfolded a map and worked out where you were. GPS made that awareness continuous: your position stays current, and the route adjusts as conditions change."
+          - paragraph [ref=e297]: Atenos brings the same awareness to companies. It connects your strategy, decisions, analysis and market data into one live view, and tells you when new evidence challenges an assumption. While there is still time to act.
+        - img [aria-hidden] [ref=e298]:
+          - generic [ref=e321]:
+            - generic [ref=e324]: "Assumption:"
+            - generic [ref=e325]: Valuationsrecover
+          - generic [ref=e326]:
+            - generic [ref=e329]: "Assumption:"
+            - generic [ref=e330]: Customersrenew
+          - generic [ref=e331]:
+            - generic [ref=e334]: "Assumption:"
+            - generic [ref=e335]: Cash lasts24 months
+          - generic [ref=e336]:
+            - generic [ref=e339]: "Assumption:"
+            - generic [ref=e340]: Rates staybelow 4%
+          - generic [ref=e341]:
+            - generic [ref=e344]: "Assumption:"
+            - generic [ref=e345]: Demandgrows 12%
+          - generic [ref=e351]:
+            - generic [ref=e353]: "Decision:"
+            - generic [ref=e354]: Delay theseries B
+          - generic [ref=e360]:
+            - generic [ref=e362]: "Decision:"
+            - generic [ref=e363]: Expandto Berlin
+          - generic [ref=e369]:
+            - generic [ref=e371]: "Decision:"
+            - generic [ref=e372]: Raiseprices 5%
+          - generic [ref=e376]:
+            - generic [ref=e378]: "Decision:"
+            - generic [ref=e379]: Hire 20engineers
+          - generic [ref=e380]: Rateshit 5%
+      - generic [ref=e385]:
+        - generic [ref=e386]:
+          - heading "Raise the floor ." [level=3] [ref=e387]:
+            - text: Raise the
+            - generic [ref=e388]: floor
+            - text: .
+          - paragraph [ref=e389]: Proven leadership practices made systematic, so avoidable failures are caught. Assumptions are logged, pre-mortems run before you commit, and every decision is captured with its owner and actions. After-action reviews then check judgment against outcomes.
+        - generic [ref=e390]:
+          - heading "Raise the ceiling ." [level=3] [ref=e391]:
+            - text: Raise the
+            - generic [ref=e392]: ceiling
+            - text: .
+          - paragraph [ref=e393]: Continuous sensing and meaning making at a scale human effort cannot sustain. Atenos keeps strategy, decisions, analysis and market data connected, surfacing relevant changes and emerging trends early. When new evidence challenges an assumption, it traces the impact to the decisions built on it.
+      - paragraph [ref=e394]:
+        - text: Read more about the philosophy and research behind Atenos in the
+        - link "OTA Book by Risto Siilasmaa →" [ref=e395] [cursor=pointer]:
+          - /url: https://www.ota-book.com/
+      - paragraph [ref=e396]:
+        - text: Questions? Ask us at
+        - link "hello@atenos.io" [ref=e397] [cursor=pointer]:
+          - /url: mailto:hello@atenos.io
+  - contentinfo [ref=e398]:
+    - generic [ref=e399]:
+      - generic [ref=e400]:
+        - generic [ref=e401]:
+          - link "Atenos home" [ref=e402] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e403]: Atenos
+          - paragraph [ref=e404]:
+            - link "Decision intelligence" [ref=e405] [cursor=pointer]:
+              - /url: /#decision-intelligence
+            - text: for executive teams and boards.
+          - link "hello@atenos.io" [ref=e406] [cursor=pointer]:
+            - /url: mailto:hello@atenos.io
+        - navigation "Product" [ref=e407]:
+          - heading "Product" [level=2] [ref=e408]
+          - link "For boards" [ref=e409] [cursor=pointer]:
+            - /url: /boards
+          - link "For executive teams" [ref=e410] [cursor=pointer]:
+            - /url: /leadership
+          - link "Join the waitlist" [ref=e411] [cursor=pointer]:
+            - /url: /waitlist
+        - navigation "Company" [ref=e412]:
+          - heading "Company" [level=2] [ref=e413]
+          - link "Philosophy" [ref=e414] [cursor=pointer]:
+            - /url: /#decision-intelligence
+          - link "Trust" [ref=e415] [cursor=pointer]:
+            - /url: /trust
+          - link "Support" [ref=e416] [cursor=pointer]:
+            - /url: /support
+        - navigation "Legal" [ref=e417]:
+          - heading "Legal" [level=2] [ref=e418]
+          - link "Privacy policy" [ref=e419] [cursor=pointer]:
+            - /url: /privacy
+      - link [ref=e421] [cursor=pointer]:
+        - /url: https://www.speechmatics.com/startup-program
+        - img "Speechmatics Startup Program" [ref=e422]

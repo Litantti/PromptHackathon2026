@@ -199,11 +199,34 @@ def build(facts):
             "size": "%s; %s employees" % (F["co.revenue"], "{:,}".format(2120)),
             "markets": ["Finland", "Czechia", "Singapore", "United States", "7 European sales offices"],
             "description": "Makes dosing pumps and separators for water utilities and food processors. Strategy: grow internationally.",
+            # The opening brief: a short backstory shown in a modal when the game starts. Every number is a fact.
+            "brief": {
+                "title": "Vireon, November 2026",
+                # A short description of the situation, shown below the facts.
+                "story": [
+                    "Vireon must decide where its EUR %gM growth budget for 2027 goes: Southeast Asia, where demand grows %g%% a year, "
+                    "or the US, the bigger market. A new %g%% US tariff has just cut the US margin from %g%% to %g%%, and the Brno plant "
+                    "and US service renewals are already under strain."
+                    % (tb, F["mkt.sea_growth_pct"], F["tariff.sep_current"], F["orders.margin_5"], F["orders.margin_15"]),
+                ],
+                # Key facts from the case: a short bold value, a small label, and an icon for what kind of value it is.
+                "facts": [
+                    {"icon": "factory", "label": "Makes", "value": "Pumps and separators"},
+                    {"icon": "wallet", "label": "Yearly revenue", "value": "EUR 520M"},  # co.revenue: "About EUR 520 million a year"
+                    {"icon": "globe", "label": "Operations", "value": "11 countries"},
+                    {"icon": "target", "label": "Spearhead budget 2027", "value": "EUR %gM" % tb},
+                    {"icon": "building", "label": "Tampere, Finland", "value": "HQ and engineering"},
+                    {"icon": "wrench", "label": "Brno, Czechia", "value": "Builds US orders"},
+                    {"icon": "pin", "label": "Singapore", "value": "Southeast Asia team"},
+                    {"icon": "handshake", "label": "United States", "value": "Sold via Harbor Ridge"},
+                ],
+                "task": "Pick a card each quarter and press Play. Six agents react. After three quarters, see how your path compares.",
+                "note": "Vireon is fictional; every figure is mock data from the Atenos case.",
+            },
         },
         "decision": {
             "question": "Where should the EUR %gM 2027 spearhead budget go?" % tb,
             "move": "Make Southeast Asia the 2027 spearhead market (sales director's proposal)",
-            "context": "The US tariff response (hold prices, surcharge, or US final assembly) is still open. After your decision, six agents act in their own interest, and what they do decides the next decision.",
             "horizon": "Q1–Q3 2027",
             "rounds": 3,
             "roundLabels": ["Q1 2027", "Q2 2027", "Q3 2027"],
@@ -288,7 +311,7 @@ def build(facts):
         return option(oid, name, "decision", cost, summary, desc, eff, ongoing=ongoing, alternative=alt, facts=facts_, pushback=push, pushbackWhy=why, icon="flag")
 
     first = {
-        "id": "budget", "round": 1, "question": sc["decision"]["question"], "context": sc["decision"]["context"],
+        "id": "budget", "round": 1, "question": sc["decision"]["question"], "context": "",
         "options": [
             budget_option("sea", "budget_sea", "SEA spearhead (EUR %gM)" % tb, "Fund the sales director's Southeast Asia plan.",
                           "Sales expansion in Singapore, Jakarta and Ho Chi Minh City; distributors; fairs; application engineering. Southeast Asia grows %g%% a year." % F["mkt.sea_growth_pct"],

@@ -12,7 +12,15 @@
       "type": "object", "required": ["name"],
       "properties": {
         "name": { "type": "string" }, "industry": { "type": "string" }, "size": { "type": "string" },
-        "markets": { "type": ["array", "string"], "items": { "type": "string" } }, "description": { "type": "string" }
+        "markets": { "type": ["array", "string"], "items": { "type": "string" } }, "description": { "type": "string" },
+        "brief": {
+          "type": "object", "description": "Optional opening brief: a short backstory shown in a modal when the game starts.",
+          "properties": {
+            "title": { "type": "string" }, "story": { "type": "array", "items": { "type": "string" } },
+            "facts": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "icon": { "type": "string" }, "label": { "type": "string" }, "value": { "type": "string" } } } },
+            "task": { "type": "string" }, "note": { "type": "string" }
+          }
+        }
       }
     },
     "decision": {

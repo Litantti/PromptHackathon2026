@@ -1,36 +1,26 @@
-// main.js: app shell. Start screen, routing between screens, settings, glossary, facts drawer.
+// main.js: app shell. Opens straight into the Vireon simulation (the only company the app runs).
+// Routing between the game and the board summary, play controls, settings, facts drawer.
 import { normalizeScenario } from './core/validate.js';
 import { searchPaths } from './core/summary.js';
 import { currentDecision, isOver } from './core/engine.js';
-import { $, $$, esc, store, toast, pickFile, download, sleep, factValueText } from './ui/dom.js';
+import { $, $$, esc, store, toast, download, sleep, factValueText } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { infoBtn, initInfo, setFactLookup, closeInfo } from './ui/info.js';
-import { startGame, commit, next, currentGame } from './ui/board.js';
+import { startGame, commit, next, currentGame, playPressed, pausePressed, stepPressed } from './ui/board.js';
 import { renderSummary } from './ui/summary.js';
-import { openWizard, WIZARD_KEY } from './ui/wizard.js';
-import { buildScenarioFromDraft, newDraft } from './wizard/model.js';
 
-const APP = { presets: [], scenario: null, mode: store.get('srs.mode', 'rules'), aiAvailable: false, aiModel: '', cacheIndex: {} };
-
-const GLOSSARY = [
-  ['Decision', 'The one big choice you make each round, from two to four cards. Later cards depend on what the agents just did: some appear, some disappear.'],
-  ['The six agents', 'Competitors, legislation, customers (outside); employees, sales teams, operations (inside). Each acts in its own interest and never helps you out of loyalty.'],
-  ['Reaction', 'What an agent does after your decision: one action, a headline, a quote and the meters it moves. It can build on what earlier agents did that round.'],
-  ['Mood', 'How well the game is going for an agent, 0–100, from the meters it cares about. A rival is happy when your win rate is low.'],
-  ['Domino chain', 'The short sequence of icons that shows how one round compounded: rival cuts price, sales discounts, margin falls, finance tightens approvals.'],
-  ['Meter', 'A number you watch, such as margin or retention. Green is fine, amber means revisit, red means it hurts.'],
-  ['Tripwire', 'A threshold on a meter or signal that says "revisit this decision". Crossing it raises an alert naming the owner.'],
-  ['Signal to watch', 'An indicator worth tracking after the game, with the level at which you would act.'],
-  ['Scenario', 'Everything about one company: meters, six agents with their levers, decisions, tripwires and facts. Load a preset or build your own.'],
-];
+const SCENARIO_FILE = 'scenarios/vireon.json';
+const APP = { scenario: null, mode: store.get('srs.mode', 'rules'), aiAvailable: false, aiModel: '', cacheIndex: {} };
 
 // ------------------------------------------------------------------ screens
 function show(name) {
-  for (const s of ['start', 'wizard', 'game', 'summary']) $(`#screen-${s}`).classList.toggle('hidden', s !== name);
+  for (const s of ['game', 'summary']) $(`#screen-${s}`).classList.toggle('hidden', s !== name);
   $('#factsBtn').classList.toggle('hidden', !(APP.scenario && (name === 'game' || name === 'summary')));
   $('#turns').classList.toggle('hidden', name !== 'game');
+  $('#playbar').classList.toggle('off', name !== 'game');
   closeInfo(false);
   window.scrollTo({ top: 0 });
+  document.querySelectorAll('.screen, .sidebar').forEach((n) => { n.scrollTop = 0; });
 }
 function setBrand(scn) {
   $('#brandName').textContent = scn ? scn.company.name : 'Response Simulation';
@@ -43,53 +33,11 @@ function setModeBadge() {
   $('#modeBadge').className = `mode-badge ${ai || replay ? 'ai' : ''}`;
 }
 
-// ------------------------------------------------------------------ start screen
-function renderStart() {
-  setBrand(null);
-  const hasDraft = !!store.get(WIZARD_KEY);
-  $('#screen-start').innerHTML = `<div class="start">
-    <div class="hero">
-      <div class="eyebrow">Strategic response simulation</div>
-      <h1>See the response before you move</h1>
-      <p class="lead">Make one big decision per round and watch six agents (competitors, legislation, customers, employees, sales teams and operations) react in their own interest, each building on the others. ${infoBtn({ title: 'How it works', what: 'Each round: you decide, the six agents act one by one, deterministic code updates the meters, and a new decision appears whose options depend on what the agents did. After three or four rounds a board summary compares your path with an automatically simulated alternative.', lines: ['The aim is not to predict the future but to expose weak spots and interactions early.', 'Every number comes from the scenario\'s data or a documented rule. Tap ⓘ anywhere for the source.'] }, 'How it works')}</p>
-    </div>
-    <div class="choices">
-      <section class="choice panel">
-        <h2>${icon('play')} Load a preset</h2>
-        <div class="presets">${APP.presets.map((p) => `<div class="preset">
-          <div class="pr-ic">${icon(p.icon || 'building')}</div>
-          <div class="pr-body"><div class="pr-name">${esc(p.name)}</div><div class="pr-line">${esc(p.tagline)}</div></div>
-          <div class="pr-btns"><button type="button" class="primary" data-preset="${esc(p.id)}">Play</button><button type="button" class="ghost small" data-preset="${esc(p.id)}" data-quick="1" title="Preselects the proposal's card in each round">Play as proposed</button></div>
-        </div>`).join('')}</div>
-        <button type="button" class="ghost" id="openFile">${icon('upload')} Open a scenario file (JSON)</button>
-      </section>
-      <section class="choice panel">
-        <h2>${icon('pen')} Set up your own company</h2>
-        <p class="muted">Eight short steps with templates, including the six agents. Only a name and the decision are required: about ten minutes to a playable game.</p>
-        <button type="button" class="primary big" id="wizBtn">${hasDraft ? 'Continue your draft' : 'Start the setup'} ${icon('arrowRight')}</button>
-        ${hasDraft ? '<button type="button" class="ghost" id="wizNew">Start a new draft</button>' : ''}
-      </section>
-    </div></div>`;
-  $$('[data-preset]').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.preset, !!b.dataset.quick)));
-  $('#wizBtn').onclick = () => wizard();
-  if ($('#wizNew')) $('#wizNew').onclick = () => { store.del(WIZARD_KEY); wizard(); };
-  $('#openFile').onclick = async () => {
-    const f = await pickFile('.json,application/json');
-    if (!f) return;
-    let obj;
-    try { obj = JSON.parse(f.text); } catch { toast('That file is not valid JSON.', 'warn'); return; }
-    const r = normalizeScenario(obj.draftVersion ? buildScenarioFromDraft(obj.draft) : obj);
-    if (r.errors.length) { toast(`Cannot load: ${r.errors[0].msg}${r.errors.length > 1 ? ` (+${r.errors.length - 1} more)` : ''}`, 'warn'); return; }
-    play(r.scenario);
-  };
-  show('start');
-}
-
-async function loadPreset(id, quick = false) {
-  const p = APP.presets.find((x) => x.id === id);
-  const raw = await fetch('scenarios/' + p.file).then((r) => { if (!r.ok) throw new Error(`scenarios/${p.file} not found${id === 'vireon' ? ': run python3 game/build_facts.py' : ''}`); return r.json(); });
-  const r = normalizeScenario(raw.draftVersion ? { ...buildScenarioFromDraft(raw.draft), preset: true } : raw);
-  if (r.errors.length) { console.error(r.errors); toast(`Preset has errors: ${r.errors[0].msg}`, 'warn'); return null; }
+// The app runs one company: Vireon (scenarios/vireon.json, built from vireon-data/ by build_facts.py).
+async function loadVireon(quick = false) {
+  const raw = await fetch(SCENARIO_FILE).then((r) => { if (!r.ok) throw new Error(`${SCENARIO_FILE} not found: run python3 game/build_facts.py`); return r.json(); });
+  const r = normalizeScenario(raw);
+  if (r.errors.length) { console.error(r.errors); toast(`Scenario has errors: ${r.errors[0].msg}`, 'warn'); return null; }
   for (const w of r.warnings) console.info('scenario warning:', w.path, w.msg);
   await play(r.scenario, quick ? r.scenario.proposedPath : null);
   return r.scenario;
@@ -125,20 +73,14 @@ async function play(scn, quickPath = null) {
         mode: APP.mode,
         onAgain: () => play(scn, quickPath),
         onBack: () => show('game'),
-        onHome: () => renderStart(),
       });
     },
   });
 }
 
-function wizard() {
-  show('wizard');
-  setBrand(null);
-  openWizard({ onStart: (scn) => play(scn), onCancel: () => renderStart() });
-}
-
 // ------------------------------------------------------------------ modals
-function modal(html) {
+function modal(html, cls = '') {
+  $('#modalBox').className = `modalbox ${cls}`.trim();
   $('#modalBox').innerHTML = html + `<button type="button" class="modal-close" aria-label="Close">${icon('close')}</button>`;
   $('#modal').classList.remove('hidden');
   const close = () => { $('#modal').classList.add('hidden'); };
@@ -148,9 +90,22 @@ function modal(html) {
   if (first) first.focus();
   return close;
 }
-function glossary() {
-  modal(`<h2 id="modalTitle">Glossary</h2><dl class="glossary">${GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`);
+// The opening brief: a short backstory of the company, shown when the game starts (and from the company name, top left).
+function showBrief(scn) {
+  const b = scn?.company?.brief;
+  if (!b) return;
+  const close = modal(`<div class="brief">
+      <div class="eyebrow">Case brief</div>
+      <h2 id="modalTitle">${esc(b.title || scn.company.name)}</h2>
+      ${(b.facts || []).length ? `<ul class="brief-list" aria-label="Key facts">${b.facts.map((f) => `<li><span class="bl-ic">${icon(f.icon || 'dot')}</span><span class="bl-t"><span class="bl-v">${esc(f.value)}</span><span class="bl-l">${esc(f.label)}</span></span></li>`).join('')}</ul>` : ''}
+      <div class="brief-desc">${(b.story || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      ${b.task ? `<div class="brief-task"><div class="bt-h">${icon('play', 'tiny')} Your role</div><p>${esc(b.task)}</p></div>` : ''}
+      <div class="brief-foot">${b.note ? `<span class="muted small">${esc(b.note)}</span>` : '<span></span>'}<button type="button" class="primary" id="briefStart">Start the simulation ${icon('arrowRight')}</button></div>
+    </div>`, 'wide');
+  $('#briefStart').onclick = close;
+  $('#modalBox').scrollTop = 0; // focusing the Start button must not open the brief scrolled to the bottom
 }
+
 function settings() {
   const hint = APP.aiAvailable ? `Calls ${esc(APP.aiModel)} through the local server, one agent at a time. Each reply is validated and its effects are clamped to the lever limits; every full run is saved to game/cache for offline replay.`
     : 'Unavailable: start the game with <code>python3 game/server.py</code> and set <code>ANTHROPIC_API_KEY</code> in that terminal.';
@@ -194,13 +149,17 @@ function toggleDrawer(open) {
 async function boot() {
   initInfo();
   $('#settingsBtn').innerHTML = icon('settings');
-  $('#homeBtn').onclick = () => { if (!$('#screen-game').classList.contains('hidden') && currentGame()?.path.length && !confirm('Leave this game?')) return; renderStart(); };
-  $('#glossaryBtn').onclick = glossary;
+  $('#briefBtn').onclick = () => showBrief(APP.scenario);
+  $('#commitBtn').innerHTML = icon('play');
+  $('#pauseBtn').innerHTML = icon('pause');
+  $('#stepBtn').innerHTML = icon('step');
+  $('#commitBtn').onclick = playPressed;
+  $('#pauseBtn').onclick = pausePressed;
+  $('#stepBtn').onclick = stepPressed;
   $('#settingsBtn').onclick = settings;
   $('#factsBtn').onclick = () => toggleDrawer(!$('#drawer').classList.contains('open'));
   $('#drawerClose').onclick = () => toggleDrawer(false);
   $('#factSearch').addEventListener('input', (e) => renderDrawer(e.target.value));
-  $('#commitBtn').onclick = commit;
   $('#nextBtn').onclick = next;
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -208,8 +167,6 @@ async function boot() {
     else if ($('#drawer').classList.contains('open')) toggleDrawer(false);
   });
 
-  const idx = await fetch('scenarios/index.json').then((r) => r.json());
-  APP.presets = idx.presets;
   try {
     const st = await fetch('api/status', { cache: 'no-store' });
     if (st.ok) { const j = await st.json(); APP.aiAvailable = !!j.ai; APP.aiModel = j.model || ''; }
@@ -219,15 +176,11 @@ async function boot() {
   if (APP.mode === 'replay' && !Object.keys(APP.cacheIndex).length) APP.mode = 'rules';
   setModeBadge();
 
-  // URL helpers for demos and tests: ?scenario=<id>[&auto=proposed|best|first]  ·  ?wizard=minimal
-  const q = new URLSearchParams(location.search);
-  if (q.get('wizard') === 'minimal') return autoWizard();
-  if (q.get('scenario')) {
-    const scn = await loadPreset(q.get('scenario'), q.get('auto') === 'proposed');
-    if (scn && q.get('auto')) await autoplay(scn, q.get('auto'));
-    return;
-  }
-  renderStart();
+  // URL helper for demos and tests: ?auto=proposed|best|first plays a whole game by itself.
+  const auto = new URLSearchParams(location.search).get('auto');
+  const scn = await loadVireon(auto === 'proposed');
+  if (scn && auto) await autoplay(scn, auto);
+  else if (scn) showBrief(scn);
 }
 
 async function autoplay(scn, kind) {
@@ -243,25 +196,8 @@ async function autoplay(scn, kind) {
   document.title = 'AUTOPLAY DONE ' + document.title;
 }
 
-// Test/demo helper: fill only the required fields, click through all eight steps, start, play.
-async function autoWizard() {
-  store.del(WIZARD_KEY);
-  wizard();
-  const type = (path, v) => { const n = $(`[data-path="${path}"]`); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); };
-  type('company.name', 'Testco');
-  for (let i = 0; i < 7; i++) {
-    if (i === 1) type('decision.question', 'Should Testco open a second store?');
-    $('[data-act="next"]').click();
-    await sleep(30);
-  }
-  $('[data-act="start"]').click();
-  await sleep(50);
-  await autoplay(APP.scenario, 'first');
-}
-
 boot().catch((err) => {
   console.error(err);
   document.body.insertAdjacentHTML('afterbegin', `<div class="fatal">Could not start: ${esc(err.message)}</div>`);
 });
 
-export { newDraft };

@@ -16,7 +16,7 @@ let CTX = null;   // app context: { mode, aiAvailable, cache, onFinish(state, pa
 
 export function startGame(scn, ctx) {
   CTX = ctx;
-  G = { scn, s: createGame(scn), selection: null, busy: false, path: [], shown: {}, quick: ctx.quickPath || null, links: [], moods: {}, cache: ctx.cache || null, lastRecord: null };
+  G = { scn, s: createGame(scn), selection: null, busy: false, paused: false, step: false, path: [], shown: {}, quick: ctx.quickPath || null, links: [], moods: {}, cache: ctx.cache || null, lastRecord: null };
   G.shown = { ...G.s.meters };
   G.moods = { ...G.s.startAgentScores };
   $('#alerts').innerHTML = '';
@@ -26,7 +26,7 @@ export function startGame(scn, ctx) {
   $('#situation').className = 'situation muted';
   $('#situation').textContent = 'After the agents act, a short summary of what changed appears here.';
   $('#sitSub').textContent = '';
-  $('#reactSub').textContent = 'Decide to see how the six agents respond.';
+  $('#reactSub').textContent = 'Pick a card and press Play to see how the six agents respond.';
   resetEvent();
   $('#nextBtn').classList.add('hidden');
   $('#tableInfo').innerHTML = infoBtn({
@@ -40,6 +40,60 @@ export function startGame(scn, ctx) {
   renderDecision();
 }
 export function currentGame() { return G; }
+
+// ------------------------------------------------------------------ play controls (editor-style Play / Pause / Step)
+// Play runs the round with the selected card. Pause freezes the round between agents; Step lets exactly one more agent act.
+// Pressing Pause before Play arms it: the round starts paused, like entering play mode paused.
+export function playPressed() {
+  if (!G || G.busy) return;
+  if (isOver(G.scn, G.s)) { next(); return; }
+  commit();
+}
+export function pausePressed() {
+  if (!G) return;
+  G.paused = !G.paused;
+  if (!G.paused) G.step = false;
+  renderPlaybar();
+}
+export function stepPressed() {
+  if (!G) return;
+  if (G.busy) { G.paused = true; G.step = true; renderPlaybar(); return; }
+  if (!G.selection || validateChoice(G.scn, G.s, G.selection)) return;
+  G.paused = true;
+  G.step = true;
+  commit();
+}
+// Waits here while paused; a Step lets one agent through.
+async function gate() {
+  if (!G.paused) return;
+  renderPlaybar();
+  while (G.paused && !G.step) await sleep(60);
+  G.step = false;
+  renderPlaybar();
+}
+export function renderPlaybar() {
+  if (!G) return;
+  const { scn, s } = G;
+  const over = isOver(scn, s);
+  const ready = !!G.selection && !validateChoice(scn, s, G.selection);
+  const play = $('#commitBtn');
+  play.disabled = G.busy || !(ready || over);
+  play.classList.toggle('on', G.busy);
+  play.setAttribute('aria-pressed', String(G.busy));
+  play.title = over ? 'Play: open the board summary' : 'Play: run the round with the selected card';
+  const pause = $('#pauseBtn');
+  pause.classList.toggle('on', G.paused);
+  pause.setAttribute('aria-pressed', String(G.paused));
+  pause.disabled = over && !G.busy;
+  $('#stepBtn').disabled = over || !(G.busy || ready);
+  $('.topbar').classList.toggle('playing', G.busy);
+  const label = roundLabel(scn, s.round);
+  const st = G.busy ? (G.paused ? 'Paused · press Step or Pause' : `Running ${roundLabel(scn, G.runningRound || s.round)}…`)
+    : over ? 'Done · press Play for the board summary'
+      : ready ? `${label} · ready: press Play` : `${label} · pick a card`;
+  $('#playStatus').textContent = st;
+  $('#playHint').innerHTML = G.busy ? '' : over ? '' : ready ? `Press ${icon('play', 'tiny')} <b>Play</b> at the top to run the round` : '';
+}
 
 // ------------------------------------------------------------------ helpers
 const meterShort = (scn, id) => (meterOf(scn, id) || signalOf(scn, id) || { name: id }).name;
@@ -263,13 +317,42 @@ function optionInfo(o) {
   lines.push('The exact outcome is not shown: it depends on how the six agents react.');
   return infoBtn({ title: o.name, what: o.description || o.summary, lines, facts: o.facts }, `About ${o.name}`);
 }
+// Which way a card pushes each meter it touches directly (direction only, never the amount: that depends on the agents).
+// A card that sets a meter counts as up or down from where that meter stands now.
+const ROLE = { competitors: 'Competitors', legislation: 'Regulators', customers: 'Customers', employees: 'Employees', sales: 'Sales teams', operations: 'Operations' };
+function optionDirections(o) {
+  const { scn, s } = G;
+  const sum = new Map();
+  for (const e of [...(o.effects || []), ...(o.ongoing || [])]) {
+    if (!e.meter || !meterOf(scn, e.meter)) continue;
+    const cur = sum.get(e.meter) || { delta: 0 };
+    cur.delta += e.set !== undefined ? e.set - (s.meters[e.meter] ?? e.set) : (e.delta || 0);
+    sum.set(e.meter, cur);
+  }
+  return [...sum].map(([id, x]) => {
+    const def = meterOf(scn, id);
+    if (!x.delta) return null;
+    const good = (x.delta > 0) === (def.higherIsBetter !== false);
+    return { name: def.name, arrow: x.delta > 0 ? '↑' : '↓', tone: good ? 'good' : 'bad' };
+  }).filter(Boolean);
+}
 function optionCard(o) {
+  const { scn } = G;
   const sel = G.selection === o.id;
-  return `<div class="opt ${sel ? 'selected' : ''}">
+  const dirs = optionDirections(o);
+  const push = (o.pushback || []).map((id) => agentOf(scn, id)).filter(Boolean);
+  return `<div class="opt ${sel ? 'selected' : ''} ${o.isNew ? 'is-new' : ''}">
       <button type="button" class="opt-main" data-opt="${esc(o.id)}" ${G.busy ? 'disabled' : ''} aria-pressed="${sel}">
-        <span class="mv-ic">${icon(o.icon || CATEGORY_ICON[o.category] || 'dot')}</span>
-        <span class="mv-body"><span class="mv-name">${esc(o.name)}</span><span class="mv-cost">${esc(o.cost)}</span><span class="mv-line">${esc(o.summary)}</span></span>
-        ${o.isNew ? '<span class="badge new">new</span>' : ''}
+        <span class="oc-radio" aria-hidden="true"></span>
+        <span class="oc-body">
+          <span class="oc-head"><span class="oc-ic">${icon(o.icon || CATEGORY_ICON[o.category] || 'dot')}</span><span class="oc-name">${esc(o.name)}</span>${o.isNew ? '<span class="oc-new">new</span>' : ''}</span>
+          <span class="oc-what">${esc(o.summary)}</span>
+          <span class="oc-rows">
+            ${o.cost ? `<span class="oc-row"><span class="oc-k">Cost</span><span class="oc-v">${esc(o.cost)}</span></span>` : ''}
+            ${dirs.length ? `<span class="oc-row"><span class="oc-k">Moves</span><span class="oc-v oc-fx">${dirs.map((d) => `<span class="fx ${d.tone}">${esc(d.name)} ${d.arrow}</span>`).join('')}</span></span>` : ''}
+            ${push.length ? `<span class="oc-row"><span class="oc-k">Pushback</span><span class="oc-v oc-push">${push.map((a) => `<span class="pb" title="${esc(agentLabel(a))}">${icon(AGENT_ICON[a.id], 'tiny')} ${esc(ROLE[a.id] || agentLabel(a))}</span>`).join('')}</span></span>` : ''}
+          </span>
+        </span>
       </button>${optionInfo(o)}</div>`;
 }
 function renderDecision() {
@@ -279,8 +362,8 @@ function renderDecision() {
     $('#decTitle').textContent = 'The game is over';
     $('#decContext').textContent = '';
     list.innerHTML = '';
-    $('#commitBtn').disabled = true;
     $('#selInfo').textContent = '';
+    renderPlaybar();
     return;
   }
   const dec = currentDecision(scn, s);
@@ -293,8 +376,8 @@ function renderDecision() {
   list.innerHTML = dec.options.map(optionCard).join('');
   $$('[data-opt]', list).forEach((b) => b.addEventListener('click', () => choose(b.dataset.opt)));
   const err = G.selection ? validateChoice(scn, s, G.selection) : 'Pick one card';
-  $('#selInfo').textContent = G.selection ? (err || optionById(scn, G.selection).name) : 'Pick one card to decide';
-  $('#commitBtn').disabled = !!err || G.busy;
+  $('#selInfo').textContent = G.selection ? (err || `Selected: ${optionById(scn, G.selection).name}`) : 'Pick one card, then press Play';
+  renderPlaybar();
 }
 function choose(id) {
   if (G.busy) return;
@@ -342,6 +425,7 @@ export async function commit() {
   const optionId = G.selection;
   if (G.busy || !optionId || validateChoice(scn, s, optionId)) return null;
   G.busy = true;
+  G.runningRound = s.round;
   renderDecision();
   $('#alerts').innerHTML = '';
   $('#domino').className = 'domino muted';
@@ -368,6 +452,7 @@ export async function commit() {
   const raws = {};
   let aiFailed = false;
   for (const agent of scn.agents) {
+    await gate();
     thinking(agent.id);
     let raw = null;
     let source = 'ai';
@@ -384,6 +469,7 @@ export async function commit() {
   }
 
   // World update: deterministic code applies the effects; world rules (e.g. finance tightening) follow.
+  await gate();
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: world update`;
   const { state, record } = finishRound(scn, begun);
   for (const f of record.worldRules) { toast(`${f.label}: ${f.text}`); await sleep(STEP_MS * 0.6); }
@@ -406,6 +492,8 @@ export async function commit() {
   renderTurns();
   $('#reactSub').textContent = `${roundLabel(scn, roundNo)}: done`;
   G.busy = false;
+  G.paused = false;
+  G.step = false;
   G.selection = null;
   const nb = $('#nextBtn');
   if (isOver(scn, state)) {

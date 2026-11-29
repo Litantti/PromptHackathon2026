@@ -1,66 +1,82 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="color-scheme: light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Response Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300..800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
   <header class="topbar">
-    <button id="homeBtn" class="brand" type="button" aria-label="Back to start">
-      <span class="brand-mark" id="brandIcon"></span>
-      <span class="brand-text"><span class="brand-title" id="brandName">Response Simulation</span><span class="brand-sub">See the response before you move</span></span>
-    </button>
-    <nav class="turns" id="turns" aria-label="Turns"></nav>
-    <div class="tools">
-      <span id="modeBadge" class="mode-badge"></span>
-      <button id="factsBtn" class="toolbtn hidden" type="button">Facts</button>
-      <button id="settingsBtn" class="toolbtn iconbtn" type="button" aria-label="Settings"></button>
-      <button id="glossaryBtn" class="toolbtn iconbtn" type="button" aria-label="Glossary">?</button>
+    <div class="tb-left">
+      <button id="briefBtn" class="brand" type="button" aria-haspopup="dialog" title="Read the case brief">
+        <span class="brand-mark" id="brandIcon"></span>
+        <span class="brand-text"><span class="brand-title"><span id="brandName">Response Simulation</span></span><span class="brand-sub">Case brief · See the response before you move</span></span>
+      </button>
+    </div>
+    <div class="playbar" id="playbar" role="toolbar" aria-label="Simulation controls">
+      <div class="pb-group">
+        <button id="commitBtn" class="pb-btn pb-play" type="button" disabled aria-label="Play: run this round" title="Play: run the round with the selected card"></button>
+        <button id="pauseBtn" class="pb-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause the agents"></button>
+        <button id="stepBtn" class="pb-btn" type="button" disabled aria-label="Step" title="Step: reveal one agent at a time"></button>
+      </div>
+      <span id="playStatus" class="pb-status" aria-live="polite"></span>
+    </div>
+    <div class="tb-right">
+      <nav class="turns" id="turns" aria-label="Turns"></nav>
+      <div class="tools">
+        <span id="modeBadge" class="mode-badge"></span>
+        <button id="factsBtn" class="toolbtn hidden" type="button">Facts</button>
+        <button id="settingsBtn" class="toolbtn iconbtn" type="button" aria-label="Settings"></button>
+      </div>
     </div>
   </header>
 
   <main id="app">
-    <section id="screen-start" class="screen" aria-label="Start"></section>
-    <section id="screen-wizard" class="screen hidden" aria-label="Set up your company"></section>
 
     <section id="screen-game" class="screen hidden" aria-label="Game">
-      <div class="meters" id="meters"></div>
-      <section class="panel tablepanel" aria-label="The six agents">
-        <div class="panelhead"><h2>The table <span id="tableInfo"></span></h2><span class="sub" id="reactSub">Decide to see how the six agents respond.</span></div>
-        <div class="table" id="table">
-          <div class="seatgroup outside"><div class="sg-label">Outside the company</div><div class="seats" id="seatsOut"></div></div>
-          <div class="seatgroup inside"><div class="sg-label">Inside the company</div><div class="seats" id="seatsIn"></div></div>
-          <svg id="arrows" class="arrows" aria-hidden="true"></svg>
-        </div>
-        <div id="alerts" class="alerts" aria-live="polite"></div>
-        <div id="domino" class="domino muted">The domino chain of the round appears here.</div>
-      </section>
-      <div class="board">
-        <section class="panel decisionpanel" aria-label="Your decision">
-          <div class="panelhead"><h2 id="decTitle">Your decision</h2><span class="sub" id="turnSub"></span></div>
+      <aside class="sidebar" aria-label="Simulation options">
+        <section class="side-sec decisionpanel" aria-label="Your decision">
+          <div class="side-eyebrow">Simulation options</div>
+          <div class="side-when" id="turnSub"></div>
+          <h2 id="decTitle">Your decision</h2>
           <div id="decContext" class="dec-context"></div>
           <div id="optList" class="optlist"></div>
           <div class="commitbar">
             <span id="selInfo" class="selinfo" aria-live="polite"></span>
-            <button id="commitBtn" class="primary" type="button" disabled>Decide</button>
+            <span class="play-hint" id="playHint"></span>
           </div>
         </section>
-        <section class="panel situationpanel" aria-label="What changed">
-          <div class="panelhead"><h2>What changed</h2><span class="sub" id="sitSub"></span></div>
-          <div id="situation" class="situation muted">After the agents act, a short summary of what changed appears here.</div>
-          <div id="event" class="event muted"></div>
-          <div id="signals"></div>
-          <button id="nextBtn" class="primary hidden" type="button">Next</button>
-        </section>
-      </div>
-      <div class="bottom">
-        <section class="panel timelinepanel" aria-label="Timeline">
-          <div class="panelhead"><h2>Rounds so far</h2></div>
+        <section class="side-sec timelinepanel" aria-label="Timeline">
+          <div class="side-eyebrow">Rounds so far</div>
           <ol id="timeline" class="timeline"></ol>
         </section>
+      </aside>
+      <div class="stage">
+        <div class="meters" id="meters"></div>
+        <div class="stage-body">
+          <section class="panel tablepanel" aria-label="The six agents">
+            <div class="panelhead"><h2>The table <span id="tableInfo"></span></h2><span class="sub" id="reactSub">Pick a card and press Play to see how the six agents respond.</span></div>
+            <div class="table" id="table">
+              <div class="seatgroup outside"><div class="sg-label">Outside the company</div><div class="seats" id="seatsOut"></div></div>
+              <div class="seatgroup inside"><div class="sg-label">Inside the company</div><div class="seats" id="seatsIn"></div></div>
+              <svg id="arrows" class="arrows" aria-hidden="true"></svg>
+            </div>
+          </section>
+          <section class="panel situationpanel" aria-label="What changed">
+            <div class="panelhead"><h2>What changed</h2><span class="sub" id="sitSub"></span></div>
+            <div id="alerts" class="alerts" aria-live="polite"></div>
+            <div id="domino" class="domino muted">The domino chain of the round appears here.</div>
+            <div id="situation" class="situation muted">After the agents act, a short summary of what changed appears here.</div>
+            <div id="event" class="event muted"></div>
+            <div id="signals"></div>
+            <button id="nextBtn" class="primary hidden" type="button">Next</button>
+          </section>
+        </div>
       </div>
     </section>
 
